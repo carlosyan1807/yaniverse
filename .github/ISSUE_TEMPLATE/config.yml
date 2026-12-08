@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 文档 / Documentation
+    url: https://docs.yaniverse.workers.dev
+    about: 先看看安装、组件与 API 文档 / Read the installation, component, and API docs first

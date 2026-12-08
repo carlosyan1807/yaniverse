@@ -1,0 +1,88 @@
+name: 🐛 Bug 报告 / Bug Report
+description: 报告一个可复现的问题 / Report a reproducible bug
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索现有 issue。
+        Thanks for reporting! Please search existing issues first.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 📝 问题描述 / Description
+      description: 简要说明发生了什么 / A clear and concise description of the bug
+      placeholder: |
+        当我……时，我期望……，但实际……
+        When I ..., I expected ..., but ...
+    validations:
+      required: true
+
+  - type: input
+    id: reproduction
+    attributes:
+      label: 🔗 复现链接 / Reproduction
+      description: 最小复现（CodeSandbox / StackBlitz / 仓库链接）/ Minimal reproduction link
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 🧭 复现步骤 / Steps to Reproduce
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 看到……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: ✅ 期望行为 / Expected Behavior
+      description: 你期望发生什么 / What you expected to happen
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 📦 @yaniverse/react 版本 / Version
+      description: 不要只写 latest / Do not just write "latest"
+      placeholder: 0.1.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🖥️ 环境 / Environment
+      description: React、Vite、Tailwind、浏览器、操作系统 / Versions and OS
+      placeholder: |
+        React: 19.3.1
+        Vite: 7.3.8
+        Tailwind: 4.3.5
+        Browser: Chrome 143
+        OS: Windows 11
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 📋 日志或截图 / Logs or Screenshots
+      description: 错误信息、堆栈、截图或录屏 / Errors, stack traces, screenshots, or recordings
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 📝 补充信息 / Additional Context
+      description: 其他有助于定位问题的信息 / Anything else that may help
+    validations:
+      required: false
