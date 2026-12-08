@@ -1,0 +1,85 @@
+import {
+  ClearTrigger,
+  Control,
+  Input,
+  Item,
+  ItemDeleteTrigger,
+  ItemInput,
+  ItemPreview,
+  ItemText,
+  Label,
+  RootProvider,
+  TagsInputContext,
+  TagsInputItemContext,
+} from './primitives.ts'
+import { TagsInputRoot } from './tags-input-root.tsx'
+
+export {
+  TagsInputContext,
+  type TagsInputContextProps,
+  type TagsInputFocusOutsideEvent,
+  type TagsInputHighlightChangeDetails,
+  type TagsInputInputValueChangeDetails,
+  type TagsInputInteractOutsideEvent,
+  TagsInputItemContext,
+  type TagsInputItemContextProps,
+  type TagsInputPointerDownOutsideEvent,
+  type TagsInputValidityChangeDetails,
+  type TagsInputValueChangeDetails,
+  type UseTagsInputContext,
+  type UseTagsInputItemContext,
+  type UseTagsInputProps,
+  type UseTagsInputReturn,
+  useTagsInput,
+  useTagsInputContext,
+  useTagsInputItemContext,
+} from './primitives.ts'
+
+export const TagsInput = Object.assign(
+  TagsInputRoot,
+  {
+    Root: TagsInputRoot,
+    RootProvider,
+    ClearTrigger,
+    Control,
+    Input,
+    Item,
+    ItemDeleteTrigger,
+    ItemInput,
+    ItemPreview,
+    ItemText,
+    Label,
+    Context: TagsInputContext,
+    ItemContext: TagsInputItemContext,
+  },
+  { displayName: 'TagsInput' },
+)
+
+export {
+  ClearTrigger as TagsInputClearTrigger,
+  type ClearTriggerProps as TagsInputClearTriggerProps,
+  Control as TagsInputControl,
+  type ControlProps as TagsInputControlProps,
+  Input as TagsInputInput,
+  type InputProps as TagsInputInputProps,
+  Item as TagsInputItem,
+  ItemDeleteTrigger as TagsInputItemDeleteTrigger,
+  type ItemDeleteTriggerProps as TagsInputItemDeleteTriggerProps,
+  ItemInput as TagsInputItemInput,
+  type ItemInputProps as TagsInputItemInputProps,
+  ItemPreview as TagsInputItemPreview,
+  type ItemPreviewProps as TagsInputItemPreviewProps,
+  type ItemProps as TagsInputItemProps,
+  ItemText as TagsInputItemText,
+  type ItemTextProps as TagsInputItemTextProps,
+  Label as TagsInputLabel,
+  type LabelProps as TagsInputLabelProps,
+  RootProvider as TagsInputRootProvider,
+  type RootProviderProps as TagsInputRootProviderProps,
+} from './primitives.ts'
+export {
+  TagsInputRoot,
+  type TagsInputRootProps,
+  type TagsInputRootProps as TagsInputProps,
+} from './tags-input-root.tsx'
+export { type TagsInputTranslations } from './translations.ts'

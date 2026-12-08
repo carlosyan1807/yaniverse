@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schema/components.json
+#
+# 英文页的覆盖层：只写「提取物不是英文」的条目。
+parts:
+  Root:
+    dataAttrs:
+      - attr: data-state
+        description: "Loading state on the root: `loading`, `error` or `ready`."
+      - attr: data-avatar-root
+        description: Marks the root node for styling and testing hooks.
+    props:
+      className:
+        description: Applies `className` to the root node.
+      classNames:
+        description: Per-slot `className` overrides, keyed by part name.
+      styles:
+        description: Per-slot `style` overrides, keyed by part name.
+      ids:
+        description: Element `id` values inside the avatar, useful for composition.
+      onStatusChange:
+        description: Called when the image loading status changes.
+  RootProvider:
+    props:
+      className:
+        description: Applies `className` to the root node.
+      classNames:
+        description: Per-slot `className` overrides, keyed by part name.
+      styles:
+        description: Per-slot `style` overrides, keyed by part name.
+      value:
+        description: The controlled machine instance.
+  Fallback:
+    dataAttrs:
+      - attr: data-avatar-fallback
+        description: Marks the fallback content node.
+    props:
+      className:
+        description: Applies `className` to the fallback node.
+  Image:
+    dataAttrs:
+      - attr: data-avatar-image
+        description: Marks the image node.
+    props:
+      className:
+        description: Applies `className` to the image node.
+  Group:
+    dataAttrs:
+      - attr: data-avatar-group
+        description: Marks the group node.
+    props:
+      className:
+        description: Applies `className` to the group node.
+      classNames:
+        description: Per-slot `className` overrides, keyed by part name.
+      styles:
+        description: Per-slot `style` overrides, keyed by part name.
+  GroupCount:
+    dataAttrs:
+      - attr: data-avatar-group-count
+        description: Marks the count node.
+    props:
+      className:
+        description: Applies `className` to the count node.
+      classNames:
+        description: Per-slot `className` overrides, keyed by part name.
+      styles:
+        description: Per-slot `style` overrides, keyed by part name.
+      ids:
+        description: Element `id` values inside the avatar, useful for composition.
+      onStatusChange:
+        description: Called when the image loading status changes.

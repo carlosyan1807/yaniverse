@@ -1,0 +1,7 @@
+{
+  "extends": "./packages/configs/src/typescript/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["commitlint.config.ts", "scripts/**/*.ts"]
+}

@@ -1,0 +1,174 @@
+{
+  "component": "item-content",
+  "form": "custom",
+  "variants": [
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg", "inherit"],
+      "defaultValue": "inherit",
+      "description": "字号层级，控制标题与描述的相对字号。"
+    },
+    {
+      "axis": "only",
+      "values": ["none", "before", "leading", "trailing", "after"],
+      "defaultValue": "none",
+      "description": "紧凑态，控制只保留哪一条边道。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "提供样式上下文与五区布局。",
+      "props": [
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | 'inherit' | undefined",
+          "optional": true,
+          "defaultValue": "inherit",
+          "description": "字号层级，控制标题与描述的相对字号。"
+        },
+        {
+          "name": "only",
+          "type": "'none' | 'before' | 'leading' | 'trailing' | 'after' | undefined",
+          "optional": true,
+          "defaultValue": "none",
+          "description": "紧凑态，控制只保留哪一条边道。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        }
+      ]
+    },
+    {
+      "name": "Provider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Before",
+      "element": "div",
+      "description": "承载前置指示器。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "承载标题与描述。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "element": "div",
+      "description": "使用 `children` 作为标题文本。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Description",
+      "element": "p",
+      "description": "用于补充说明文本。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "After",
+      "element": "div",
+      "description": "承载尾部指示器。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Leading",
+      "element": "div",
+      "description": "承载图标、`Kbd` 或徽标等内容。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Trailing",
+      "element": "div",
+      "description": "承载状态、快捷键或次级操作。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    }
+  ]
+}

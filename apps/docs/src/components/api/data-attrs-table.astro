@@ -1,0 +1,38 @@
+---
+/**
+ * 一个 part 的 `data-*` 属性表（构建期渲染，零客户端 JS）。
+ *
+ * mdx 里写 `<DataAttrsTable part="Root" />`。数据全在 `overrides.<lang>.yaml` 的
+ * `parts.<名字>.dataAttrs`——提取器拿不到「这个 data 属性在什么时候出现」，
+ * 它只认人为这个 part 写的声明。
+ *
+ * 两列：属性 / 说明。`data-state` 这类带值的写法直接写进属性列（`data-state="open"`）。
+ */
+import { loadComponentDoc } from '#/catalog/loaders.ts'
+
+import Table from '../ui/table.astro'
+
+interface Props {
+  /** part 名，即 `Component.Name` 的后半段 */
+  part: string
+}
+
+const { part } = Astro.props
+const lang = Astro.locals.starlightRoute.lang
+const component = Astro.locals.starlightRoute.entry.id.split('/').at(-1) ?? ''
+const doc = loadComponentDoc(component, lang)
+const target = doc.parts.find((item) => item.name === part)
+
+if (!target) {
+  throw new Error(
+    `[data-attrs-table] ${component} 没有 part「${part}」，可用：${doc.parts.map((p) => p.name).join(' / ')}`,
+  )
+}
+
+const rows = target.dataAttrs.map((attr) => ({
+  attribute: `\`${attr.attr}\``,
+  description: attr.description,
+}))
+---
+
+{rows.length > 0 && <Table columns={[{ key: 'attribute' }, { key: 'description' }]} rows={rows} />}

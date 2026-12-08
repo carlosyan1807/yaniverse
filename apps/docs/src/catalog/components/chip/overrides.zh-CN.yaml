@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schema/components.json
+#
+# 中文页的覆盖层：只写「提取物不是中文」的条目。
+# 源码 JSDoc 本来就是中文的（classNames / styles 等）不必在这里重复——
+# 一旦重复，源码改了注释而这里忘了跟，页面就会撒谎。
+parts:
+  Root:
+    dataAttrs:
+      - attr: data-chip-root
+        description: 根节点标记，供样式与测试定位。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到根节点的 `className`。
+      translations:
+        description: 本地化文案，通过上下文下发给子节点，不写入 DOM。
+  Label:
+    dataAttrs:
+      - attr: data-chip-label
+        description: 标签文本节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到标签节点的 `className`。
+  CloseTrigger:
+    dataAttrs:
+      - attr: data-chip-close-trigger
+        description: 关闭按钮节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到关闭按钮的 `className`。

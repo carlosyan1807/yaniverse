@@ -1,0 +1,69 @@
+---
+/**
+ * 一个 part 的 props 表（构建期渲染，零客户端 JS）。
+ *
+ * mdx 里写 `<PropsTable part="Root" />`——组件名从路由 entry 的 id 推，
+ * 数据来自 `react.json`（gen 提取）+ `overrides.<lang>.yaml`（人工覆写）的合并结果。
+ *
+ * 列固定四列：名字 / 类型 / 默认值 / 描述。
+ *
+ * 变体轴只出现在 `Root` 的表里（值域与默认值取自 recipe），并用 `variant` badge 标出来：
+ * 别的 part 的类型面也继承了轴名，但语义上不生效，进表只会每个 part 重复一遍。
+ *
+ * `asChild` / `classNames` / `styles` 三项收进表尾折叠区——它们在每个组件上的语义
+ * 完全相同，摊开只会把同一句话重复 N 遍。
+ */
+import { loadComponentDoc } from '#/catalog/loaders.ts'
+
+import Table from '../ui/table.astro'
+
+interface Props {
+  /** part 名，即 `Component.Name` 的后半段：Root / Image / GroupCount */
+  part: string
+}
+
+const { part } = Astro.props
+const lang = Astro.locals.starlightRoute.lang
+const t = Astro.locals.t
+const component = Astro.locals.starlightRoute.entry.id.split('/').at(-1) ?? ''
+const doc = loadComponentDoc(component, lang)
+const target = doc.parts.find((item) => item.name === part)
+
+if (!target) {
+  throw new Error(`[props-table] ${component} 没有 part「${part}」，可用：${doc.parts.map((p) => p.name).join(' / ')}`)
+}
+
+const columns = [{ key: 'name' }, { key: 'type', code: true }, { key: 'default', code: true }, { key: 'description' }]
+
+// 变体轴在语义上不是普通 prop（值域由 recipe 定、只在根上生效），用 badge 标出来，
+// 读者一眼能分出「调外观的旋钮」与「透传给元素/机器的参数」
+const axisNames = new Set(doc.variants.map((axis) => axis.axis))
+
+const toRow = (prop: (typeof target.props)[number]) => {
+  const isAxis = axisNames.has(prop.name)
+  // 轴行落盘的是裸值，展示时补引号；只对字符串字面量补（boolean 轴的 `true` 是代码文本）
+  const isStringLiteral = prop.type.startsWith("'")
+  return {
+    name: `\`${prop.name}${prop.optional ? '?' : ''}\``,
+    type: prop.type,
+    default: isAxis && isStringLiteral && prop.defaultValue ? `'${prop.defaultValue}'` : prop.defaultValue,
+    description: prop.description,
+    badge: isAxis ? ('variant' as const) : undefined,
+    since: prop.since,
+    deprecated: prop.deprecated,
+  }
+}
+
+// 三项通用 prop 每个组件都有、语义完全相同，摊在每张表里只是把同一句话重复 N 遍。
+// 收进折叠区：要看的人点开就有，不看的版面干净。
+const UTILITY_PROPS = new Set(['asChild', 'classNames', 'styles'])
+const primaryRows = target.props.filter((prop) => !UTILITY_PROPS.has(prop.name)).map(toRow)
+const utilityRows = target.props.filter((prop) => UTILITY_PROPS.has(prop.name)).map(toRow)
+---
+
+<Table
+  columns={columns}
+  rows={primaryRows}
+  collapsibleRows={utilityRows}
+  collapsibleLabel={t('component.props.utilities')}
+/>

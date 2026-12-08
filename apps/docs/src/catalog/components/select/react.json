@@ -1,0 +1,726 @@
+{
+  "component": "select",
+  "form": "ark",
+  "variants": [
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "尺寸，控制控件高度、字号与选项行密度。"
+    },
+    {
+      "axis": "rounded",
+      "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
+      "defaultValue": "md",
+      "description": "圆角，控制触发框边角的圆润程度。"
+    },
+    {
+      "axis": "variant",
+      "values": ["outline", "subtle"],
+      "defaultValue": "outline",
+      "description": "样式变体，控制触发框的背景、边框与文字呈现。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "自动输出隐藏的原生 `<select>`，用于表单提交与可访问名；不能关闭。",
+      "props": [
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "尺寸，控制控件高度、字号与选项行密度。"
+        },
+        {
+          "name": "rounded",
+          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "圆角，控制触发框边角的圆润程度。"
+        },
+        {
+          "name": "variant",
+          "type": "'outline' | 'subtle' | undefined",
+          "optional": true,
+          "defaultValue": "outline",
+          "description": "样式变体，控制触发框的背景、边框与文字呈现。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "autoComplete",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The autocomplete attribute for the hidden select. Enables browser autofill (e.g. \"address-level1\" for state)."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select should close after an item is selected"
+        },
+        {
+          "name": "collection",
+          "type": "ListCollection",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The collection of items"
+        },
+        {
+          "name": "composite",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select is a composed with other composite widgets like tabs or combobox"
+        },
+        {
+          "name": "defaultHighlightedValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the select."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select's open state is controlled by the user"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial default value of the select when rendered.\nUse when you don't need to control the value of the select."
+        },
+        {
+          "name": "deselectable",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the value can be cleared by clicking the selected item.\n\n**Note:** this is only applicable for single selection"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select is disabled"
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The associate form of the underlying select."
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "highlightedValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled key of the highlighted item"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the select. Useful for composition."
+        },
+        {
+          "name": "immediate",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select is invalid"
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "loopFocus",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to loop the keyboard navigation through the options"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to allow multiple selection"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The `name` attribute of the underlying select."
+        },
+        {
+          "name": "onEnterComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onExitComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "onFocusOutside",
+          "type": "(event: FocusOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the focus is moved outside the component"
+        },
+        {
+          "name": "onHighlightChange",
+          "type": "(details: HighlightChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The callback fired when the highlighted item changes."
+        },
+        {
+          "name": "onInteractOutside",
+          "type": "(event: InteractOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when an interaction happens outside the component"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(details: OpenChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the popup is opened"
+        },
+        {
+          "name": "onPointerDownOutside",
+          "type": "(event: PointerDownOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the pointer is pressed down outside the component"
+        },
+        {
+          "name": "onSelect",
+          "type": "(details: SelectionDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when an item is selected"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(details: ValueChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The callback fired when the selected item changes."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select menu is open"
+        },
+        {
+          "name": "positioning",
+          "type": "PositioningOptions",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The positioning options of the menu."
+        },
+        {
+          "name": "present",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select is read-only"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the select is required"
+        },
+        {
+          "name": "scrollToIndexFn",
+          "type": "(details: ScrollToIndexDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to scroll to a specific index"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "translations",
+          "type": "IntlTranslations",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled keys of the selected items"
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "immediate",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "onEnterComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onExitComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "present",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "type": "UseSelectReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ClearTrigger",
+      "element": "button",
+      "description": "默认显示关闭图标；空值时自动隐藏。须与 `Select.Trigger` 并列放在 `Select.Control` 下，\n不要嵌进 `Select.Trigger` 内。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "默认经 Portal 渲染；集合为空时可用 `empty` 显示空态。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "空集空态文案；不传时保持空白。"
+        },
+        {
+          "name": "portal",
+          "type": "PortalProps",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Portal 配置；默认挂载到 body。"
+        }
+      ]
+    },
+    {
+      "name": "Control",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "element": "div",
+      "description": "默认随 `Select.Trigger` 组装；`children` 可替换图标。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "element": "div",
+      "description": "默认在文本前/后放置选中指示；`asChild` 下由调用方自行渲染。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "indicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<IconCheck />`",
+          "description": "选中指示内容。\n\n`asChild` 下不生效，由调用方按受控选中态自行渲染。"
+        },
+        {
+          "name": "indicatorSide",
+          "type": "'start' | 'end'",
+          "optional": true,
+          "defaultValue": "'end'",
+          "description": "选中指示所在边道。"
+        },
+        {
+          "name": "item",
+          "type": "any",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The item to render"
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "persistFocus",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether hovering outside should clear the highlighted state"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        }
+      ]
+    },
+    {
+      "name": "ItemGroup",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemGroupLabel",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemIndicator",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemText",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ValueText",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Text to display when no value is selected."
+        }
+      ]
+    },
+    {
+      "name": "IndicatorGroup",
+      "element": "div",
+      "description": "绝对定位在触发器右侧，整体不拦截指针；清空按钮单独恢复点击。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    }
+  ]
+}

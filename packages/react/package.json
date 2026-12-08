@@ -1,0 +1,128 @@
+{
+  "name": "@yaniverse/react",
+  "version": "0.1.1",
+  "description": "React components, hooks, and utilities for the Yaniverse ecosystem.",
+  "keywords": [
+    "react",
+    "components",
+    "hooks",
+    "yaniverse"
+  ],
+  "license": "MIT",
+  "author": "Carlos",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": {
+      "yaniverse": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./components": {
+      "yaniverse": "./src/components/index.ts",
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js",
+      "default": "./dist/components/index.js"
+    },
+    "./hooks": {
+      "yaniverse": "./src/hooks/index.ts",
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks/index.js",
+      "default": "./dist/hooks/index.js"
+    },
+    "./hooks/factory": {
+      "yaniverse": "./src/hooks/factory/index.ts",
+      "types": "./dist/hooks/factory/index.d.ts",
+      "import": "./dist/hooks/factory/index.js",
+      "default": "./dist/hooks/factory/index.js"
+    },
+    "./utils": {
+      "yaniverse": "./src/utils/index.ts",
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js",
+      "default": "./dist/utils/index.js"
+    },
+    "./providers": {
+      "yaniverse": "./src/providers/index.ts",
+      "types": "./dist/providers/index.d.ts",
+      "import": "./dist/providers/index.js",
+      "default": "./dist/providers/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosyan1807/yaniverse.git",
+    "directory": "packages/react"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsdown && tsx ../../scripts/publish-manifest.ts .",
+    "build:watch": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:all": "vitest run",
+    "dev": "NODE_OPTIONS=--conditions=yaniverse storybook dev -p 6006 -c ./src/stories/config --no-open",
+    "build-storybook": "NODE_OPTIONS=--conditions=yaniverse storybook build -c ./src/stories/config",
+    "check:components": "tsx scripts/check-custom-components.ts",
+    "check:use-client": "tsx scripts/check-use-client.ts",
+    "check:part-conditions": "tsx scripts/check-part-conditions.ts",
+    "gen:primitives": "tsx --conditions=yaniverse scripts/gen-primitives.ts",
+    "gen:icons": "tsx scripts/generate-icons.ts && pnpm biome check --write src/components/icons/icon-set.gen.tsx",
+    "prepublishOnly": "pnpm build",
+    "check:collisions": "tsx scripts/check-recipe-collisions.ts"
+  },
+  "dependencies": {
+    "@ark-ui/react": "^5.40.1",
+    "@tanstack/react-virtual": "^3.14.32",
+    "@yaniverse/design": "workspace:^",
+    "@yaniverse/toolkit": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "^5.6.1",
+    "@storybook/addon-a11y": "^10.6.10",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/addon-onboarding": "^10.6.10",
+    "@storybook/addon-vitest": "^10.6.10",
+    "@storybook/react-vite": "^10.6.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "catalog:tooling",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@yaniverse/configs": "workspace:*",
+    "jsdom": "catalog:tooling",
+    "playwright": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^10.6.10",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "catalog:tooling",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vite": "catalog:tooling",
+    "vitest": "catalog:tooling"
+  }
+}

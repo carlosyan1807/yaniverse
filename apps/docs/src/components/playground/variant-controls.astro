@@ -1,0 +1,121 @@
+---
+/**
+ * 变体演示：轴控件 + 舞台 + 示例桥。
+ *
+ * 三层拆分（对应 Storybook 的 canvas / toolbar / controls）：
+ *   - 轴控件 = `.astro` 的 `SegmentGroup`（zag vanilla，零 React）；
+ *   - 舞台 = `Stage`（无状态画布，框架无关）；
+ *   - 示例桥 = `variant-bridge.tsx`（薄 island，只做「读 DOM 状态 → 传 props」）。
+ *
+ * 结果：`variants.tsx` 保持纯示例（可直接复制走），控件不需要 React，
+ * 将来 Vue 版只需换一个 bridge island。
+ *
+ * 轴数据在构建期从 `react.json` 读，不经过客户端。
+ */
+
+import { cn } from '@yaniverse/design/styling'
+
+import type { ComponentApi } from '#/catalog/types.ts'
+import Stage from '#/components/playground/stage.astro'
+import { VariantBridge } from '#/components/playground/variant-bridge.tsx'
+import SegmentGroup from '#/components/ui/segment-group.astro'
+
+const API_MODULES = import.meta.glob<ComponentApi>('/src/catalog/components/*/react.json', {
+  eager: true,
+  import: 'default',
+})
+
+/**
+ * 纯字面量联合 → 候选值：`'horizontal' | 'vertical'` → `['horizontal', 'vertical']`。
+ *
+ * 只认「整串就是若干个字符串字面量用 `|` 连接」这一种形态；`boolean` / `HideMode` /
+ * `string | null` 一律返回空数组，由调用方显式给 `values`。宁可不猜，也不猜错。
+ */
+function literalUnion(type: string): string[] {
+  if (!/^'(?:[^'\\]|\\.)*'(?:\s*\|\s*'(?:[^'\\]|\\.)*')*$/.test(type)) return []
+  return [...type.matchAll(/'((?:[^'\\]|\\.)*)'/g)].flatMap((match) => (match[1] ? [match[1]] : []))
+}
+
+interface ExtraAxis {
+  /** demo 根组件（`Root`）上的 prop 名；不在 Root 的 props 里会直接抛错 */
+  prop: string
+  /** 候选值；省略时从 prop 类型的字面量联合推导，推不出来则必填 */
+  values?: string[]
+  /** 初始值。机器默认值提取不到（`react.json` 里一律空串），必须写清 */
+  defaultValue: string
+}
+
+interface Props {
+  /** 组件名，与 catalog/components/<组件>/ 的目录名一致 */
+  component: string
+  /**
+   * recipe 轴之外、要暴露成控件的 prop。
+   *
+   * 用途：有些轴属于 machine 而非 recipe（tabs 的 `orientation`、avatar 的 `delayMs`），
+   * 它们不在 `react.json` 的 `variants` 里，但读者同样需要看到组合效果
+   * （比如「垂直 + line」）。这里按需声明要暴露的那一个，不做全量 props 枚举。
+   *
+   * 值会原样并进 demo 的 props——demo 只要把它们透传给组件即可（`<Tabs {...props}>`）。
+   */
+  extra?: ExtraAxis[]
+  /** 是否启用可拖拽分栏（响应式 / 滚动容器类组件需要） */
+  splitter?: boolean
+  /** 透传给 `Stage` 的类，用于内容对画布的特殊要求。 */
+  stageClass?: string
+}
+
+const { component, extra = [], splitter = false, stageClass } = Astro.props
+const api = API_MODULES[`/src/catalog/components/${component}/react.json`]
+
+if (!api) {
+  throw new Error(`[variant-controls] 缺少 catalog/components/${component}/react.json，请先运行 pnpm gen:docs`)
+}
+
+// extra 是手写的，写错 prop 名不会有人报错——这里对着提取物核一遍，
+// 顺便把 prop 的类型取出来供下面的字面量联合解析用。
+const rootPart = api.parts.find((part) => part.name === 'Root')
+const resolvedExtra = extra.map((axis) => {
+  const prop = rootPart?.props.find((item) => item.name === axis.prop)
+  if (!prop) {
+    throw new Error(
+      `[variant-controls] ${component} 的 Root 上没有 prop「${axis.prop}」；` +
+        `可用：${rootPart?.props.map((item) => item.name).join(', ') ?? '（Root 不存在）'}`,
+    )
+  }
+  const values = axis.values ?? literalUnion(prop.type)
+  if (values.length === 0) {
+    throw new Error(
+      `[variant-controls] ${component}.${axis.prop} 的类型是「${prop.type}」，不是字面量联合，请显式给 values`,
+    )
+  }
+  return { axis: axis.prop, values, defaultValue: axis.defaultValue }
+})
+
+const axes = [
+  ...api.variants.map((axis) => ({ axis: axis.axis, values: axis.values, defaultValue: axis.defaultValue })),
+  ...resolvedExtra,
+]
+---
+
+<div data-astro-variant-controls data-astro-component={component} class="not-content flex w-full flex-col gap-4">
+  <div class="grid grid-cols-[auto_1fr] gap-3 overflow-hidden">
+    {axes.map((axis) => (
+      <Fragment>
+        <span class="text-end">{axis.axis}</span>
+        <div data-astro-axis={axis.axis}>
+          {/* 不传 `name`：由 SegmentGroup 用 `uid` 兜底。写死 `variant-<组件>-<轴>`
+              会让同页两个同组件实例落进同一个 radio 组，点一个把另一个的选中抢走。 */}
+          <SegmentGroup
+            options={axis.values.map((value) => ({ label: value, value }))}
+            defaultValue={axis.defaultValue}
+            size="sm"
+          />
+        </div>
+      </Fragment>
+    ))}
+  </div>
+
+  <Stage splitter={splitter} class={cn(splitter ? 'p-0' : 'px-4 py-6', stageClass)}>
+    <VariantBridge client:only="react" component={component} />
+  </Stage>
+</div>

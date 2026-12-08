@@ -1,0 +1,123 @@
+{
+  "component": "chip",
+  "form": "custom",
+  "variants": [
+    {
+      "axis": "variant",
+      "values": ["solid", "subtle", "outline", "ghost", "surface"],
+      "defaultValue": "solid",
+      "description": "样式变体，控制背景、边框与文字呈现。"
+    },
+    {
+      "axis": "intent",
+      "values": ["neutral", "primary", "info", "success", "warning", "danger"],
+      "defaultValue": "primary",
+      "description": "语义意图，控制颜色方案。"
+    },
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "尺寸，控制高度、字号与内边距。"
+    },
+    {
+      "axis": "rounded",
+      "values": ["none", "sm", "md", "lg", "full"],
+      "defaultValue": "full",
+      "description": "圆角，控制标签边角的圆润程度。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "`translations` 只通过上下文提供给子件，不写入 DOM。",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'solid' | 'subtle' | 'outline' | 'ghost' | 'surface' | undefined",
+          "optional": true,
+          "defaultValue": "solid",
+          "description": "样式变体，控制背景、边框与文字呈现。"
+        },
+        {
+          "name": "intent",
+          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
+          "optional": true,
+          "defaultValue": "primary",
+          "description": "语义意图，控制颜色方案。"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "尺寸，控制高度、字号与内边距。"
+        },
+        {
+          "name": "rounded",
+          "type": "'none' | 'sm' | 'md' | 'lg' | 'full' | undefined",
+          "optional": true,
+          "defaultValue": "full",
+          "description": "圆角，控制标签边角的圆润程度。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'label' | 'closeTrigger', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'label' | 'closeTrigger', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "translations",
+          "type": "Partial<ChipTranslations>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "element": "span",
+      "description": "注入 `data-chip-label`，可用于样式选择。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "CloseTrigger",
+      "element": "button",
+      "description": "默认显示关闭图标，可通过 `children` 替换。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    }
+  ]
+}

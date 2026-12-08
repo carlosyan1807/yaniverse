@@ -1,0 +1,53 @@
+---
+title: Chip
+description: 'Compact tag with an optional close trigger. Composed of three parts — Root, Label, and CloseTrigger.'
+---
+
+import PartApi from '#/components/api/part-api.astro'
+import Example from '#/components/playground/example.astro'
+import BasicDemo from '#/catalog/components/chip/examples/basic.tsx'
+import basicSource from '#/catalog/components/chip/examples/basic.tsx?raw'
+import VariantControls from '#/components/playground/variant-controls.astro'
+
+Chips display compact metadata — statuses, filters, selections. Compose them from three parts:
+
+```tsx
+import { Chip } from '@yaniverse/react/components'
+
+<Chip>
+  <Chip.Label>Tag</Chip.Label>
+  <Chip.CloseTrigger onClick={remove} />
+</Chip>
+```
+
+`Chip` is the fully-assembled export (`Object.assign(ChipRoot, { Root, Label, CloseTrigger })`); every part is also reachable individually via `Chip.Root` etc.
+
+## Examples
+
+### Basic usage
+
+All three parts in play: Root is the container, Label carries the content, CloseTrigger removes on click.
+
+<Example code={basicSource}>
+  <BasicDemo client:only="react" />
+</Example>
+
+## Variants
+
+Switch axis values with SegmentGroup and the chip restyles live — the control itself is a yaniverse component. Axis values come straight from the recipe.
+
+<VariantControls component="chip" />
+
+## API reference
+
+### Chip.Root
+
+<PartApi part="Root" />
+
+### Chip.Label
+
+<PartApi part="Label" />
+
+### Chip.CloseTrigger
+
+<PartApi part="CloseTrigger" />

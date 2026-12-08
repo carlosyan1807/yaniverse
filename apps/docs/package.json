@@ -1,0 +1,51 @@
+{
+  "name": "@yaniverse/docs",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "tsc --noEmit",
+    "gen:docs": "typedoc && tsx scripts/generate-docs-data.ts && pnpm -w exec biome format --write apps/docs/src/catalog/",
+    "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/starlight-tailwind": "^5.0.0",
+    "@expressive-code/plugin-collapsible-sections": "^0.44.4",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@yaniverse/design": "workspace:*",
+    "@yaniverse/react": "workspace:*",
+    "@yaniverse/toolkit": "workspace:*",
+    "@zag-js/radio-group": "1.49.0",
+    "@zag-js/splitter": "1.49.0",
+    "@zag-js/vanilla": "1.49.0",
+    "astro": "^7.4.14",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "starlight-codeblocks": "^1.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "0.4.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "markdown-it": "^15.0.3",
+    "shiki": "^4.6.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "catalog:tooling",
+    "typedoc": "^0.28.20",
+    "typescript": "catalog:tooling",
+    "yaml": "^2.9.1"
+  }
+}

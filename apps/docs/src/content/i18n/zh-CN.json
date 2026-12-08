@@ -1,0 +1,16 @@
+{
+  "app.copyright": "© 2026 Yaniverse.",
+  "app.credit": "基于{{astro}}与{{starlight}}构建",
+  "component.preview.showCode": "查看代码",
+  "component.preview.hideCode": "隐藏代码",
+  "component.table.name": "名称",
+  "component.table.type": "类型",
+  "component.table.default": "默认值",
+  "component.table.noDefault": "无默认值",
+  "component.table.description": "描述",
+  "component.table.attribute": "数据属性",
+  "component.props.utilities": "通用 props",
+  "component.stage.resizeLabel": "调整面板宽度",
+  "component.part.element.tooltip": "此部件渲染为 <{{element}}> 元素",
+  "component.part.element.none": "此部件不渲染 DOM 元素"
+}

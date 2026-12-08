@@ -1,0 +1,85 @@
+---
+title: Tabs
+description: 选项卡，由 Root、List、Trigger、Content、Indicator 等部件组成。
+---
+
+import PartApi from '#/components/api/part-api.astro'
+import Example from '#/components/playground/example.astro'
+import BasicDemo from '#/catalog/components/tabs/examples/basic.tsx'
+import basicSource from '#/catalog/components/tabs/examples/basic.tsx?raw'
+import DisabledDemo from '#/catalog/components/tabs/examples/disabled.tsx'
+import disabledSource from '#/catalog/components/tabs/examples/disabled.tsx?raw'
+import VerticalDemo from '#/catalog/components/tabs/examples/vertical.tsx'
+import verticalSource from '#/catalog/components/tabs/examples/vertical.tsx?raw'
+import VariantControls from '#/components/playground/variant-controls.astro'
+
+`Tabs` 把内容切成互斥的几屏，同一时刻只显示一屏。`Tabs.Trigger` 与 `Tabs.Content` 用 `value` 配对，`Tabs.Indicator` 负责滑动的选中指示器。
+
+```tsx
+import { Tabs } from '@yaniverse/react/components'
+
+<Tabs defaultValue="overview">
+  <Tabs.List>
+    <Tabs.Trigger value="overview">概览</Tabs.Trigger>
+    <Tabs.Trigger value="api">API</Tabs.Trigger>
+    <Tabs.Indicator />
+  </Tabs.List>
+  <Tabs.Content value="overview">…</Tabs.Content>
+  <Tabs.Content value="api">…</Tabs.Content>
+</Tabs>
+```
+
+`Tabs.RootProvider` 用于把机器状态提升到外部，由调用方自己创建 `useTabs` 实例。
+
+## 示例
+
+### 基础用法
+
+<Example code={basicSource}>
+  <BasicDemo client:only="react" />
+</Example>
+
+### 禁用
+
+<Example code={disabledSource}>
+  <DisabledDemo client:only="react" />
+</Example>
+
+### 垂直
+
+<Example code={verticalSource}>
+  <VerticalDemo client:only="react" />
+</Example>
+
+## 变体
+
+<VariantControls
+  component="tabs"
+  extra={[{ prop: 'orientation', defaultValue: 'horizontal' }]}
+/>
+
+## API 参考
+
+### Tabs
+
+<PartApi part="Root" />
+
+### Tabs.RootProvider
+
+<PartApi part="RootProvider" />
+
+### Tabs.List
+
+<PartApi part="List" />
+
+### Tabs.Trigger
+
+<PartApi part="Trigger" />
+
+### Tabs.Content
+
+<PartApi part="Content" />
+
+### Tabs.Indicator
+
+<PartApi part="Indicator" />

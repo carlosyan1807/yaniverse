@@ -1,0 +1,353 @@
+{
+  "component": "tabs",
+  "form": "ark",
+  "variants": [
+    {
+      "axis": "variant",
+      "values": ["segment", "line"],
+      "defaultValue": "segment",
+      "description": "形态，控制滑块或线条指示器。"
+    },
+    {
+      "axis": "fit",
+      "values": ["fill", "content"],
+      "defaultValue": "content",
+      "description": "触发器宽度分配，控制均分还是贴合内容。"
+    },
+    {
+      "axis": "indicatorFit",
+      "values": ["inset", "flush"],
+      "defaultValue": "inset",
+      "description": "指示器贴合方式，控制其与外框的相对尺寸。"
+    },
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "尺寸，控制高度与字号。"
+    },
+    {
+      "axis": "rounded",
+      "values": ["none", "sm", "md", "lg", "full"],
+      "defaultValue": "md",
+      "description": "圆角，控制列表、触发器与指示器的边角。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'segment' | 'line' | undefined",
+          "optional": true,
+          "defaultValue": "segment",
+          "description": "形态，控制滑块或线条指示器。"
+        },
+        {
+          "name": "fit",
+          "type": "'fill' | 'content' | undefined",
+          "optional": true,
+          "defaultValue": "content",
+          "description": "触发器宽度分配，控制均分还是贴合内容。"
+        },
+        {
+          "name": "indicatorFit",
+          "type": "'inset' | 'flush' | undefined",
+          "optional": true,
+          "defaultValue": "inset",
+          "description": "指示器贴合方式，控制其与外框的相对尺寸。"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "尺寸，控制高度与字号。"
+        },
+        {
+          "name": "rounded",
+          "type": "'none' | 'sm' | 'md' | 'lg' | 'full' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "圆角，控制列表、触发器与指示器的边角。"
+        },
+        {
+          "name": "activationMode",
+          "type": "'manual' | 'automatic'",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The activation mode of the tabs. Can be `manual` or `automatic`\n- `manual`: Tabs are activated when clicked or press `enter` key.\n- `automatic`: Tabs are activated when receiving focus"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "composite",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the tab is composite"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial selected tab value when rendered.\nUse when you don't need to control the selected tab value."
+        },
+        {
+          "name": "deselectable",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the active tab can be deselected when clicking on it."
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the tabs. Useful for composition."
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "loopFocus",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the keyboard navigation will loop from last tab to first, and vice versa."
+        },
+        {
+          "name": "navigate",
+          "type": "(details: NavigateDetails) => void | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to navigate to the selected tab when clicking on it.\nUseful if tab triggers are anchor elements."
+        },
+        {
+          "name": "onFocusChange",
+          "type": "(details: FocusChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Callback to be called when the focused tab changes"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(details: ValueChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Callback to be called when the selected/active tab changes"
+        },
+        {
+          "name": "orientation",
+          "type": "'horizontal' | 'vertical'",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The orientation of the tabs. Can be `horizontal` or `vertical`\n- `horizontal`: only left and right arrow key navigation will work.\n- `vertical`: only up and down arrow key navigation will work."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "translations",
+          "type": "Partial<TabsTranslations>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled selected tab value"
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "type": "UseTabsReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the tab"
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "element": "div",
+      "description": "内置滑块指示器。\n\n`asChild` 时不自动注入指示器，由调用方自行组合 `Tabs.Indicator`。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "indicator",
+          "type": "false | IndicatorProps",
+          "optional": true,
+          "defaultValue": "",
+          "description": "自定义指示器配置；`false` 关闭内置指示器。"
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the tab is disabled"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the tab"
+        }
+      ]
+    }
+  ]
+}

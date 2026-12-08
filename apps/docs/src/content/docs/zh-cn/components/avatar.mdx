@@ -1,0 +1,69 @@
+---
+title: Avatar
+description: 带三态加载与分组溢出的头像组件，封装 @ark-ui/react。
+---
+
+import PartApi from '#/components/api/part-api.astro'
+import Example from '#/components/playground/example.astro'
+import VariantControls from '#/components/playground/variant-controls.astro'
+
+import BasicDemo from '#/catalog/components/avatar/examples/basic.tsx'
+import basicSource from '#/catalog/components/avatar/examples/basic.tsx?raw'
+import GroupDemo from '#/catalog/components/avatar/examples/group.tsx'
+import groupSource from '#/catalog/components/avatar/examples/group.tsx?raw'
+
+Avatar 展示用户头像并自动兜底：图片加载期间什么都不渲染，加载失败（或没有 `src`）时 fallback 内容立即接管。
+
+```tsx
+import { Avatar } from '@yaniverse/react/components'
+
+<Avatar src="/me.png" fallback={<AvatarFallback initials="Y" />} />
+```
+
+## 示例
+
+### 基础用法
+
+单张头像，加载完成显示图片，失败或缺失 `src` 时显示首字母。
+
+<Example code={basicSource}>
+  <BasicDemo client:only="react" />
+</Example>
+
+### 头像组
+
+`Avatar.Group` 把子头像横向叠放，后一个盖在前一个上；组上的变体由子头像继承，子头像也能各自覆盖。
+
+<Example code={groupSource}>
+  <GroupDemo client:only="react" />
+</Example>
+
+## 变体
+
+<VariantControls component="avatar" />
+
+## API 参考
+
+### Avatar.Root
+
+<PartApi part="Root" />
+
+### Avatar.RootProvider
+
+<PartApi part="RootProvider" />
+
+### Avatar.Fallback
+
+<PartApi part="Fallback" />
+
+### Avatar.Image
+
+<PartApi part="Image" />
+
+### Avatar.Group
+
+<PartApi part="Group" />
+
+### Avatar.GroupCount
+
+<PartApi part="GroupCount" />

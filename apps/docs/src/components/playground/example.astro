@@ -1,0 +1,83 @@
+---
+/**
+ * 一条示例的完整呈现：舞台 + 操作条 + 源码区。
+ *
+ * 演示内容是调用方在 mdx 里挂入的 island（`client:only` / `client:visible`），
+ * 外壳本身是服务端组件，零 hydration JS —— 只有内部 island 会下载 React。
+ *
+ * 舞台高度由内容决定（`Stage` 的 `min-h-48` 只是兜底），这里只给内边距。
+ *
+ * 内边距与高度是两件事：`class` 落在外层 `section`，`stageClass` 透传给 `Stage`。
+ * 组件的特殊构图（撑满宽度的 tabs、需要更高的头像组）通过 `stageClass` 调整画布，
+ * 不去改外壳的段间距。
+ */
+import { Code } from '@astrojs/starlight/components'
+
+import { cn } from '@yaniverse/design/styling'
+
+import Stage from '#/components/playground/stage.astro'
+
+type CodeProps = Parameters<typeof Code>[0]
+
+type Props = CodeProps & {
+  /** 演示内容：调用方挂入的 island（`client:only` / `client:visible`）。 */
+  children?: unknown
+  /** 透传给 `Stage` 的类，用于内容对画布的特殊要求（`p-0`、`min-h-72`、`bg-surface-a`）。 */
+  stageClass?: string
+}
+
+const { code, stageClass, ...rest } = Astro.props
+const hasCodeSlot = Astro.slots.has('code')
+const shouldRenderCodeArea = !!code || hasCodeSlot
+---
+
+<section class="not-content flex flex-col gap-2">
+  <Stage class={cn('px-4 py-6', stageClass)}>
+    <slot />
+  </Stage>
+
+  <div data-example-actions class="flex items-center justify-center gap-2 empty:hidden">
+    {shouldRenderCodeArea && (
+      <button
+        type="button"
+        data-example-code-toggle
+        class="group ink-dim h-8 cursor-pointer rounded-md border border-edge bg-ui px-2 text-sm hover:bg-ui-hover hover:text-ink active:bg-ui-active"
+        aria-expanded="false"
+        data-state="collapsed">
+        <span class="hidden group-data-[state=expanded]:inline">{Astro.locals.t('component.preview.hideCode')}</span>
+        <span class="hidden group-data-[state=collapsed]:inline">{Astro.locals.t('component.preview.showCode')}</span>
+      </button>
+    )}
+    <slot name="actions" />
+  </div>
+
+  {shouldRenderCodeArea && (
+    <div
+      data-example-code
+      class="relative max-h-0 scrollbar-thin overflow-hidden rounded-lg border-0 border-seam transition-[max-height] data-expanded:max-h-min data-expanded:border">
+      <slot name="code">
+        <Code class="**:[pre]:max-h-68 **:[pre]:overflow-y-auto **:[pre]:border-0" lang="tsx" code={code} {...rest} />
+      </slot>
+    </div>
+  )}
+</section>
+
+<script>
+document.querySelectorAll('[data-example-code-toggle]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    // 按钮与代码区同在 `Example` 的 `<section>` 里，`closest` 直接按实例定位，
+    // 不需要给容器一个页内唯一 id（多实例因此天然隔离）
+    const codeEl = btn.closest('section')?.querySelector('[data-example-code]')
+    if (!codeEl) return
+
+    const nextState = btn.getAttribute('data-state') !== 'expanded'
+    btn.setAttribute('aria-expanded', String(nextState))
+    btn.setAttribute('data-state', nextState ? 'expanded' : 'collapsed')
+    if (nextState) {
+      codeEl.setAttribute('data-expanded', '')
+    } else {
+      codeEl.removeAttribute('data-expanded')
+    }
+  })
+})
+</script>

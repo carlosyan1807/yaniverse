@@ -1,0 +1,190 @@
+@theme {
+  /* 色块自左向右掠过轨道（progress indeterminate 等）：transform 位移动画 */
+  --animate-skim-x: skim-x 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite normal none running;
+
+  @keyframes skim-x {
+    0% {
+      transform: translateX(-50%) scaleX(0.2);
+    }
+    100% {
+      transform: translateX(100%) scaleX(1);
+    }
+  }
+
+  /* 圆形进度虚线掠过（progress circleRange indeterminate）：stroke-dasharray 形变，
+   * 与 skim-x 同族（线性是色块掠过轨道，圆形是虚线段掠过圆周）。
+   * 周长走元素级变量 --circ（recipe 按 size 档逐档注入实测周长 C=2πr）——keyframes 内
+   * var() 运行时按元素解析（token 内 var() 有效），各尺寸自洽、无近似。
+   * 首尾同构（0% 与 100% 皆为圆点 + 整周偏移 ≡ 0）→ 循环无缝；中段半弧扫过。
+   * 整圈旋转复用内置 animate-spin */
+  --animate-skim-dash: skim-dash 1.5s linear infinite;
+
+  @keyframes skim-dash {
+    0% {
+      stroke-dasharray: 1px var(--circ);
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: calc(var(--circ) / 2) calc(var(--circ) / 2);
+      stroke-dashoffset: calc(var(--circ) / -4);
+    }
+    100% {
+      stroke-dasharray: 1px var(--circ);
+      stroke-dashoffset: calc(var(--circ) * -1);
+    }
+  }
+
+  /* Skeleton */
+  --animate-shimmer: shimmer 2s infinite;
+  @keyframes shimmer {
+    100% {
+      content: var(--tw-content);
+      transform: translateX(200%);
+    }
+  }
+
+  /* 心跳 */
+  --animate-heart-beating: heart-beating 2.2s infinite;
+  @keyframes heart-beating {
+    0%,
+    40%,
+    80%,
+    100% {
+      transform: scale(0.82);
+    }
+    20%,
+    60% {
+      transform: scale(1);
+    }
+  }
+
+  /* 自左向右收缩（toast 进度条等）：默认 5000ms，实例时长由调用方内联 animation-duration 覆盖 */
+  --animate-shrink-x: shrink-x 5000ms linear forwards;
+  @keyframes shrink-x {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  /* 条纹滚动（静态图案见 utilities.css 的 striped 家族）：时长走专用变量
+   * --stripe-duration（默认 1s，recipe 叠 [--stripe-duration:X]）。
+   * 不复用 --animation-duration：同一元素可同时跑 skim-x + stripes，
+   * 共用一个时长口会互相牵制；专用变量各自独立 */
+  --animate-stripes: stripe-scroll var(--stripe-duration, 1s) linear infinite;
+
+  @keyframes stripe-scroll {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: var(--stripe-size, 1rem);
+    }
+  }
+
+  /* Collapsible 系展开/收起（accordion 与 collapsible 同源：AccordionItemContent
+   * 复用 CollapsibleContent，zag 在 content 上 inline 注入 --height/--collapsed-height，
+   * 并监听 animationend 收尾状态迁移）。*/
+  --animate-expand-height: expand-height var(--duration-fast) var(--ease-in-out);
+  --animate-collapse-height: collapse-height var(--duration-fast) var(--ease-in-out);
+
+  @keyframes expand-height {
+    from {
+      opacity: 0;
+      height: var(--collapsed-height, 0);
+    }
+    to {
+      opacity: 1;
+      height: var(--height);
+    }
+  }
+
+  @keyframes collapse-height {
+    from {
+      opacity: 1;
+      height: var(--height);
+    }
+    to {
+      opacity: 0.01;
+      height: var(--collapsed-height, 0);
+    }
+  }
+
+  /* 应用层/浮层通用出入场：聚合动画 + 正交原语变量，组合 = 原语类叠加
+   * （animate-in + fade-in + zoom-in → opacity 与 scale 同时动）。
+   * 时长口 --animation-duration 可由 recipe/应用层注入精调；退出动画必须走
+   * keyframes——zag presence 仅监听 animationend。 */
+  --zoom-scale: 0.95;
+  --slide-distance: 8px;
+}
+
+/* 出入场原语 utilities：只设 enter/exit 变量，由聚合 keyframes 消费；
+ * 默认值引用 @theme 常量，方向 calc 归一符号 */
+@utility fade-in {
+  --enter-opacity: 0;
+}
+@utility zoom-in {
+  --enter-scale: var(--zoom-scale);
+}
+@utility fade-out {
+  --exit-opacity: 0;
+}
+@utility zoom-out {
+  --exit-scale: var(--zoom-scale);
+}
+@utility slide-in-from-top {
+  --enter-translate-y: calc(-1 * var(--slide-distance));
+}
+@utility slide-out-to-top {
+  --exit-translate-y: calc(-1 * var(--slide-distance));
+}
+@utility slide-in-from-bottom {
+  --enter-translate-y: var(--slide-distance);
+}
+@utility slide-out-to-bottom {
+  --exit-translate-y: var(--slide-distance);
+}
+@utility slide-in-from-left {
+  --enter-translate-x: calc(-1 * var(--slide-distance));
+}
+@utility slide-out-to-left {
+  --exit-translate-x: calc(-1 * var(--slide-distance));
+}
+@utility slide-in-from-right {
+  --enter-translate-x: var(--slide-distance);
+}
+@utility slide-out-to-right {
+  --exit-translate-x: var(--slide-distance);
+}
+
+/* 聚合动画由 @utility 承载（非 --animate-* token）：@utility 的 var() 链直达
+ * 运行时。注意 --animate-* token 同样保留 var()（普通 @theme 实测：utility
+ * 经 var(--token) 间接引用，内层 var() 运行时解析；仅 @theme inline 静态内联）。
+ * keyframes 随顶层（引用方是 utility 而非 theme token） */
+@utility animate-in {
+  animation: enter var(--animation-duration, var(--duration-normal)) var(--ease-out);
+}
+@utility animate-out {
+  animation: exit var(--animation-duration, var(--duration-normal)) var(--ease-in);
+}
+
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(var(--enter-translate-x, 0), var(--enter-translate-y, 0), 0)
+      scale3d(var(--enter-scale, 1), var(--enter-scale, 1), var(--enter-scale, 1)) rotate(var(--enter-rotate, 0));
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: var(--exit-opacity, 1);
+    transform: translate3d(var(--exit-translate-x, 0), var(--exit-translate-y, 0), 0)
+      scale3d(var(--exit-scale, 1), var(--exit-scale, 1), var(--exit-scale, 1)) rotate(var(--exit-rotate, 0));
+  }
+}
+
+/* 条纹图案（striped / striped-* / striped-size-*）见 utilities.css；
+ * 滚动动画见上方 @theme 里的 --animate-stripes */

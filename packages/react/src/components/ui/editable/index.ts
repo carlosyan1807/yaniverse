@@ -1,0 +1,71 @@
+import {
+  Area,
+  CancelTrigger,
+  Control,
+  EditableContext,
+  EditTrigger,
+  Input,
+  Label,
+  Preview,
+  Root,
+  RootProvider,
+  SubmitTrigger,
+} from './primitives.ts'
+
+export {
+  EditableContext,
+  type EditableContextProps,
+  type EditableEditChangeDetails,
+  type EditableFocusOutsideEvent,
+  type EditableInteractOutsideEvent,
+  type EditablePointerDownOutsideEvent,
+  type EditableValueChangeDetails,
+  type UseEditableContext,
+  type UseEditableProps,
+  type UseEditableReturn,
+  useEditable,
+  useEditableContext,
+} from './primitives.ts'
+
+export const Editable = Object.assign(
+  Root,
+  {
+    Root,
+    RootProvider,
+    Area,
+    CancelTrigger,
+    Control,
+    EditTrigger,
+    Input,
+    Label,
+    Preview,
+    SubmitTrigger,
+    Context: EditableContext,
+  },
+  { displayName: 'Editable' },
+)
+
+export {
+  Area as EditableArea,
+  type AreaProps as EditableAreaProps,
+  CancelTrigger as EditableCancelTrigger,
+  type CancelTriggerProps as EditableCancelTriggerProps,
+  Control as EditableControl,
+  type ControlProps as EditableControlProps,
+  EditTrigger as EditableEditTrigger,
+  type EditTriggerProps as EditableEditTriggerProps,
+  Input as EditableInput,
+  type InputProps as EditableInputProps,
+  Label as EditableLabel,
+  type LabelProps as EditableLabelProps,
+  Preview as EditablePreview,
+  type PreviewProps as EditablePreviewProps,
+  Root as EditableRoot,
+  type RootProps as EditableRootProps,
+  type RootProps as EditableProps,
+  RootProvider as EditableRootProvider,
+  type RootProviderProps as EditableRootProviderProps,
+  SubmitTrigger as EditableSubmitTrigger,
+  type SubmitTriggerProps as EditableSubmitTriggerProps,
+} from './primitives.ts'
+export { type EditableTranslations } from './translations.ts'

@@ -1,0 +1,270 @@
+{
+  "component": "avatar",
+  "form": "ark",
+  "variants": [
+    {
+      "axis": "variant",
+      "values": ["solid", "subtle", "outline", "surface"],
+      "defaultValue": "subtle",
+      "description": "样式变体，控制背景、边框与文字呈现。"
+    },
+    {
+      "axis": "intent",
+      "values": ["neutral", "primary", "info", "success", "warning", "danger"],
+      "defaultValue": "neutral",
+      "description": "语义意图，控制颜色方案。"
+    },
+    {
+      "axis": "size",
+      "values": ["tiny", "xs", "sm", "md", "lg", "xl", "xl2"],
+      "defaultValue": "md",
+      "description": "尺寸，控制头像直径与组内重叠量。"
+    },
+    {
+      "axis": "rounded",
+      "values": ["none", "sm", "md", "lg", "xl", "full"],
+      "defaultValue": "xl",
+      "description": "圆角，控制头像轮廓的圆润程度。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "放在 `Avatar.Group` 中时继承组的尺寸等变体；显式传入的 props 覆盖组默认值。",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'solid' | 'subtle' | 'outline' | 'surface' | undefined",
+          "optional": true,
+          "defaultValue": "subtle",
+          "description": "样式变体，控制背景、边框与文字呈现。"
+        },
+        {
+          "name": "intent",
+          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
+          "optional": true,
+          "defaultValue": "neutral",
+          "description": "语义意图，控制颜色方案。"
+        },
+        {
+          "name": "size",
+          "type": "'tiny' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xl2' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "尺寸，控制头像直径与组内重叠量。"
+        },
+        {
+          "name": "rounded",
+          "type": "'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | undefined",
+          "optional": true,
+          "defaultValue": "xl",
+          "description": "圆角，控制头像轮廓的圆润程度。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the avatar. Useful for composition."
+        },
+        {
+          "name": "onStatusChange",
+          "type": "(details: StatusChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Functional called when the image loading status changes."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "value",
+          "type": "UseAvatarReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Fallback",
+      "element": "span",
+      "description": "图片未加载或加载失败时显示；支持延迟占位、加载指示器和字符串首字母缩写。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "delayMs",
+          "type": "number",
+          "optional": true,
+          "defaultValue": "0",
+          "description": "延迟渲染毫秒数，避免图片快速加载时回退内容闪烁。\n仅与 `Avatar.Image` 同用时才有意义。"
+        },
+        {
+          "name": "initials",
+          "type": "false | GetInitialsOptions",
+          "optional": true,
+          "defaultValue": "",
+          "description": "字符串 `children` 的首字母缩写控制；非字符串原样显示。\n\n- `false`：不缩写\n- 对象：透传 `getInitials` 选项"
+        },
+        {
+          "name": "loadingIndicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "图片未就绪时显示的指示器内容。\n\n未提供时沿用回退内容：字符串 `children` 会按 `initials` 缩写，\n其余 `children` 原样显示；若设置了 `delayMs`，延迟结束前不显示任何内容。\n\n图片加载失败时也会显示；独立于 `Avatar.Image` 使用时无法区分加载与错误。"
+        }
+      ]
+    },
+    {
+      "name": "Image",
+      "element": "img",
+      "description": "默认 `decoding=\"async\"`；始终保留 `hidden={false}` 以承接加载/错误过渡，\n`aria-hidden` 随加载状态切换。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "decoding",
+          "type": "'auto' | 'async' | 'sync'",
+          "optional": true,
+          "defaultValue": "'async'",
+          "description": "图片解码方式；`async` 可避免解码阻塞首帧。"
+        }
+      ]
+    },
+    {
+      "name": "Group",
+      "element": "div",
+      "description": "横向叠排子头像，并统一设置尺寸等变体；子头像显式 props 可覆盖。\n\n叠排顺序与 DOM 顺序一致（后压前；RTL 自动镜像）。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        }
+      ]
+    },
+    {
+      "name": "GroupCount",
+      "element": "div",
+      "description": "传入 `onClick` 时渲染为 `<button>`。\n\n用于在头像组末尾显示剩余数量（如 `+3`）；内容由 `children` 提供。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the avatar. Useful for composition."
+        },
+        {
+          "name": "onClick",
+          "type": "MouseEventHandler<HTMLButtonElement>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "点击回调；传入时渲染为原生 `<button type=\"button\">`，否则使用默认的 `<div>` 根元素。"
+        },
+        {
+          "name": "onStatusChange",
+          "type": "(details: StatusChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Functional called when the image loading status changes."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        }
+      ]
+    }
+  ]
+}

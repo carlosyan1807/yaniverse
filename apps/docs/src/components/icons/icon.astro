@@ -1,0 +1,36 @@
+---
+/**
+ * 图标（Astro 渲染器，构建期内联 SVG，零客户端 JS）。
+ *
+ * 与 React 渲染器 `icons/icon.tsx` 同形：同一 `data-icon-root` 锚、`1.25em` 默认尺寸、
+ * `currentColor` 着色，随父级文字色与亮暗切换。数据来自 `icon-set.gen.ts`，
+ * 与岛内的图标组件共用同一份 `iconBodies`。
+ */
+import { iconBodies } from './icon-set.gen.ts'
+
+interface Props {
+  /** iconify 全名（如 `tabler:minus`） */
+  name: keyof typeof iconBodies
+  class?: string
+  /** 无障碍名称；省略时按装饰性图标处理 */
+  label?: string
+}
+
+const { name, class: className, label } = Astro.props
+const icon = iconBodies[name]
+---
+
+<svg
+  data-icon-root
+  fill="currentColor"
+  width="1.25em"
+  height="1.25em"
+  focusable="false"
+  viewBox={`0 0 ${icon.w} ${icon.h}`}
+  data-iconset={name.split(':')[0]}
+  aria-hidden={label ? undefined : 'true'}
+  aria-label={label}
+  role={label ? 'img' : 'presentation'}
+  class:list={['shrink-0', className]}
+  set:html={icon.body}
+/>

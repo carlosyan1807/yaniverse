@@ -1,0 +1,100 @@
+---
+title: Select
+description: 下拉选择器，由根、触发器、内容、选项等十六个部件组成。
+---
+
+import PartApi from '#/components/api/part-api.astro'
+
+选项集合以 collection 形式传入，`Select.Item` 直接吃 `item` 对象 —— 值、文案、分组都由 collection 描述，组件只负责渲染与交互。
+
+```tsx
+import { Select } from '@yaniverse/react/components'
+
+<Select collection={fruits}>
+  <Select.Label>水果</Select.Label>
+  <Select.Control>
+    <Select.Trigger>
+      <Select.ValueText placeholder="请选择水果" />
+    </Select.Trigger>
+    <Select.IndicatorGroup>
+      <Select.ClearTrigger />
+      <Select.Indicator />
+    </Select.IndicatorGroup>
+  </Select.Control>
+  <Select.Content>
+    {fruits.items.map((item) => (
+      <Select.Item key={item.value} item={item}>
+        {item.label}
+      </Select.Item>
+    ))}
+  </Select.Content>
+</Select>
+```
+
+只用得到一部分部件时按需组合：单值展示用 `ValueText`，可清空才加 `ClearTrigger`，选项多且分组才用 `ItemGroup`。
+
+## API 参考
+
+### Select
+
+<PartApi part="Root" />
+
+### Select.RootProvider
+
+<PartApi part="RootProvider" />
+
+### Select.Label
+
+<PartApi part="Label" />
+
+### Select.Control
+
+<PartApi part="Control" />
+
+### Select.Trigger
+
+<PartApi part="Trigger" />
+
+### Select.ValueText
+
+<PartApi part="ValueText" />
+
+### Select.IndicatorGroup
+
+<PartApi part="IndicatorGroup" />
+
+### Select.Indicator
+
+<PartApi part="Indicator" />
+
+### Select.ClearTrigger
+
+<PartApi part="ClearTrigger" />
+
+### Select.Content
+
+<PartApi part="Content" />
+
+### Select.List
+
+<PartApi part="List" />
+
+### Select.ItemGroup
+
+<PartApi part="ItemGroup" />
+
+### Select.ItemGroupLabel
+
+<PartApi part="ItemGroupLabel" />
+
+### Select.Item
+
+<PartApi part="Item" />
+
+### Select.ItemText
+
+<PartApi part="ItemText" />
+
+### Select.ItemIndicator
+
+<PartApi part="ItemIndicator" />

@@ -1,0 +1,87 @@
+import { FileUploadRoot } from './file-upload-root.tsx'
+import {
+  ClearTrigger,
+  Dropzone,
+  FileUploadContext,
+  Item,
+  ItemDeleteTrigger,
+  ItemGroup,
+  ItemName,
+  ItemPreview,
+  ItemPreviewImage,
+  ItemSizeText,
+  Label,
+  RootProvider,
+  Trigger,
+} from './primitives.ts'
+
+export {
+  FileUploadContext,
+  type FileUploadContextProps,
+  type FileUploadFileAcceptDetails,
+  type FileUploadFileChangeDetails,
+  type FileUploadFileError,
+  type FileUploadFileMimeType,
+  type FileUploadFileRejectDetails,
+  type FileUploadFileRejection,
+  type FileUploadFileValidateDetails,
+  type UseFileUploadContext,
+  type UseFileUploadProps,
+  type UseFileUploadReturn,
+  useFileUpload,
+  useFileUploadContext,
+} from './primitives.ts'
+
+export const FileUpload = Object.assign(
+  FileUploadRoot,
+  {
+    Root: FileUploadRoot,
+    RootProvider,
+    ClearTrigger,
+    Dropzone,
+    Item,
+    ItemDeleteTrigger,
+    ItemGroup,
+    ItemName,
+    ItemPreview,
+    ItemPreviewImage,
+    ItemSizeText,
+    Label,
+    Trigger,
+    Context: FileUploadContext,
+  },
+  { displayName: 'FileUpload' },
+)
+
+export {
+  FileUploadRoot,
+  type FileUploadRootProps,
+  type FileUploadRootProps as FileUploadProps,
+} from './file-upload-root.tsx'
+export {
+  ClearTrigger as FileUploadClearTrigger,
+  type ClearTriggerProps as FileUploadClearTriggerProps,
+  Dropzone as FileUploadDropzone,
+  type DropzoneProps as FileUploadDropzoneProps,
+  Item as FileUploadItem,
+  ItemDeleteTrigger as FileUploadItemDeleteTrigger,
+  type ItemDeleteTriggerProps as FileUploadItemDeleteTriggerProps,
+  ItemGroup as FileUploadItemGroup,
+  type ItemGroupProps as FileUploadItemGroupProps,
+  ItemName as FileUploadItemName,
+  type ItemNameProps as FileUploadItemNameProps,
+  ItemPreview as FileUploadItemPreview,
+  ItemPreviewImage as FileUploadItemPreviewImage,
+  type ItemPreviewImageProps as FileUploadItemPreviewImageProps,
+  type ItemPreviewProps as FileUploadItemPreviewProps,
+  type ItemProps as FileUploadItemProps,
+  ItemSizeText as FileUploadItemSizeText,
+  type ItemSizeTextProps as FileUploadItemSizeTextProps,
+  Label as FileUploadLabel,
+  type LabelProps as FileUploadLabelProps,
+  RootProvider as FileUploadRootProvider,
+  type RootProviderProps as FileUploadRootProviderProps,
+  Trigger as FileUploadTrigger,
+  type TriggerProps as FileUploadTriggerProps,
+} from './primitives.ts'
+export { type FileUploadTranslations } from './translations.ts'

@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packed artifacts to npm
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    name: Pack and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.21.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Pack release artifacts
+        run: pnpm exec tsx scripts/release.ts
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-release-${{ github.sha }}
+          path: .release/
+          retention-days: 7
+
+      - name: Configure git identity
+        if: inputs.publish
+        run: |
+          git config user.name "Yaniverse Release"
+          git config user.email "316388230+carlos-ai-agent@users.noreply.github.com"
+
+      - name: Publish to npm
+        if: inputs.publish
+        run: pnpm exec changeset publish --from-pack-dir .release
+
+      - name: Push release tags
+        if: inputs.publish
+        run: git push origin --tags

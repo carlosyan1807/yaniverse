@@ -1,0 +1,121 @@
+{
+  "name": "@yaniverse/design",
+  "version": "0.1.1",
+  "description": "Design tokens, color engine and component recipes for Yaniverse.",
+  "keywords": [
+    "design-system",
+    "tailwindcss",
+    "recipes",
+    "colors",
+    "yaniverse"
+  ],
+  "author": "Carlos",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./styles.css": "./dist/styles/index.css",
+    "./colors": {
+      "yaniverse": "./src/colors/index.ts",
+      "types": "./dist/colors/index.d.ts",
+      "import": "./dist/colors/index.js",
+      "default": "./dist/colors/index.js"
+    },
+    "./colors/scales": {
+      "yaniverse": "./src/colors/scales-compact.gen.ts",
+      "types": "./dist/colors/scales.d.ts",
+      "import": "./dist/colors/scales.js",
+      "default": "./dist/colors/scales.js"
+    },
+    "./recipes": {
+      "yaniverse": "./src/recipes/index.ts",
+      "types": "./dist/recipes/index.d.ts",
+      "import": "./dist/recipes/index.js",
+      "default": "./dist/recipes/index.js"
+    },
+    "./styling": {
+      "yaniverse": "./src/styling.ts",
+      "types": "./dist/styling.d.ts",
+      "import": "./dist/styling.js",
+      "default": "./dist/styling.js"
+    },
+    "./presets": {
+      "yaniverse": "./src/presets/index.ts",
+      "types": "./dist/presets/index.d.ts",
+      "import": "./dist/presets/index.js",
+      "default": "./dist/presets/index.js"
+    },
+    "./plugins/vite": {
+      "yaniverse": "./src/plugins/vite.ts",
+      "types": "./dist/plugins/vite.d.ts",
+      "import": "./dist/plugins/vite.js",
+      "default": "./dist/plugins/vite.js"
+    },
+    "./plugins/nitro": {
+      "yaniverse": "./src/plugins/nitro.ts",
+      "types": "./dist/plugins/nitro.d.ts",
+      "import": "./dist/plugins/nitro.js",
+      "default": "./dist/plugins/nitro.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown && tsx ../../scripts/publish-manifest.ts .",
+    "prebuild": "pnpm build:scales && pnpm build:colors && pnpm build:biome && pnpm biome format --write src/colors/scales-compact.gen.ts src/styles/colors.gen.css biome.gen.css",
+    "build:scales": "tsx scripts/generate-scales-compact.ts",
+    "build:colors": "tsx scripts/generate-colors.ts",
+    "build:biome": "tsx scripts/generate-biome-theme.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@yaniverse/toolkit": "workspace:^",
+    "bezier-easing": "^3.2.0",
+    "colorjs.io": "^0.7.1",
+    "tailwind-variants": "^4.1.0"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4",
+    "vite": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@iconify/json": "^2.2.567",
+    "@iconify/tools": "^5.0.14",
+    "@iconify/types": "^2.0.0",
+    "@iconify/utils": "^3.1.8",
+    "@radix-ui/colors": "^3.0.0",
+    "@types/node": "catalog:tooling",
+    "@yaniverse/configs": "workspace:*",
+    "consola": "^3.4.2",
+    "tsdown": "catalog:tooling",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vite": "catalog:tooling",
+    "vitest": "catalog:tooling"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosyan1807/yaniverse.git",
+    "directory": "packages/design"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

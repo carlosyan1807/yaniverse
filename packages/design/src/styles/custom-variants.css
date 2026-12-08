@@ -1,0 +1,12 @@
+@custom-variant input-group {
+  :is(.group\/input-group, [data-input-group-root]) & {
+    @slot;
+  }
+}
+
+/**
+ * 禁用态双语统一（原生 `:disabled` + zag `data-disabled` 空串属性）。
+ * `aria-disabled` 不在此列（仍可聚焦+宣告语义，与不可交互不是一回事）。
+ * v4 自动派生 `in-disabled:`/`has-disabled:`/`group-disabled:` 等组合子。
+ */
+@custom-variant disabled (&:disabled, &[data-disabled]);

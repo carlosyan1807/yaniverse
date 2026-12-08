@@ -1,0 +1,15 @@
+{
+  "extends": ["astro/tsconfigs/strict", "@yaniverse/configs/tsconfig.astro.json"],
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "jsxImportSource": "react",
+    "jsx": "react-jsx",
+    "paths": {
+      "#/*": ["./src/*"]
+    }
+  },
+  "mdx": {
+    "checkMdx": true
+  }
+}

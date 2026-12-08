@@ -1,0 +1,67 @@
+---
+/**
+ * 预览舞台：无状态画布。
+ *
+ * 只负责「背景 + 外框 + 尺寸档 + 居中」——**不读 state、不向内容传 props**，
+ * 因此与框架无关：slot 里放 React island 还是将来的 Vue island 都一样。
+ *
+ * 画布能力都归这里（`splitter` 分栏、将来的 theme / RTL / fullscreen 开关）：
+ * 它们只改本容器的 `data-appearance` / `dir` / 布局，内容被动跟随 CSS，不需要
+ * 跨框架通信。判断标准是「这个能力在描述画布，还是在描述控件」——描述画布的进来，
+ * 描述控件的（SegmentGroup 等）留在外面。
+ *
+ * **本组件不设 padding**：外框只给高度下限与边框，内边距由调用方按内容需要传 `class`。
+ * 组件的特殊布局（撑满宽度的 tabs、组内头像的边框色等）在各自的 demo 里解决。
+ *
+ * ## 高度规则
+ *
+ * 高度由内容决定，`min-h-48` 只是舞台感的兜底——不设固定高度，内容多高舞台就多高，
+ * 不会被裁（`overflow-hidden` 只负责圆角裁切，不承担裁剪内容）。
+ *
+ * 唯一例外是 `splitter`：`@zag-js/splitter` 的 `getRootProps()` 内联 `height: 100%`，
+ * 这要求父级有**确定高度**，而 `min-h-*` 不构成确定高度（`100%` 会解析成 `auto`，面板塌陷）。
+ * 所以分栏模式下换成 `h-48`，两个面板从这个确定高度开始分。
+ *
+ * 调用方要改高度就传 `class`：`min-h-72`（普通舞台）或 `h-72`（分栏舞台）。类名冲突由
+ * `cn` 消解，同组的后者胜出。
+ */
+import { cn } from '@yaniverse/design/styling'
+
+import Splitter from '#/components/ui/splitter.astro'
+
+interface Props {
+  /** 切成「预览区 + 占位区」两栏，可拖拽。占位区露出斜纹网格。 */
+  splitter?: boolean
+  class?: string
+}
+
+const { splitter = false, class: className } = Astro.props
+const t = Astro.locals.t
+---
+
+<div
+  data-stage
+  class={cn(
+    'not-content relative isolate flex items-center justify-center overflow-hidden rounded-lg border border-seam',
+    splitter ? 'h-48' : 'min-h-48 bg-canvas',
+    className,
+  )}
+>
+  {/* 装饰网格铺在画布坐标系上：拖拽只挪窗口，图案本身不位移。
+       用 mask + background-color 而不是内联 svg，图案颜色才能跟随 token 双态。 */
+  splitter && (
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-1 bg-seam mask-[url('/patterns/grid.svg')] mask-size-[40px_40px] mask-repeat"
+    />
+  )}
+  {splitter ? (
+    <Splitter label={t('component.stage.resizeLabel')}>
+      <div slot="preview" class="flex h-full items-center justify-center bg-canvas">
+        <slot />
+      </div>
+    </Splitter>
+  ) : (
+    <slot />
+  )}
+</div>

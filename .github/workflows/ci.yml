@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Install, check, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.21.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint and format check
+        run: pnpm check
+
+      - name: Import extension check
+        run: pnpm check:imports
+
+      - name: Client boundary check
+        run: pnpm check:use-client
+
+      - name: Component and element checks
+        run: pnpm --filter @yaniverse/react check:components
+
+      - name: Recipe collision check
+        run: pnpm --filter @yaniverse/react check:collisions
+
+      - name: Generated primitives check
+        run: pnpm --filter @yaniverse/react gen:primitives --check
+
+      - name: Build workspace packages
+        run: |
+          pnpm --filter @yaniverse/toolkit build
+          pnpm --filter @yaniverse/design build
+          pnpm --filter @yaniverse/react build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build docs
+        run: pnpm --filter @yaniverse/docs build
+
+      - name: Consumer smoke test
+        run: pnpm smoke:consumer

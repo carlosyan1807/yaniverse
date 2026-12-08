@@ -1,0 +1,126 @@
+---
+/**
+ * Splitter — 文档站的两面板分隔容器（ClosedComponent：固定两个面板 + 一个分隔条）。
+ *
+ * 只做一件事：左边预览区、右边占位/装饰区，可拖拽。zag 的多面板、嵌套、折叠、
+ * 手风琴布局全部不要——那是应用层 `Splitter` 组件的活，这里只需要「两栏 + 一条
+ * 可拖的分隔条」。
+ *
+ * 分工与 `segment-group.astro` 一致：zag 管拖拽、键盘、ARIA 与面板尺寸（它给 panel
+ * 写 `flex-grow` 百分比），我们管外观（`splitterRecipe` 的五个槽位）。
+ *
+ * 配置投影统一用 `data-astro-*`（`data-` 是机器与管理属性的公共面，zag v1/v2 都可能
+ * 占用）。`default-` 前缀只给 zag 本身带 `default` 语的 prop：`defaultSize` 是非受控
+ * 初值；`orientation` 不是默认值语义，直接 `data-astro-<prop>`。
+ *
+ * `label` 不走 data 通道：它是静态的无障碍名称，直接写进模板的 `aria-label` 即可。
+ * machine 返回的 `ResizeTriggerProps` 里没有这个键，`spreadProps` 的 diff 不会碰它。
+ *
+ * `<script>` 里必须先 `render()` 再 `start()`：machine 启动时要靠
+ * `[data-scope][data-part="root"]` 找回 rootEl 才能把百分比换算成像素，属性晚一步
+ * 挂上就换算出空数组，随后 resize 一路抛 `Previous size not found`。
+ *
+ * `class` 与 recipe 的类冲突交给 `cn` 消解（同组后者胜出），调用方因此可以覆盖
+ * recipe 的任意外观类。
+ */
+import type { Props as SplitterProps } from '@zag-js/splitter'
+import type { HTMLAttributes } from 'astro/types'
+
+import type { SplitterVariantProps } from '@yaniverse/design/recipes'
+import { splitterRecipe } from '@yaniverse/design/recipes'
+import { cn } from '@yaniverse/design/styling'
+
+interface OwnProps extends SplitterVariantProps, Pick<SplitterProps, 'orientation'> {
+  /** 两个面板的初始占比，和为 100。默认 [97, 3]——预览区尽可能大，右侧只留一条装饰带。 */
+  defaultSize?: [number, number]
+  /** 分隔条的可访问名称。 */
+  label: string
+}
+
+type Props = OwnProps &
+  Omit<HTMLAttributes<'div'>, keyof OwnProps | 'class'> & {
+    class?: string
+  }
+
+const {
+  defaultSize = [97, 3],
+  label,
+  orientation = 'horizontal',
+  variant,
+  intent,
+  class: className,
+  ...rest
+} = Astro.props
+const recipe = splitterRecipe({ variant, intent })
+---
+
+<div
+  {...rest}
+  class={cn(recipe.root(), 'js-splitter', className)}
+  data-astro-default-size={JSON.stringify(defaultSize)}
+  data-astro-orientation={orientation}
+>
+  <div data-astro-panel="preview" class={recipe.panel()}><slot name="preview" /></div>
+  {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: `role="separator"` 与
+      `aria-orientation` / `aria-valuenow` 一组属性由 zag 在客户端 `spreadProps` 时补上；
+      这里只补名称，服务端才有无障碍文本（无 JS 时本组件本就不可拖拽）。 */}
+  <div data-astro-resize-trigger aria-label={label} class={recipe.resizeTrigger()}>
+    <div class={recipe.resizeTriggerSeparator()}></div>
+    <div data-astro-indicator class={recipe.resizeTriggerIndicator()}></div>
+  </div>
+  <div data-astro-panel="aside" class={recipe.panel()}><slot name="aside" /></div>
+</div>
+
+<script>
+import { connect, machine } from '@zag-js/splitter'
+import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla'
+
+for (const root of document.querySelectorAll<HTMLElement>('.js-splitter')) {
+  const preview = root.querySelector<HTMLElement>('[data-astro-panel="preview"]')
+  const aside = root.querySelector<HTMLElement>('[data-astro-panel="aside"]')
+  const trigger = root.querySelector<HTMLElement>('[data-astro-resize-trigger]')
+  const indicator = root.querySelector<HTMLElement>('[data-astro-indicator]')
+  if (!preview || !aside || !trigger || !indicator) continue
+
+  const defaultSize = JSON.parse(root.dataset.astroDefaultSize ?? '[97,3]') as [number, number]
+  const orientation = (root.dataset.astroOrientation ?? 'horizontal') as 'horizontal' | 'vertical'
+
+  const service = new VanillaMachine(machine, {
+    orientation,
+    defaultSize,
+    panels: [
+      { id: 'preview', minSize: 40 },
+      { id: 'aside', minSize: 3 },
+    ],
+    onResize: (details) => {
+      root.dispatchEvent(new CustomEvent('splitter:resize', { detail: details.size, bubbles: true }))
+    },
+  })
+
+  /**
+   * 不在 render 里跑 `cleanup()`。
+   *
+   * `spreadProps` 是 diff-based 的：模块级 `WeakMap` 记住每个元素上一次的 attrs，
+   * 下次只处理变化的键。而 `cleanup()` 会把这份基线 `machineMap.delete(scopeKey)` 抹掉——
+   * 下一帧 `oldAttrs` 变成 `{}`，`if (value === oldValue) return` 早退，`value == null`
+   * 的分支永远走不到，`data-focus` / `data-hover` / `data-dragging` 这类「置空即移除」
+   * 的属性就永久留在 DOM 上（焦点环一直亮、拖完还显示拖拽态）。
+   *
+   * 重复调用 `spreadProps` 是安全的：它自己会先 `remEvt(oldAttrs 里的 on*)` 再 `addEvt`。
+   */
+  const render = () => {
+    const api = connect(service.service, normalizeProps)
+    spreadProps(root, api.getRootProps())
+    spreadProps(preview, api.getPanelProps({ id: 'preview' }))
+    spreadProps(aside, api.getPanelProps({ id: 'aside' }))
+    spreadProps(trigger, api.getResizeTriggerProps({ id: 'preview:aside' }))
+    spreadProps(indicator, api.getResizeTriggerIndicator({ id: 'preview:aside' }))
+  }
+
+  // 先挂 spreadProps 再 start：machine 启动时要靠 `[data-scope][data-part="root"]`
+  // 找回 rootEl 才能把百分比换算成像素，属性晚一步挂上就换算出 `[]`
+  service.subscribe(render)
+  render()
+  service.start()
+}
+</script>

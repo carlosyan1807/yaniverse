@@ -1,0 +1,53 @@
+---
+title: Chip
+description: 紧凑标签，可带关闭触发器。由 Root、Label、CloseTrigger 三个部件组成。
+---
+
+import PartApi from '#/components/api/part-api.astro'
+import Example from '#/components/playground/example.astro'
+import BasicDemo from '#/catalog/components/chip/examples/basic.tsx'
+import basicSource from '#/catalog/components/chip/examples/basic.tsx?raw'
+import VariantControls from '#/components/playground/variant-controls.astro'
+
+Chip 用来展示紧凑的元信息 —— 状态、筛选、选中标记。由三个部件组成：
+
+```tsx
+import { Chip } from '@yaniverse/react/components'
+
+<Chip>
+  <Chip.Label>标签</Chip.Label>
+  <Chip.CloseTrigger onClick={remove} />
+</Chip>
+```
+
+`Chip` 是全组装导出（`Object.assign(ChipRoot, { Root, Label, CloseTrigger })`）；每个部件也可以通过 `Chip.Root` 等单独引用。
+
+## 示例
+
+### 基础用法
+
+三个部件齐用：Root 负责容器，Label 承载内容，CloseTrigger 点击移除。
+
+<Example code={basicSource}>
+  <BasicDemo client:only="react" />
+</Example>
+
+## 变体
+
+SegmentGroup 切换轴值，chip 实时换肤 —— 控件本身就是 yaniverse 组件。四个轴的值域直接来自 recipe。
+
+<VariantControls component="chip" />
+
+## API 参考
+
+### Chip.Root
+
+<PartApi part="Root" />
+
+### Chip.Label
+
+<PartApi part="Label" />
+
+### Chip.CloseTrigger
+
+<PartApi part="CloseTrigger" />

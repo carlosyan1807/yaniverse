@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schema/components.json
+#
+# 中文页的覆盖层：只写「提取物不是中文」的条目。
+parts:
+  Root:
+    dataAttrs:
+      - attr: data-state
+        description: 头像加载状态：`loading` 加载中；`error` 加载失败；`ready` 加载完成。
+      - attr: data-avatar-root
+        description: 根节点标记，供样式与测试定位。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到根节点的 `className`。
+      ids:
+        description: 头像内部各元素的 `id`，便于组合。
+      onStatusChange:
+        description: 图片加载状态变化时触发。
+  RootProvider:
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到根节点的 `className`。
+      value:
+        description: 受控的 zag 状态机实例。
+  Fallback:
+    dataAttrs:
+      - attr: data-avatar-fallback
+        description: 回退内容节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到回退节点的 `className`。
+  Image:
+    dataAttrs:
+      - attr: data-avatar-image
+        description: 图片节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到图片节点的 `className`。
+  Group:
+    dataAttrs:
+      - attr: data-avatar-group
+        description: 头像组节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到组节点的 `className`。
+  GroupCount:
+    dataAttrs:
+      - attr: data-avatar-group-count
+        description: 计数节点标记。
+    props:
+      asChild:
+        description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。
+      className:
+        description: 附加到计数节点的 `className`。
+      ids:
+        description: 头像内部各元素的 `id`，便于组合。
+      onStatusChange:
+        description: 图片加载状态变化时触发。

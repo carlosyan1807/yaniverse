@@ -1,0 +1,237 @@
+/*
+ * yaniverse docs 样式入口（官方 Tailwind 集成形态）。
+ *
+ * 形态来源：`pnpm create astro --template starlight/tailwind` 模板的
+ * src/styles/global.css，叠加 yaniverse 注入段。
+ *
+ * 边界说明：
+ * - `@astrojs/starlight-tailwind` 桥：dark variant 对齐 Starlight data-theme、
+ *   font 桥 `--sl-font`。其色板桥（@theme 槽 → --sl-*，含反转映射）已退役
+ *   ：桥引用未定义槽产生 invalid 级联塌陷，
+ *   且暗态/亮态反转映射语义难维护；由下方 --sl-* 直桥接管。
+ * - preflight 恢复（官方模板不带）：预览岛内的 button/input 等 UA 默认
+ *   （如 button 的 1px padding）需要 tailwind 基线才与 Storybook 环境一致；
+ *   preflight 在 base 层，Starlight 全部样式在 starlight 系 layer，
+ *   layer 顺序天然保证互不污染。
+ * - 组件演示区排版隔离：`example.astro` 的 `section` 与 `stage.astro` 的根节点都挂
+ *   `not-content`（Starlight 官方逃生舱，豁免内容排版间距规则）。
+ * - 组件文档样式（表格/徽章/胶囊）直写在各 .astro 组件上
+ *   （Tailwind 直写优先，重复模式稳定后再抽公共类）。
+ */
+@layer base, starlight, theme, components, utilities;
+
+@import "tailwindcss";
+/* @import "starlight-theme-nova/tailwind.css"; */
+@import "@astrojs/starlight-tailwind";
+/* @import "tailwindcss/preflight.css" layer(base); */
+/* @import "tailwindcss/theme.css" layer(theme); */
+/* @import "tailwindcss/utilities.css" layer(utilities); */
+/* design 全量：@theme token + custom variants + utilities（dist 聚合产物） */
+@import "../../../../packages/design/dist/styles/index.css";
+/* vite 插件生成的 palette 主题变量（data-appearance 双 selector） */
+@import "./design-theme.gen.css";
+
+/* class 扫描：react/design 源码树（recipe 类字面量在源码中） */
+@source "../../../../packages/react/src/**/*.{ts,tsx}";
+@source "../../../../packages/design/src/**/*.{ts,tsx,css}";
+@source "../../public/patterns/*.svg";
+/*
+ * yaniverse --sl-* 直桥：Starlight 全组件的
+ * 消费面是 --sl-color-* 变量族，直接桥到 design 语义 token 单真相。
+ *
+ * 级联姿势：unlayered（优先于所有 @layer）+ :root:root（0-2-0 特异性
+ * 恒压星光原生亮/暗双段与 starlight-tailwind 桥）。design token 是
+ * light-dark() 单定义双态，data-theme 切换驱动 color-scheme 解析，
+ * 亮暗两态自动——无需星光原生那种双段重定义。
+ *
+ * gray 梯度（gray-1 页底 → gray-7 深字/边框）：桥 design 的 mauve
+ * 色阶 3-6/8-10 七档——violet 同族中性，与 primary 色相协调，以明度
+ * 梯度提供视觉层次；五彩色轴（badge/aside/code 消费）：low=底、
+ * base=边、high=字三档对 design 语义色三件套。
+ */
+:root {
+  --sl-color-white: var(--color-ink);
+  --sl-color-black: var(--color-canvas);
+  --sl-color-hairline: var(--color-seam);
+  --sl-color-hairline-shade: var(--color-seam);
+  --sl-color-hairline-light: var(--color-seam);
+  --sl-color-text: var(--color-ink);
+  --sl-color-text-accent: var(--color-primary);
+  --sl-color-text-invert: var(--color-on-primary);
+  --sl-color-bg: var(--color-surface);
+  --sl-color-bg-nav: color-mix(in oklch, var(--color-surface) 50%, transparent);
+  --sl-color-bg-sidebar: var(--color-surface);
+  --sl-color-bg-accent: var(--color-canvas);
+
+  --sl-color-bg-inline-code: var(--color-ui-hover);
+  --sl-color-border-inline-code: var(--color-seam);
+
+  --nano-color-highlight: var(--sl-color-gray-5);
+
+  --sl-color-gray-1: var(--color-ink-dim);
+  --sl-color-gray-2: var(--color-neutral-hover);
+  --sl-color-gray-3: var(--color-neutral);
+  --sl-color-gray-4: var(--color-edge);
+  --sl-color-gray-5: var(--color-seam);
+  --sl-color-gray-6: var(--color-surface);
+  --sl-color-gray-7: var(--color-canvas);
+
+  --sl-color-accent-low: var(--color-primary-surface);
+  --sl-color-accent: var(--color-primary);
+  --sl-color-accent-high: var(--color-primary-ink);
+
+  --sl-color-green-low: var(--color-success-canvas);
+  --sl-color-green: var(--color-success-edge);
+  --sl-color-green-high: var(--color-success-ink);
+  --sl-color-blue-low: var(--color-info-canvas);
+  --sl-color-blue: var(--color-info-edge);
+  --sl-color-blue-high: var(--color-info-ink);
+  --sl-color-orange-low: var(--color-warning-canvas);
+  --sl-color-orange: var(--color-warning-edge);
+  --sl-color-orange-high: var(--color-warning-ink);
+  --sl-color-red-low: var(--color-danger-canvas);
+  --sl-color-red: var(--color-danger-edge);
+  --sl-color-red-high: var(--color-danger-ink);
+  --sl-color-purple-low: var(--color-primary-canvas);
+  --sl-color-purple: var(--color-primary-edge);
+  --sl-color-purple-high: var(--color-primary-ink);
+
+  --sl-main-pad: 0;
+}
+
+.sl-link-button.primary {
+  color: var(--color-on-primary);
+}
+
+site-search > button {
+  background-color: var(--color-ui);
+
+  & > kbd {
+    background-color: var(--sl-color-gray-7);
+    color: var(--sl-color-text);
+  }
+}
+
+@media (hover: hover) {
+  site-search > button:hover {
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--color-ink);
+  }
+}
+
+.sl-menu-button {
+  background-color: var(--color-ui);
+  color: var(--color-ink);
+}
+/* 匹配站内所有内联 <code>，避开 Expressive Code 代码块 */
+:not(pre) > code {
+  border-radius: --spacing(1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/*
+ * shiki 片段配色（components/code.astro）：产物只带 --shiki-light/--shiki-dark
+ * 两个变量，此处按主题档位选边。data-theme 三档中 auto 跟系统偏好，
+ * 与站点其余主题机制同规则。
+ */
+[data-shiki] span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme="dark"] [data-shiki] span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] [data-shiki] span {
+    color: var(--shiki-dark);
+  }
+}
+
+.expressive-code pre {
+  background-color: var(--sl-color-gray-7);
+}
+
+/*
+ * 折叠区图标修复：Expressive Code 用 `.collapse` 标记「收起」图标，
+ * 与 Tailwind 的 `.collapse` 工具类（visibility: collapse）撞名。
+ * EC 的规则只设 display，没设 visibility，于是图标被工具类隐掉——
+ * devtools 里改颜色无效，因为元素本身不可见。
+ */
+.expressive-code .ec-section summary .collapse {
+  visibility: visible;
+}
+/*
+ * 代码块滚动条窄化：Expressive Code 只配了 thumb 的颜色与圆角，槽宽留默认 15px。
+ * 只能用 ::-webkit-scrollbar 调宽——一旦设了 scrollbar-width / scrollbar-color，
+ * 浏览器会切到标准滚动条路径并禁用全部伪元素规则，EC 的样式会整块失效。
+ * thumb 用 border + background-clip 收窄视觉宽度，槽宽改动时必须同步减 border，
+ * 否则 8px 槽减去 4px×2 后视觉宽度归零。
+ */
+.expressive-code pre::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.expressive-code pre::-webkit-scrollbar-thumb {
+  border-width: 2px;
+}
+
+/* Firefox 没有 ::-webkit-scrollbar，EC 未做适配，这里用标准属性补细滚动条 */
+@supports not selector(::-webkit-scrollbar) {
+  .expressive-code pre {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ec-sbThumbCol) transparent;
+  }
+}
+
+/*
+ * 导航毛玻璃：Starlight 的 header 是 fixed 定位（.page > .header），
+ * nav 底走 --sl-color-bg-nav 半透通道，叠 backdrop-filter 让滚动内容
+ * 透出磨砂质感；hairline 边随 gray 轴（mauve 色阶）自动同色。
+ */
+.page > .header,
+#starlight__on-this-page--mobile {
+  background-color: color-mix(in oklch, var(--color-surface) 68%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/*
+ * 主题切换扩散圆：ThemeSelect 覆盖芯
+ * （components/starlight/theme-select.tsx）走 View Transition API，
+ * 点击坐标经 useViewTransition styleVars 写入 --vt-x/--vt-y 作圆心，
+ * new 快照以软边 mask 渐变（50px 羽化带）自圆心扩至全屏；
+ * old 快照静止垫底。@property 注册使 --vt-radius 可参与动画。
+ *
+ * fill-mode: forwards——动画终点态保持全显；缺省回跳 initial（0%）会在
+ * 「动画结束 → 伪元素清除」的窗口期让 old 快照整层回闪一帧。
+ */
+@property --vt-radius {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: theme-bloom 600ms ease-in forwards;
+  mask-image: radial-gradient(
+    circle at var(--vt-x) var(--vt-y),
+    black calc(var(--vt-radius) - 50px),
+    transparent var(--vt-radius)
+  );
+}
+
+@keyframes theme-bloom {
+  from {
+    --vt-radius: 0px;
+  }
+  to {
+    --vt-radius: 140vmax;
+  }
+}

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../schema/components.json
+#
+# 英文页的覆盖层：只写「提取物不是英文」的条目。
+# 反过来说，ark/zag 的英文原文本来就在 api.json 里，这里不必重复——
+# 重复意味着上游改了措辞而这里没跟，页面就会撒谎。
+parts:
+  Root:
+    dataAttrs:
+      - attr: data-chip-root
+        description: Marks the root node for styling and testing hooks.
+    props:
+      className:
+        description: Applies `className` to the root node.
+      classNames:
+        description: Per-slot `className` overrides, keyed by part name.
+      styles:
+        description: Per-slot `style` overrides, keyed by part name.
+      translations:
+        description: Localized copy delivered to child parts through context only, never written to the DOM.
+  Label:
+    dataAttrs:
+      - attr: data-chip-label
+        description: Marks the label text node.
+    props:
+      className:
+        description: Applies `className` to the label node.
+  CloseTrigger:
+    dataAttrs:
+      - attr: data-chip-close-trigger
+        description: Marks the close button node.
+    props:
+      className:
+        description: Applies `className` to the close button.

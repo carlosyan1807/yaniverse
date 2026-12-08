@@ -1,0 +1,156 @@
+---
+/**
+ * SegmentGroup — 文档站的分段控件（ClosedComponent：结构固定，不对外暴露 part）。
+ *
+ * 分工：zag-js 管状态机、ARIA、键盘与 indicator 定位（它往 indicator 上写
+ * `--left` / `--top` / `--width` / `--height` 四个 CSS 变量，并按 `orientation`
+ * 决定接 `left` 还是 `top`）；`segmentGroupRecipe` 管外观。
+ *
+ * ## 三种 data 属性，边界不要混
+ *
+ * - `data-astro-*`：**配置投影**。服务端写死，`<script>` 读一次当 machine 的初始
+ *   props。它不是状态，只是「frontmatter 里的值怎么让 script 看见」的载体。
+ *   用 `astro-` 命名空间是因为 `data-` 是公共面，zag 任何版本都可能占用新名字。
+ *   后缀照抄 zag 的 prop 名：`defaultValue` 有 `default` 语，`orientation` 没有。
+ * - `data-scope` / `data-part` / `data-state` / `data-hover` / `data-focus` 等：
+ *   **machine 状态**，全部由 `spreadProps` 在客户端挂载，模板里一个都不写。
+ * - `list` 上的 `data-orientation`：**纯 CSS 开关**。recipe 的
+ *   `data-[orientation=horizontal]:h-9` 只认元素自身的属性，服务端不写首屏就没有
+ *   正确高度。它不被脚本读取（脚本读 root 上的 `data-astro-orientation`）。
+ *
+ * 初始选中值走原生表单语义（`<input checked>`），不占 data 通道。
+ *
+ * ## 为什么必须留一个 class 钩子
+ *
+ * `<script>` 是模块级、全局执行一次的，拿不到 frontmatter 作用域，也不知道自己
+ * 从哪个实例里出来。`define:vars` 能传值但不能 `import`（zag 用不了）。所以只留
+ * `js-segment-group` 作为入口，内部层级靠写死的结构定位——这是我们自己的
+ * ClosedComponent，不是用户组合的原子件。
+ *
+ * 值变化时在 root 上派发 `segment-group:change`，`detail` 是当前值。
+ *
+ * `class` 与 recipe 的类冲突交给 `cn` 消解（同组后者胜出），调用方因此可以覆盖
+ * recipe 的任意外观类。
+ */
+
+import type { Props as RadioGroupProps } from '@zag-js/radio-group'
+import type { HTMLAttributes } from 'astro/types'
+
+import type { SegmentGroupVariantProps } from '@yaniverse/design/recipes'
+import { segmentGroupRecipe } from '@yaniverse/design/recipes'
+import { cn } from '@yaniverse/design/styling'
+
+import { uid } from '#/utils.ts'
+
+interface Option {
+  label: string
+  value: string
+}
+
+interface OwnProps extends SegmentGroupVariantProps, Pick<RadioGroupProps, 'orientation'> {
+  /** radio group 的 name，不传则自动生成（仅用于表单分组与 ARIA 关联）。 */
+  name?: string
+  options: Option[]
+  /** 初始选中值；不传则无选中。 */
+  defaultValue?: string
+}
+
+type Props = OwnProps &
+  Omit<HTMLAttributes<'div'>, keyof OwnProps | 'class'> & {
+    class?: string
+  }
+
+const {
+  name,
+  options = [],
+  defaultValue,
+  intent,
+  size,
+  rounded,
+  orientation = 'horizontal',
+  class: className,
+  ...rest
+} = Astro.props
+
+const groupName = name ?? uid('segment-group')
+const recipe = segmentGroupRecipe({ intent, size, rounded })
+---
+
+<div {...rest} class={cn(recipe.root(), 'js-segment-group', className)} data-astro-orientation={orientation}>
+  <div class={recipe.list()} data-orientation={orientation}>
+    <div class={recipe.indicator()}></div>
+    {options.map((option) => (
+      <label class={recipe.item()}>
+        <input
+          type="radio"
+          name={groupName}
+          value={option.value}
+          checked={defaultValue === option.value}
+          class="sr-only"
+        />
+        <span class={recipe.itemText()}>{option.label}</span>
+      </label>
+    ))}
+  </div>
+</div>
+
+<script>
+import { connect, machine } from '@zag-js/radio-group'
+import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla'
+
+for (const root of document.querySelectorAll<HTMLElement>('.js-segment-group')) {
+  // 结构固定：root > list > (indicator, label*(input + span))
+  const list = root.firstElementChild as HTMLElement | null
+  const indicator = list?.firstElementChild as HTMLElement | null
+  const items = Array.from(root.querySelectorAll<HTMLElement>('label'))
+  if (!list || !indicator || items.length === 0) continue
+
+  const inputs = items
+    .map((item) => item.querySelector<HTMLInputElement>('input'))
+    .filter((input): input is HTMLInputElement => input !== null)
+  const firstInput = inputs[0]
+  if (!firstInput) continue
+
+  const service = new VanillaMachine(machine, {
+    id: firstInput.name,
+    name: firstInput.name,
+    // zag 的 machine 默认 orientation 是 vertical，不显式给会走 top 分支、indicator 不动
+    orientation: root.dataset.astroOrientation === 'vertical' ? 'vertical' : 'horizontal',
+    // 初始值走原生表单语义：服务端把 `<input checked>` 渲染好，这里读回来
+    defaultValue: inputs.find((input) => input.checked)?.value,
+    onValueChange: (details) => {
+      root.dispatchEvent(new CustomEvent('segment-group:change', { detail: details.value, bubbles: true }))
+    },
+  })
+
+  /**
+   * 不在 render 里跑 `cleanup()`。
+   *
+   * `spreadProps` 是 diff-based 的：模块级 `WeakMap` 记住每个元素上一次的 attrs，
+   * 下次只处理变化的键。而 `cleanup()` 会把这份基线 `machineMap.delete(scopeKey)` 抹掉——
+   * 下一帧 `oldAttrs` 变成 `{}`，`if (value === oldValue) return` 早退，`value == null`
+   * 的分支永远走不到，`data-hover` / `data-focus` / `data-focus-visible` 这类「置空即移除」
+   * 的属性就永久留在 DOM 上（焦点环一直亮）。
+   *
+   * 重复调用 `spreadProps` 是安全的：它自己会先 `remEvt(oldAttrs 里的 on*)` 再 `addEvt`。
+   */
+  const render = () => {
+    const api = connect(service.service, normalizeProps)
+    spreadProps(root, api.getRootProps())
+    spreadProps(indicator, api.getIndicatorProps())
+
+    for (const item of items) {
+      const input = item.querySelector<HTMLInputElement>('input')
+      const text = item.querySelector<HTMLElement>('span')
+      if (!input || !text) continue
+      spreadProps(item, api.getItemProps({ value: input.value }))
+      spreadProps(text, api.getItemTextProps({ value: input.value }))
+      spreadProps(input, api.getItemHiddenInputProps({ value: input.value }))
+    }
+  }
+
+  service.subscribe(render)
+  render()
+  service.start()
+}
+</script>

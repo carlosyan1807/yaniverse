@@ -1,0 +1,26 @@
+{
+  "name": "@yaniverse/configs",
+  "version": "0.1.2",
+  "author": "Carlos",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosyan1807/yaniverse.git",
+    "directory": "packages/configs"
+  },
+  "files": [
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./src/typescript/tsconfig.base.json",
+    "./tsconfig.lib.json": "./src/typescript/tsconfig.lib.json",
+    "./tsconfig.react.json": "./src/typescript/tsconfig.react.json",
+    "./biome": "./src/biome/biome.base.jsonc",
+    "./tsconfig.astro.json": "./src/typescript/tsconfig.astro.json"
+  }
+}

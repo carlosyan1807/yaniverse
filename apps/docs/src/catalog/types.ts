@@ -1,0 +1,89 @@
+/**
+ * 组件文档页的三层契约，以及「提取物 → 覆写 → 渲染」的数据流。
+ *
+ *   ① ComponentApi       gen:docs 从源码/recipe 提取的事实，落 react.json，人只读
+ *   ② ComponentOverrides 人工覆写，手写 overrides.<lang>.yaml，按组件 part 分段
+ *   ③ ComponentDoc       两者在渲染期合并的结果，组件件只认这一层
+ *
+ * 只有第 ③ 层是「一个 part 的 props 齐了」的完整形态；前两层各自残缺是设计本意：
+ * 提取物拿不到 zh 文案，覆写不知道源码里有什么。
+ */
+
+/** 单个 prop 的提取事实（①层）。 */
+export interface ComponentProp {
+  name: string
+  /** 展示用类型串（`'sm' | 'md' | undefined` 这种） */
+  type: string
+  optional: boolean
+  /** 默认值的源码写法（recipe 轴取自 defaultVariants）；无默认值为空串 */
+  defaultValue: string
+  /** 提取到的描述（zh 项目通常是中文；ark/zag 来源会是英文原文） */
+  description: string
+  since?: string
+  deprecated?: string
+}
+
+/** 一个 part 的提取事实（①层）。name 是 Pascal 形态的 part 名，即 `Component.Name` 的后半段。 */
+export interface ComponentApiPart {
+  name: string
+  /** 渲染元素，来自源码 JSDoc 的 `@element`（`div` / `span` / `none` …）；未标注时缺省 */
+  element?: string
+  /** part 级注释（组件 JSDoc；无独立 `.tsx` 的 part 取 registry 的 partComments）；空串表示源码没写 */
+  description: string
+  props: ComponentProp[]
+}
+
+/** recipe 变体轴（①层）。 */
+export interface ComponentVariantAxis {
+  axis: string
+  values: string[]
+  defaultValue: string
+  description: string
+}
+
+/** react.json 的整体形态（①层）。 */
+export interface ComponentApi {
+  component: string
+  form: 'custom' | 'ark'
+  variants: ComponentVariantAxis[]
+  parts: ComponentApiPart[]
+}
+
+/** `data-*` 属性的说明（②层，提取不到，只能手写）。 */
+export interface ComponentDataAttr {
+  attr: string
+  description: string
+}
+
+/**
+ * 人工覆写（②层）。按 part 分段，逐字段浅覆盖。
+ *
+ * `name` / `axis` 不在可覆盖面内——它们是查找键，改了等于新增一条而不是覆盖一条。
+ */
+export interface ComponentOverrides {
+  parts?: Record<
+    string,
+    {
+      /** 覆盖 part 级注释：文档站想说的和源码不一样时写这里，没写则沿用提取物 */
+      description?: string
+      /** 整段提供：data 属性清单是人工创作的，没有「部分覆盖」的语义 */
+      dataAttrs?: ComponentDataAttr[]
+      /** 逐字段覆盖：只写要改的键，其余沿用提取物 */
+      props?: Record<string, Partial<Omit<ComponentProp, 'name'>>>
+    }
+  >
+  variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis'>>>
+}
+
+/** 合并后的 part（③层）：提取事实 + 人工补的 data 属性。 */
+export interface ComponentDocPart extends ComponentApiPart {
+  dataAttrs: ComponentDataAttr[]
+}
+
+/** 合并后的整页数据（③层）。 */
+export interface ComponentDoc {
+  component: string
+  form: 'custom' | 'ark'
+  variants: ComponentVariantAxis[]
+  parts: ComponentDocPart[]
+}

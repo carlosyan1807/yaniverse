@@ -1,0 +1,209 @@
+{
+  "component": "switch",
+  "form": "ark",
+  "variants": [
+    {
+      "axis": "intent",
+      "values": ["neutral", "primary", "info", "success", "warning", "danger"],
+      "defaultValue": "primary",
+      "description": "开关语义意图，控制选中态颜色。"
+    },
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "开关尺寸，控制轨道、滑块与文字大小。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "label",
+      "description": "自动注入隐藏原生输入，用于表单提交与可访问性。",
+      "props": [
+        {
+          "name": "intent",
+          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
+          "optional": true,
+          "defaultValue": "primary",
+          "description": "开关语义意图，控制选中态颜色。"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "开关尺寸，控制轨道、滑块与文字大小。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled checked state of the switch"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the switch is disabled."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the switch. Useful for composition."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "If `true`, the switch is marked as invalid."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The name of the input field in a switch\n(Useful for form submission)."
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(details: CheckedChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to call when the switch is clicked."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the switch is read-only"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "If `true`, the switch input is marked as required,"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "value",
+          "type": "string | number",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The value of switch input. Useful for form submission."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "label",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "value",
+          "type": "UseSwitchReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Control",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Thumb",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    }
+  ]
+}

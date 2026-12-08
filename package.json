@@ -1,0 +1,42 @@
+{
+  "name": "yaniverse",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "Carlos",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosyan1807/yaniverse.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "changeset": "changeset",
+    "check": "biome check",
+    "check:imports": "tsx scripts/check-import-extensions.ts",
+    "check:use-client": "pnpm --filter @yaniverse/react check:use-client",
+    "smoke:consumer": "tsx scripts/consumer-smoke.ts",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "typecheck": "pnpm -r --if-present run typecheck && pnpm typecheck:root",
+    "typecheck:root": "tsc --noEmit -p tsconfig.json",
+    "test": "pnpm -r --if-present run test",
+    "version-packages": "changeset version",
+    "build": "pnpm -r --if-present run build",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:tooling",
+    "@changesets/cli": "catalog:tooling",
+    "@commitlint/cli": "catalog:tooling",
+    "@commitlint/config-conventional": "catalog:tooling",
+    "@commitlint/types": "catalog:tooling",
+    "@types/node": "catalog:tooling",
+    "@yaniverse/configs": "workspace:*",
+    "lefthook": "catalog:tooling",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  }
+}

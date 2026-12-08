@@ -1,0 +1,39 @@
+---
+/**
+ * part 的渲染元素标记。
+ *
+ * 由 Sätteri 插件（`src/plugins/part-headings.ts`）在构建期挂到 part 标题行尾，
+ * 插件只负责挂载；tooltip、文案、形态都收在这个文件里改。
+ *
+ * `children` 为空是硬约束：ToC 的文本来自 heading 的 `textContent`，
+ * 任何文本子节点都会把目录条目变成「Avatar.Root div」。
+ */
+import { Icon } from '@astrojs/starlight/components'
+
+interface Props {
+  /** 渲染元素：`div` / `span` / `none` 等，来自源码 JSDoc 的 @element */
+  element: string
+}
+
+const { element } = Astro.props
+const t = Astro.locals.t
+const title = element === 'none' ? t('component.part.element.none') : t('component.part.element.tooltip', { element })
+---
+
+{element === 'none' ? (
+  <span class="part-element-none" title={title}>
+    <Icon name="information" size="0.625em" />
+  </span>
+) : (
+  <code class="ms-2 text-xs text-ink-dim" set:text={`<${element}>`} title={title} />
+)}
+
+<style>
+.part-element-none {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.5rem;
+  color: var(--sl-color-gray-2);
+  vertical-align: middle;
+}
+</style>

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 120,
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "formatWithErrors": true
+  },
+
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+
+      "a11y": {
+        "recommended": true
+      },
+      "correctness": {
+        // https://biomejs.dev/linter/rules/use-exhaustive-dependencies/
+        // 钩子警告非正确的依赖
+        "useExhaustiveDependencies": "error"
+      },
+      "complexity": {
+        "noExtraBooleanCast": "error",
+        "noUselessCatch": "error"
+      },
+
+      "suspicious": {
+        // https://biomejs.dev/linter/rules/no-console/
+        // 生产代码中禁止 console.log，允许 warn/error
+        "noConsole": "warn"
+      },
+
+      "performance": {
+        // https://biomejs.dev/linter/rules/no-accumulating-spread/
+        "noAccumulatingSpread": "warn",
+        // https://biomejs.dev/linter/rules/no-delete/
+        "noDelete": "error"
+      },
+
+      "security": {
+        // https://biomejs.dev/linter/rules/no-global-eval/
+        "noGlobalEval": "error"
+      },
+
+      "style": {
+        // https://biomejs.dev/linter/rules/use-import-type/
+        // 强制使用 import type 语法，separatedType 风格
+        "useImportType": {
+          "level": "on",
+          "options": { "style": "separatedType" }
+        },
+        // https://biomejs.dev/linter/rules/use-export-type/
+        // 强制使用 export type 语法，inlineType 风格
+        "useExportType": {
+          "level": "on",
+          "options": { "style": "inlineType" }
+        }
+      },
+
+      "nursery": {
+        // https://biomejs.dev/linter/rules/use-tailwind-sorted-classes/
+        // 按 Tailwind v4 序排序 class：className 属性默认纳入，tv()/cva() 走默认 variantFunctions；
+        // classNames 的对象值（slot 映射）不处理。2.6 起由 useSortedClasses 更名，选项迁至顶层 tailwind 段。
+        "useTailwindSortedClasses": {
+          "level": "warn",
+          "fix": "safe"
+        }
+      }
+    }
+  },
+
+  // https://biomejs.dev/reference/configuration/#overrides
+  "overrides": [
+    {
+      // package.json 不允许注释
+      "includes": ["package.json"],
+      "json": {
+        "parser": {
+          "allowComments": false
+        }
+      }
+    }
+  ],
+
+  "javascript": {
+    "formatter": {
+      "arrowParentheses": "always",
+      "bracketSameLine": true,
+      "bracketSpacing": true,
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "all",
+      "trailingNewline": true
+    }
+  },
+
+  "json": {
+    "parser": {
+      "allowComments": true
+    }
+  },
+
+  // https://biomejs.dev/reference/configuration/#assist
+  "assist": {
+    "actions": {
+      "source": {
+        "noDuplicateClasses": "on",
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "sortBareImports": true,
+            "groups": [
+              // 内置模块（Bun / Node.js）
+              [":BUN:", ":NODE:"],
+              ":BLANK_LINE:",
+              // 第三方包（不含项目内部包）
+              [":PACKAGE:", ":PACKAGE_WITH_PROTOCOL:"],
+              ":BLANK_LINE:",
+              // 路径别名导入
+              [":ALIAS:"],
+              ":BLANK_LINE:",
+              // 相对路径导入
+              [":PATH:"],
+              ":BLANK_LINE:",
+              // 样式文件
+              [":STYLE:", "**/*.css\\?*", "**/*.css"]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

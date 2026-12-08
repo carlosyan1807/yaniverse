@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+build/
+.release/
+.wrangler/
+*.tsbuildinfo
+*.tgz
+
+# Test
+coverage/
+.vitest/
+
+# Storybook
+storybook-static/
+*storybook.log
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+pnpm-debug.log*
+
+# Cache
+.cache/
+.turbo/
+.vercel/
+.astro/
+
+# OS
+.DS_Store
+
+# Secrets
+*.pem
+
+# Worktrees
+.worktrees/
+
+# Generated files
+**/design-theme.gen.css
+packages/react/src/stories/styles/generated/

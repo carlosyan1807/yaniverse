@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none">
+  <!--
+    舞台装饰斜纹（40×40 可平铺瓦片）。
+
+    用法：作为 CSS mask，不直接显示。
+      mask-image: url('/patterns/grid.svg');
+      mask-mode: alpha;
+      background-color: 外层取 seam 色。
+
+    stroke 必须写死颜色，不能用 class / currentColor：这个文件被 CSS url()
+    引用时是独立文档，页面里的 Tailwind 类与 CSS 变量都进不来，缺 stroke 就等于
+    stroke: none，线条不渲染，mask 全透明，整块消失。mask 只看 alpha 通道，
+    颜色值本身无所谓，取色交给外层 background-color。
+
+    注意：注释里不能出现双连字符（CSS 自定义属性的前缀就是），XML 注释禁止该
+    序列，会让整个文件解析失败、渲染为空白。下面用「双连字符」代称。
+  -->
+  <path d="M0 0L40 40" stroke="#000" stroke-width="1" stroke-dasharray="2 4 4" />
+  <path d="M0 40L40 0" stroke="#000" stroke-width="1" stroke-dasharray="2 4 4" />
+</svg>

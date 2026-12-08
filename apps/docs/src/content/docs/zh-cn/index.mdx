@@ -1,0 +1,18 @@
+---
+title: Yaniverse UI
+description: 无障碍、可主题化的 React 组件库，设计 token 为核。
+template: splash
+hero:
+  tagline: 设计 token 为核的 React 组件库 —— 每一个 prop、变体、data 属性都直接从源码生成，永不脱节。
+  actions:
+    - text: 浏览组件
+      link: /zh-cn/getting-started/installation/
+      icon: right-arrow
+---
+
+Yaniverse 是一个双层架构的 React 组件库：
+
+- **`@yaniverse/design`** —— recipe、token 与生成的调色板。零 React 依赖，任何渲染器都能用。
+- **`@yaniverse/react`** —— 组件层：需要状态机的地方封装 [Ark UI](https://ark-ui.com)，不需要的地方自写部件。
+
+这里的每个组件页都和代码共用同一份事实源 —— 变体轴来自 design recipe 的运行时数据，部件属性来自组件调用的同一个辅助函数，prop 表由 TypeScript 编译器提取。文档不会漂移。

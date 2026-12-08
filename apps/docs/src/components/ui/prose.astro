@@ -1,0 +1,26 @@
+---
+import MarkdownIt from 'markdown-it'
+
+/**
+ * 注解文本（构建期渲染 markdown，零客户端 JS）。
+ *
+ * 数据源三类：gen 提取的部件 JSDoc、`overrides.<lang>.yaml` 的人工覆盖、mdx 手写段落。
+ * 语法就是 markdown 本身——反引号标识符、链接、列表、加粗都按 CommonMark 走；
+ * 注释里的标识符一律用反引号包裹，所以 `_`、`__` 落在 code span 内不会被当成强调。
+ *
+ * 链接目标收紧到站内锚点、站内路径与 http(s)：markdown-it 在 `validateLink`
+ * 返回 false 时会把 `[文字](目标)` 原样当纯文本，不会产出危险的 `href`。
+ */
+interface Props {
+  text: string
+  class?: string
+}
+
+const { text, class: className } = Astro.props
+
+const md = new MarkdownIt({ html: false, linkify: false, breaks: false })
+
+md.validateLink = (url: string): boolean => /^(?:#|\/|https?:\/\/|mailto:)/i.test(url.trim())
+---
+
+<div class:list={['[&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className]} set:html={md.render(text)} />

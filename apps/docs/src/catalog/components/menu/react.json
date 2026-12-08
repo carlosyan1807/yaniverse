@@ -1,0 +1,977 @@
+{
+  "component": "menu",
+  "form": "ark",
+  "variants": [
+    {
+      "axis": "intent",
+      "values": ["neutral", "danger"],
+      "defaultValue": "neutral",
+      "description": "颜色意图，控制菜单表面、边框与文字颜色。"
+    },
+    {
+      "axis": "border",
+      "values": ["true"],
+      "defaultValue": "true",
+      "description": "是否显示菜单内容边框。"
+    },
+    {
+      "axis": "itemInset",
+      "values": ["inset", "flush"],
+      "defaultValue": "inset",
+      "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
+    },
+    {
+      "axis": "size",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "菜单尺寸，控制字号与行内边距。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "none",
+      "description": "提供菜单状态与变体上下文\n\n嵌套子菜单的 variants 会在这里合并后向下透传。",
+      "props": [
+        {
+          "name": "intent",
+          "type": "'neutral' | 'danger' | undefined",
+          "optional": true,
+          "defaultValue": "neutral",
+          "description": "颜色意图，控制菜单表面、边框与文字颜色。"
+        },
+        {
+          "name": "border",
+          "type": "'true' | undefined",
+          "optional": true,
+          "defaultValue": "true",
+          "description": "是否显示菜单内容边框。"
+        },
+        {
+          "name": "itemInset",
+          "type": "'inset' | 'flush' | undefined",
+          "optional": true,
+          "defaultValue": "inset",
+          "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "菜单尺寸，控制字号与行内边距。"
+        },
+        {
+          "name": "anchorPoint",
+          "type": "Point | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The positioning point for the menu. Can be set by the context menu trigger or the button trigger."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The accessibility label for the menu"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to close the menu when an option is selected"
+        },
+        {
+          "name": "composite",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu is a composed with other composite widgets like a combobox or tabs"
+        },
+        {
+          "name": "defaultHighlightedValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial open state of the menu when rendered.\nUse when you don't need to control the open state of the menu."
+        },
+        {
+          "name": "defaultTriggerValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial trigger value when rendered.\nUse when you don't need to control the trigger value."
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "highlightedValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled highlighted value of the menu item."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the menu. Useful for composition."
+        },
+        {
+          "name": "immediate",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "loopFocus",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to loop the keyboard navigation."
+        },
+        {
+          "name": "navigate",
+          "type": "(details: NavigateDetails) => void | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to navigate to the selected item if it's an anchor element"
+        },
+        {
+          "name": "onEnterComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onEscapeKeyDown",
+          "type": "(event: KeyboardEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the escape key is pressed"
+        },
+        {
+          "name": "onExitComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "onFocusOutside",
+          "type": "(event: FocusOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the focus is moved outside the component"
+        },
+        {
+          "name": "onHighlightChange",
+          "type": "(details: HighlightChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the highlighted menu item changes."
+        },
+        {
+          "name": "onInteractOutside",
+          "type": "(event: InteractOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when an interaction happens outside the component"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(details: OpenChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the menu opens or closes"
+        },
+        {
+          "name": "onPointerDownOutside",
+          "type": "(event: PointerDownOutsideEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the pointer is pressed down outside the component"
+        },
+        {
+          "name": "onRequestDismiss",
+          "type": "(event: LayerDismissEvent) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when this layer is closed due to a parent layer being closed"
+        },
+        {
+          "name": "onSelect",
+          "type": "(details: SelectionDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when a menu item is selected."
+        },
+        {
+          "name": "onTriggerValueChange",
+          "type": "(details: TriggerValueChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the trigger value changes."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled open state of the menu"
+        },
+        {
+          "name": "positioning",
+          "type": "PositioningOptions",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The options used to dynamically position the menu"
+        },
+        {
+          "name": "present",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "triggerValue",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled trigger value"
+        },
+        {
+          "name": "typeahead",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the pressing printable characters should trigger typeahead navigation"
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "hideMode",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "immediate",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "lazyMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "onEnterComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onExitComplete",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "present",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "unmountOnExit",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "type": "UseMenuReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Arrow",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ArrowTip",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "CheckboxItem",
+      "element": "div",
+      "description": "内置选中指示；`indicatorSide` 控制指示位于头部还是尾部。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "optional": false,
+          "defaultValue": "",
+          "description": "Whether the option is checked"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "indicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<IconCheck />`",
+          "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
+        },
+        {
+          "name": "indicatorSide",
+          "type": "'start' | 'end'",
+          "optional": true,
+          "defaultValue": "`'start'`",
+          "description": "选中指示所在边道。"
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(checked: boolean) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function called when the option state is changed"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the option"
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "默认通过 Portal 渲染，可在面板内附加箭头；`asChild` 时不注入箭头。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "portal",
+          "type": "PortalProps",
+          "optional": true,
+          "defaultValue": "",
+          "description": "透传给 Portal 的配置。"
+        },
+        {
+          "name": "showArrow",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "是否显示箭头；缺省读取 `menu.showArrow`。"
+        }
+      ]
+    },
+    {
+      "name": "ContextTrigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "element": "div",
+      "description": "缺省显示下开箭头；仅用于根触发器，子菜单指示由 `Menu.TriggerItem` 管理。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "element": "div",
+      "description": "默认用 `ItemContent` 承载标题、前后槽与描述；`asChild` 时整件替换。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "onSelect",
+          "type": "VoidFunction",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The function to call when the item is selected"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The unique value of the menu item option."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "ItemGroup",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemGroupLabel",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemIndicator",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ItemText",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "RadioItem",
+      "element": "div",
+      "description": "须置于 `Menu.RadioItemGroup` 内。\n\n内置选中指示；`indicatorSide` 控制指示位于头部还是尾部。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "indicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<IconCheck />`",
+          "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
+        },
+        {
+          "name": "indicatorSide",
+          "type": "'start' | 'end'",
+          "optional": true,
+          "defaultValue": "`'start'`",
+          "description": "选中指示所在边道。"
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the option"
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "RadioItemGroup",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(e: ValueChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Separator",
+      "element": "hr",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The value that identifies this specific trigger"
+        }
+      ]
+    },
+    {
+      "name": "TriggerItem",
+      "element": "div",
+      "description": "默认用 `ItemContent` 承载标题、前后槽与描述，并在尾部放子菜单指示。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "indicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<IconChevronRight />`",
+          "description": "子菜单指示元素，替换整个尾部指示内容。"
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        }
+      ]
+    }
+  ]
+}

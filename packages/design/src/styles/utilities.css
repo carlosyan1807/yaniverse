@@ -1,0 +1,105 @@
+/**
+ * 禁用态变暗（值源 `--disabled-opacity/--disabled-cursor`，应用层在自家 CSS 重赋即覆盖；
+ * cockpit/portal 各写各的，`@yaniverse/react` 不管）。
+ * 不含 `pointer-events-none`：trigger 类 disabled 时保留点击冒泡做 tooltip，
+ * 容器级 dim 更不能带 pointer。
+ */
+@utility dimmed {
+  opacity: var(--disabled-opacity);
+  cursor: var(--disabled-cursor);
+}
+
+@utility scrollbar-none {
+  /* 标准属性 - Firefox 64+ / Chrome 121+ / Safari 18.2+
+   * https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/scrollbar-width
+   */
+  scrollbar-width: none;
+
+  /* WebKit 兜底 - Chrome < 121 / Safari < 18.2 */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 条纹图案（静态部分）：滚动动画见 animations.css 的 --animate-stripes
+ * （animate-stripes + [animation-duration:X] 叠时长）。
+ * 颜色走 striped-<color>[/opacity]，尺寸走 striped-size-<n>（默认 1rem）。
+ * 注意：striped-* 只写颜色，不重置 --stripe-size——尺寸默认值只在 striped
+ * 里落一份，避免与 striped-size-* 叠加时 cascade 顺序不可预期 */
+@utility striped-size-* {
+  --stripe-size: --spacing(--value(number));
+  background-size: var(--stripe-size) var(--stripe-size);
+}
+
+@utility striped-* {
+  --stripe-opacity: calc(--modifier(integer) * 1%);
+  --stripe-color: --alpha(--value(--color-*) / var(--stripe-opacity, 100%));
+  background-image: linear-gradient(
+    45deg,
+    var(--stripe-color) 25%,
+    transparent 25%,
+    transparent 50%,
+    var(--stripe-color) 50%,
+    var(--stripe-color) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: var(--stripe-size, 1rem) var(--stripe-size, 1rem);
+}
+
+@utility striped {
+  --stripe-size: 1rem;
+  --stripe-color: light-dark(var(--color-white-a5), var(--color-black-a5));
+
+  background-image: linear-gradient(
+    45deg,
+    var(--stripe-color) 25%,
+    transparent 25%,
+    transparent 50%,
+    var(--stripe-color) 50%,
+    var(--stripe-color) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: var(--stripe-size) var(--stripe-size);
+}
+
+/**
+ * 层级 utility 显式声明。
+ *
+ * 与 `globals.css` 里 `@theme` 的 `--z-index-*` 一一对应；Tailwind 会为
+ * `--z-index-*` 自动生成同名 utility，这里再声明一份是为了让 Biome 的
+ * tailwind 排序看到具体类名——它的 `@theme` 读取不支持 `--z-index-*`
+ * 命名空间，且 `@utility z-*` 这类单段通配同样不被识别。
+ * 两者同时存在时 Tailwind 只输出本条声明，无重复规则。
+ */
+@utility z-base {
+  z-index: var(--z-index-base);
+}
+@utility z-sticky {
+  z-index: var(--z-index-sticky);
+}
+@utility z-fixed {
+  z-index: var(--z-index-fixed);
+}
+@utility z-fullscreen {
+  z-index: var(--z-index-fullscreen);
+}
+@utility z-overlay {
+  z-index: var(--z-index-overlay);
+}
+@utility z-modal {
+  z-index: var(--z-index-modal);
+}
+@utility z-popover {
+  z-index: var(--z-index-popover);
+}
+@utility z-toast {
+  z-index: var(--z-index-toast);
+}
+@utility z-tooltip {
+  z-index: var(--z-index-tooltip);
+}
+@utility z-highest {
+  z-index: var(--z-index-highest);
+}

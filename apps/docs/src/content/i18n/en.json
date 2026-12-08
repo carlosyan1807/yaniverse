@@ -1,0 +1,16 @@
+{
+  "app.copyright": "© 2026 Yaniverse.",
+  "app.credit": "Built with {{astro}} & {{starlight}}",
+  "component.preview.showCode": "Show Code",
+  "component.preview.hideCode": "Hide Code",
+  "component.table.name": "Name",
+  "component.table.type": "Type",
+  "component.table.default": "Default",
+  "component.table.noDefault": "No Default",
+  "component.table.description": "Description",
+  "component.table.attribute": "Data attribute",
+  "component.props.utilities": "Utility Props",
+  "component.stage.resizeLabel": "Resize panels",
+  "component.part.element.tooltip": "This part renders as <{{element}}> element.",
+  "component.part.element.none": "This part renders no DOM element."
+}

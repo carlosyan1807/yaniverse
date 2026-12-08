@@ -1,0 +1,67 @@
+---
+import { trailingSlash } from 'astro:config/client'
+import config from 'virtual:starlight/user-config'
+
+import { LanguageSelect } from '#/components/starlight/language-select.tsx'
+
+// localizedUrl 逻辑内联自 @astrojs/starlight@0.43.2 dist/utils/{localizedUrl,path}.js：
+// 包 exports 白名单不暴露 ./utils/*，覆盖件按「拷贝基底」工作流内联，升级 0.44 时对照上游。
+function stripTrailingSlash(path: string): string {
+  return path.endsWith('/') && path !== '/' ? path.slice(0, -1) : path
+}
+
+/** 当前页在指定 locale 下的等价路径（root 为默认语言，无前缀）。 */
+function localizedPathname(locale: string): string {
+  const url = new URL(Astro.url)
+  if (!config.locales) return url.pathname
+  if (locale === 'root') locale = ''
+  // BASE_URL='/' 时 strip 产物仍是 '/'，对 pathname 的 strip/拼回是无操作噪声，且会在
+  // 拼回段引入 '//'（官方版即有此病，靠 URL 规范化补斜杠部分掩盖）。根 base 归零处理。
+  // 注意：真子路径 base（如 '/docs/'）未经验证，启用时对照官方 localizedUrl 复验。
+  const rawBase = stripTrailingSlash(import.meta.env.BASE_URL)
+  const base = rawBase === '/' ? '' : rawBase
+  const hasBase = base !== '' && url.pathname.startsWith(base)
+  // 路径运算全程用纯字符串承接，不走 url.pathname 赋值——URL 规范会把去掉头部
+  // 斜杠的相对形态自动补回 '/x'，尾部拼 base 时产生 '//x'。
+  let pathname = url.pathname
+  if (hasBase) pathname = pathname.replace(base, '')
+  const [_leadingSlash, baseSegment] = pathname.split('/')
+  const isRootHtml = baseSegment?.endsWith('.html')
+  const baseSlug = isRootHtml ? baseSegment?.slice(0, -5) : baseSegment
+  if (baseSlug && Object.hasOwn(config.locales, baseSlug)) {
+    if (locale) pathname = pathname.replace(baseSlug, locale)
+    else if (isRootHtml) pathname = '/index.html'
+    else pathname = pathname.replace(`/${baseSlug}`, '')
+  } else if (locale) {
+    if (baseSegment === 'index.html') pathname = `/${locale}.html`
+    else pathname = `/${locale}${pathname}`
+  }
+  if (hasBase) pathname = base + pathname
+  if (trailingSlash === 'never') pathname = stripTrailingSlash(pathname)
+  return pathname
+}
+
+// root 页 starlightRoute.locale 为 undefined（routing/data.js 将 'root' 归一为 void 0），
+// 归一回 'root' 才能与 Object.entries(config.locales) 的键对照。
+const currentLocale = Astro.locals.starlightRoute.locale ?? 'root'
+
+// locales 官方类型为 Record | undefined（单语站无语言列表）；isMultilingual
+// 站点恒有值，此处空数组兜底，模板 isMultilingual guard 本就不会渲染。
+const languages = Object.entries(config.locales ?? {}).map(([code, locale]) => ({
+  code,
+  // config.locales 的类型是 `{ root?: LocaleUserConfig & { lang } | undefined } & Record<…>`——
+  // root 那一支显式带 undefined，所以 entries 的值可能是 undefined；站点多语言时不会发生，
+  // 这里按 code 兜底。
+  label: locale?.label ?? code,
+  pathname: localizedPathname(code),
+  selected: code === currentLocale,
+}))
+---
+
+{config.isMultilingual && (
+  <LanguageSelect
+    client:load
+    accessibleLabel={Astro.locals.t('languageSelect.accessibleLabel')}
+    languages={languages}
+  />
+)}

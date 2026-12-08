@@ -1,0 +1,182 @@
+---
+/**
+ * 文档表格骨架（构建期渲染，零客户端 JS）。
+ *
+ * 两张表（props / data-attrs）共用同一套排版：表头由 `columns` 的键驱动，
+ * 文案取自 `component.table.<key>`；单元格文本支持反引号片段（渲染为行内 code，
+ * 走 `Prose`），声明 `code` 的列改走 shiki 高亮（长类型串更可读）。
+ *
+ * 空值分两种待遇：`default` 列显示横线（「没有默认值」是有意义的信息），
+ * 其余列留白（描述、类型本来就可能为空，标横线是噪音）。
+ *
+ * 行级标记只认注释来源的三项，各自固定色：
+ * - `badge`：类型来源（`component` 绿 / `variant` 蓝）
+ * - `since`：`@since` 版本号（灰，低调——每个新增 prop 都会有一条）
+ * - `deprecated`：`@deprecated` 说明（红 + 删除线，说明文本进 title）
+ *
+ * `collapsibleRows` 会在主行之后插一行 toggle，把后续行收起来。用同一张表而不是
+ * 另起一张，是因为列宽由浏览器按全表算——嵌套的第二张表列对不齐，读起来是断的。
+ */
+import { Badge } from '@astrojs/starlight/components'
+
+import Icon from '../icons/icon.astro'
+import Code from './code.astro'
+import Prose from './prose.astro'
+
+/** 列定义：数据键即表头 i18n 键后缀 */
+interface Column {
+  /** 数据键，同时作为表头键：`component.table.<key>` */
+  key: string
+  /** 该列值按代码高亮渲染（shiki），否则走行内 markdown */
+  code?: boolean
+}
+
+/** 一行数据：列键 → 展示文本，外加注释来源的三个标记字段 */
+interface Row extends Record<string, string | undefined> {
+  // 三个标记字段显式带 `| undefined`：调用方按固定形状构造行对象（缺值写 undefined），
+  // 在 exactOptionalPropertyTypes 下 `?: T` 不接受显式 undefined，只有 `?: T | undefined` 接受。
+  /** 类型来源标记 */
+  badge?: 'component' | 'variant' | undefined
+  /** `@since` 版本号 */
+  since?: string | undefined
+  /** `@deprecated` 的说明文本；有值即按弃用渲染 */
+  deprecated?: string | undefined
+}
+
+interface Props {
+  columns: Column[]
+  rows: Row[]
+  /** 默认收起的行（通用 props 一类，语义重复、不必常驻版面） */
+  collapsibleRows?: Row[]
+  /** toggle 行的文案，如「通用 props」 */
+  collapsibleLabel?: string
+}
+
+const { columns, rows, collapsibleRows = [], collapsibleLabel = '' } = Astro.props
+const t = Astro.locals.t
+
+const allRows = [...rows, ...collapsibleRows]
+
+const badgeVariant = {
+  component: 'success',
+  variant: 'note',
+} as const
+
+/**
+ * 排版交给 Starlight：`markdown.css` 给 `table` 设了 `display: block`（列按内容挤左、
+ * 横向滚动），给 `th/td` 设了 `border-bottom` + `0.5rem 1rem` 内边距。这里只用
+ * `table!` 抢回真正的表格布局，其余不重复声明——重复的会被 Starlight 的高特异性覆盖，
+ * 写了也是死代码。自定义只剩三项 Starlight 没设的：字距、次要色、顶部对齐。
+ */
+---
+
+{allRows.length > 0 && (
+  <table class="table w-full border-collapse text-sm">
+    <thead>
+      <tr>
+        {columns.map((column) => (
+          <th class:list={[column.key === 'default' && 'text-nowrap', 'tracking-wider text-neutral']}>
+            {t(`component.table.${column.key}`, { defaultValue: column.key })}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {allRows.map((row, rowIndex) => {
+        const collapsed = rowIndex >= rows.length
+        return (
+          <>
+            {collapsed && rowIndex === rows.length && (
+              <tr data-row-toggle>
+                <td class="py-0" colspan={columns.length}>
+                  <button
+                    type="button"
+                    class:list={[
+                      'group cursor-pointer ',
+                      'flex items-center gap-1',
+                      'w-full h-9 text-left',
+                      'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
+                    ]}
+                    data-row-toggle-btn
+                    aria-expanded="false">
+                    <svg
+                      class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true">
+                      <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                    {collapsibleLabel}（{collapsibleRows.length}）
+                  </button>
+                </td>
+              </tr>
+            )}
+            <tr class:list={[collapsed && 'hidden']} data-row-state={collapsed ? 'collapsed' : undefined}>
+              {columns.map((column, index) => {
+                const value = row[column.key] ?? ''
+                const isPrimary = index === 0
+                const hasMarks =
+                  isPrimary && (row.badge !== undefined || row.since !== undefined || row.deprecated !== undefined)
+                return (
+                  <td class:list={['align-top', isPrimary ? 'text-ink' : 'text-ink-dim']}>
+                    <div class:list={[isPrimary ? 'flex items-baseline gap-2' : undefined]}>
+                      {value === '' ? (
+                        column.key === 'default' && (
+                          <span class="text-(--sl-color-gray-4)" title={t('component.table.noDefault')}>
+                            <Icon name="tabler:minus" />
+                          </span>
+                        )
+                      ) : (
+                        <span
+                          class:list={[
+                            isPrimary && 'whitespace-nowrap',
+                            isPrimary && row.deprecated !== undefined && 'line-through opacity-60',
+                          ]}>
+                          {column.code ? (
+                            <Code code={value} class="wrap-break-word whitespace-pre-wrap" />
+                          ) : (
+                            <Prose text={value} />
+                          )}
+                        </span>
+                      )}
+                      {hasMarks && (
+                        <span class:list={['ml-2 inline-flex gap-1 align-middle', isPrimary && 'whitespace-nowrap']}>
+                          {row.badge !== undefined && (
+                            <Badge text={row.badge} variant={badgeVariant[row.badge]} size="small" />
+                          )}
+                          {row.since !== undefined && <Badge text={row.since} variant="default" size="small" />}
+                          {row.deprecated !== undefined && (
+                            <span title={row.deprecated}>
+                              <Badge text="deprecated" variant="danger" size="small" />
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                )
+              })}
+            </tr>
+          </>
+        )
+      })}
+    </tbody>
+  </table>
+)}
+
+<script>
+document.querySelectorAll<HTMLElement>('[data-row-toggle-btn]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const expanded = button.getAttribute('aria-expanded') === 'true'
+    button.setAttribute('aria-expanded', String(!expanded))
+    const table = button.closest('table')
+    table?.querySelectorAll<HTMLElement>('[data-row-state="collapsed"]').forEach((row) => {
+      row.classList.toggle('hidden', expanded)
+    })
+  })
+})
+</script>

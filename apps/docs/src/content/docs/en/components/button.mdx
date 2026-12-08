@@ -1,0 +1,26 @@
+---
+title: Button
+description: 'Buttons, including the icon-only variant. Composed of two parts — Button and IconButton.'
+---
+
+import PartApi from '#/components/api/part-api.astro'
+
+A button carries one action. Use `Button` when there is text; reach for `IconButton` when the control is icon-only — the latter requires `aria-label`, otherwise screen readers cannot infer intent.
+
+```tsx
+import { Button, IconButton } from '@yaniverse/react/components'
+
+<Button>Save</Button>
+<Button variant="subtle" intent="danger">Delete</Button>
+<IconButton aria-label="More actions"><IconMore /></IconButton>
+```
+
+## API reference
+
+### Button
+
+<PartApi part="Root" />
+
+### IconButton
+
+<PartApi part="IconButton" />

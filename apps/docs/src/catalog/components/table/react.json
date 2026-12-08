@@ -1,0 +1,698 @@
+{
+  "component": "table",
+  "form": "custom",
+  "variants": [
+    {
+      "axis": "density",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "密度，控制行高与单元格留白。"
+    },
+    {
+      "axis": "gridLines",
+      "values": ["true"],
+      "defaultValue": "false",
+      "description": "是否绘制表体纵向网格线。"
+    },
+    {
+      "axis": "selectedIntent",
+      "values": ["neutral", "primary", "info", "success", "warning", "danger"],
+      "defaultValue": "info",
+      "description": "选中行的语义意图，控制选中状态的色系。"
+    },
+    {
+      "axis": "selectedStyle",
+      "values": ["subtle", "outline", "surface", "none"],
+      "defaultValue": "surface",
+      "description": "选中行的视觉样式，控制底色与描边的组合。"
+    },
+    {
+      "axis": "pinned",
+      "values": ["start", "end"],
+      "defaultValue": "",
+      "description": "固定列方向，控制列在横向滚动时的停靠侧。"
+    },
+    {
+      "axis": "fillHeight",
+      "values": ["true"],
+      "defaultValue": "false",
+      "description": "是否撑满父容器的可用高度。"
+    },
+    {
+      "axis": "rounded",
+      "values": ["true"],
+      "defaultValue": "true",
+      "description": "是否使用圆角外壳。"
+    },
+    {
+      "axis": "appearance",
+      "values": ["card", "plain"],
+      "defaultValue": "card",
+      "description": "外壳外观，控制表格是否带卡片容器。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "提供表壳、圆角与内边距；`translations` 供子件读取文案。",
+      "props": [
+        {
+          "name": "density",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "optional": true,
+          "defaultValue": "md",
+          "description": "密度，控制行高与单元格留白。"
+        },
+        {
+          "name": "gridLines",
+          "type": "'true' | undefined",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否绘制表体纵向网格线。"
+        },
+        {
+          "name": "selectedIntent",
+          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
+          "optional": true,
+          "defaultValue": "info",
+          "description": "选中行的语义意图，控制选中状态的色系。"
+        },
+        {
+          "name": "selectedStyle",
+          "type": "'subtle' | 'outline' | 'surface' | 'none' | undefined",
+          "optional": true,
+          "defaultValue": "surface",
+          "description": "选中行的视觉样式，控制底色与描边的组合。"
+        },
+        {
+          "name": "pinned",
+          "type": "'start' | 'end' | undefined",
+          "optional": true,
+          "defaultValue": "",
+          "description": "固定列方向，控制列在横向滚动时的停靠侧。"
+        },
+        {
+          "name": "fillHeight",
+          "type": "'true' | undefined",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "是否撑满父容器的可用高度。"
+        },
+        {
+          "name": "rounded",
+          "type": "'true' | undefined",
+          "optional": true,
+          "defaultValue": "true",
+          "description": "是否使用圆角外壳。"
+        },
+        {
+          "name": "appearance",
+          "type": "'card' | 'plain' | undefined",
+          "optional": true,
+          "defaultValue": "card",
+          "description": "外壳外观，控制表格是否带卡片容器。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+        },
+        {
+          "name": "styles",
+          "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+        },
+        {
+          "name": "translations",
+          "type": "Partial<TableTranslations>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "table",
+      "description": "展开三 props 任一存在时启用行展开，由 `Table.Row`、`Table.ExpandTrigger`\n与 `Table.ExpandableContent` 协作；`revealVisibility` 控制列头悬浮控件的\n默认显隐。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "defaultExpandedValue",
+          "type": "string[]",
+          "optional": true,
+          "defaultValue": "",
+          "description": "非受控初始展开键集。"
+        },
+        {
+          "name": "expandedValue",
+          "type": "string[]",
+          "optional": true,
+          "defaultValue": "",
+          "description": "受控展开键集，与 `onExpandedChange` 配对。"
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(value: string[]) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "展开键集变化回调。"
+        },
+        {
+          "name": "revealVisibility",
+          "type": "TableRevealVisibility",
+          "optional": true,
+          "defaultValue": "'auto'",
+          "description": "列头悬浮控件的默认显隐策略；列或单个控件可覆盖。"
+        }
+      ]
+    },
+    {
+      "name": "Caption",
+      "element": "caption",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Header",
+      "element": "thead",
+      "description": "sticky 基准为滚动 viewport。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ColumnGroup",
+      "element": "colgroup",
+      "description": "只做标签与 props 透传，不读表格上下文，也不参与列宽调整。\n列宽是显式输入；与 `<th>` 宽度二选一，不做双源合并。",
+      "props": []
+    },
+    {
+      "name": "Column",
+      "element": "col",
+      "description": "宽度/语义由消费方显式给。",
+      "props": []
+    },
+    {
+      "name": "ColumnHeader",
+      "element": "th",
+      "description": "纯渲染：输出 `aria-sort`、列宽、pinned 与排序/过滤/强调状态；\n不持有宽度状态，也不绑定调宽手势。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "filtered",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "当前列是否过滤；落 `data-filtered`，列级容器自动继承"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "列级强调开关：落 `data-column-highlighted`，驱动单列强调样式。"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLTableCellElement | null>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "透传 `th` 的 ref，供拖拽排序或应用层量测使用。\n使用 `HTMLTableCellElement`，避免 `HTMLTableHeaderCellElement` 的弃用标记。"
+        },
+        {
+          "name": "revealVisibility",
+          "type": "TableRevealVisibility",
+          "optional": true,
+          "defaultValue": "",
+          "description": "本列 Reveal 默认值；缺席继承 `Table.Content` 的 `revealVisibility`。\n显式 `auto` 可覆盖表级 `always`。"
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "该列是否可排序：决定 `aria-sort` 是否输出。\n可排序列恒输出（未排时 `none`）；不可排序列不输出（ARIA 要求）。"
+        },
+        {
+          "name": "sorted",
+          "type": "TableSortDirection",
+          "optional": true,
+          "defaultValue": "",
+          "description": "排序方向：与 `Table.SortIndicator` 同源，一个值同时驱图标与语义"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "optional": true,
+          "defaultValue": "",
+          "description": "列宽（px），纯渲染；宽度状态与调宽手势由消费方管理。"
+        }
+      ]
+    },
+    {
+      "name": "ColumnHeaderContent",
+      "element": "div",
+      "description": "Main / Aside / Resizer 的父级；需显式组合。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ColumnHeaderMain",
+      "element": "div",
+      "description": "占满剩余空间。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ColumnHeaderAside",
+      "element": "div",
+      "description": "固定宽度的操作簇。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "ColumnHeaderReveal",
+      "element": "div",
+      "description": "隐藏时仍占宽；悬停、列头聚焦或内部菜单展开时显示。\n`visibility=\"always\"` 可强制常显；必须位于 `Table.ColumnHeader` 内。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "visibility",
+          "type": "TableRevealVisibility",
+          "optional": true,
+          "defaultValue": "",
+          "description": "缺席继承列头/表级默认；显式 `auto` 可覆盖表级 `always`"
+        }
+      ]
+    },
+    {
+      "name": "ExpandTrigger",
+      "element": "button",
+      "description": "显示 plus/minus 并同步 `aria-expanded`。不内置 Tooltip，请按需在外层组合。\n未处于可展开表格且未受控时不渲染，并给出开发期提示。",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "图标按钮的可访问名。\n\nicon-only 按钮必须提供；`asChild` 时也可由命名宿主提供。\n两者都没有时，开发环境会提示。"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | (state: TableExpandTriggerState) => ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "按钮内容；缺省 plus/minus。函数形态收 `{ isExpanded }`，可按状态换图标。"
+        },
+        {
+          "name": "depth",
+          "type": "number",
+          "optional": true,
+          "defaultValue": "0",
+          "description": "行层级深度，用于缩进。"
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "受控展开态；缺省时自读展开状态。"
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "加载态。自动设置 `aria-busy` / `aria-disabled`，用指示器替换内容，\n并强制 `disabled`。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "可访问名；缺省使用内置的展开/收起文案。"
+        },
+        {
+          "name": "loadingIndicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<Spinner />`",
+          "description": "加载指示器。"
+        },
+        {
+          "name": "ripple",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "是否启用涟漪效果；默认由按钮变体和全局配置决定。"
+        },
+        {
+          "name": "rowId",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "展开键（须与 `Table.Row[rowId]` / `Table.ExpandableContent[rowId]` 同值）"
+        }
+      ]
+    },
+    {
+      "name": "ExpandableContent",
+      "element": "tr",
+      "description": "展开时显示跨列详情内容，收起后保留 DOM；必须位于启用展开的\n`Table.Content` 内，否则不渲染并给出开发期提示。",
+      "props": [
+        {
+          "name": "cellProps",
+          "type": "Omit<TableCellProps, 'colSpan'>",
+          "optional": true,
+          "defaultValue": "",
+          "description": "详情 td 透传（density 等；行态与 `p-0` 由 `tr[data-detail]` 内置不可盖）"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": false,
+          "defaultValue": "",
+          "description": "详情内容；衬垫由应用层自行处理。"
+        },
+        {
+          "name": "colSpan",
+          "type": "number",
+          "optional": false,
+          "defaultValue": "",
+          "description": "详情格横跨列数（data-table 传可见叶子列数）"
+        },
+        {
+          "name": "rowId",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "展开键（须与 `Table.Row[rowId]` 同值）"
+        }
+      ]
+    },
+    {
+      "name": "Row",
+      "element": "tr",
+      "description": "`rowId` 存在且内容启用展开时，输出 `data-row-expanded` 供样式使用。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "rowId",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "展开键；缺省为普通行。"
+        }
+      ]
+    },
+    {
+      "name": "Body",
+      "element": "tbody",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "Cell",
+      "element": "td",
+      "description": "将 `sorted` / `filtered` / `pinned` / `highlight` 映射为对应 `data-*` 属性；\n显式传入同名属性时覆盖本层默认。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "filtered",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "所在列是否过滤（renderer 注入）：落 `data-filtered`；描述性属性"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "列级强调开关：落 `data-column-highlighted`，驱动列强调样式。"
+        },
+        {
+          "name": "sorted",
+          "type": "TableSortDirection",
+          "optional": true,
+          "defaultValue": "",
+          "description": "所在列的排序方向（renderer 注入）：落 `data-sorted`（值型 `asc`/`desc`，未排序不落）。\n描述性属性；整列背景由 `highlight` 驱动。"
+        }
+      ]
+    },
+    {
+      "name": "Footer",
+      "element": "tfoot",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        }
+      ]
+    },
+    {
+      "name": "SortIndicator",
+      "element": "span",
+      "description": "默认上下双 chevron 叠层，方向由 `sorted` 控制。\n\n纯受控哑件：不拥有排序态，方向由消费方传入（data-table 经 tanstack 派发，\n独立使用方自管状态）。容器落 `data-sorted`（值型 `asc`/`desc`，未排序不落），\n子槽 `data-current`（presence 档：命中即当前方向，不产生 `\"false\"` 属性）。\n\n三档用法：开箱（默认双箭头）/ `icons` 换图标 / `children` 完全接管（函数可拿 `sorted`）。\n\n**恒为装饰件**（容器 `aria-hidden=\"true\"`，不提供关闭通道）：排序语义由宿主\n`<th aria-sort>` 承担，指示器只表达视觉方向。需要交互（点箭头切方向、菜单等）\n时，由应用层在外面套 `<button>`，图标仍作其子节点渲染——这比在指示器内部开\n一个「可交互」开关更干净：开关一开，`aria-hidden` 就得移除，语义责任又回到\n组件内部，而组件并不知道宿主是否真的给了可访问名。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | (sorted: TableSortDirection) => ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "自定义结构。传函数可拿到当前方向自行分支（单图标旋转 / 换形状）：\n\n```tsx\n<Table.SortIndicator sorted=\"asc\">\n  {(sorted) => (sorted === 'asc' ? <IconArrowUp /> : <IconArrowDown />)}\n</Table.SortIndicator>\n```\n\n传节点即完全接管（不再渲染默认双箭头）；缺席走默认双箭头。"
+        },
+        {
+          "name": "icons",
+          "type": "{ asc; desc }",
+          "optional": true,
+          "defaultValue": "",
+          "description": "覆盖默认双箭头图标；覆盖件应继承 `currentColor`。"
+        },
+        {
+          "name": "sorted",
+          "type": "TableSortDirection",
+          "optional": false,
+          "defaultValue": "",
+          "description": "当前列排序方向"
+        }
+      ]
+    },
+    {
+      "name": "SortIndicatorAsc",
+      "element": "span",
+      "description": "按 `sorted` 点亮。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "sorted",
+          "type": "TableSortDirection",
+          "optional": true,
+          "defaultValue": "",
+          "description": "当前排序方向（子件据此点亮自身：`sorted === 'asc'` 时落 `data-current`）"
+        }
+      ]
+    },
+    {
+      "name": "SortIndicatorDesc",
+      "element": "span",
+      "description": "按 `sorted` 点亮。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "sorted",
+          "type": "TableSortDirection",
+          "optional": true,
+          "defaultValue": "",
+          "description": "当前排序方向（子件据此点亮自身：`sorted === 'desc'` 时落 `data-current`）"
+        }
+      ]
+    },
+    {
+      "name": "Empty",
+      "element": "tbody",
+      "description": "必须渲染在 `<table>` 内；有数据或加载中是否渲染由消费方决定。\n默认文案优先级：显式 children > ConfigProvider > 内建中文。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "覆盖文案（缺省取文案表 `empty`：显式 children > ConfigProvider > 内建中文）"
+        },
+        {
+          "name": "colSpan",
+          "type": "number",
+          "optional": true,
+          "defaultValue": "",
+          "description": "占位列数（跨列居中；缺席不落 colSpan，单列表格可不传）"
+        },
+        {
+          "name": "decorator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "插画位（缺席内置空盒插画；传 ReactNode 自定义装饰，`null` = 纯文案空态）"
+        }
+      ]
+    },
+    {
+      "name": "Loading",
+      "element": "div",
+      "description": "绝对定位铺满最近的定位容器；是否展示由 `show` 控制。\n默认文案优先级：显式 children > ConfigProvider > 内建中文。",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "覆盖文案（缺省取文案表 `loading`：显式 children > ConfigProvider > 内建中文）"
+        },
+        {
+          "name": "indicator",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<Spinner />`",
+          "description": "自定义加载指示器。"
+        },
+        {
+          "name": "show",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "true",
+          "description": "是否展示遮罩（异步态只有消费方知道；`false` 渲染 null）。"
+        }
+      ]
+    }
+  ]
+}

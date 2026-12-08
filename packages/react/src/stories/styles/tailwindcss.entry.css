@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@import "@yaniverse/design/styles.css";
+@import "./design-theme.gen.css";
+
+@source "../../**/*.{ts,tsx,css}";
+@source "../../../../design/src/{recipes,presets,styling}/**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+  }
+}

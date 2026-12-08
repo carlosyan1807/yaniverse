@@ -1,0 +1,43 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import DefaultPagination from '@astrojs/starlight/components/Pagination.astro'
+
+const t = Astro.locals.t
+const creditParts = t('app.credit').split(/(\{\{astro\}\}|\{\{starlight\}\})/)
+---
+
+<DefaultPagination><slot /></DefaultPagination>
+<div class="flex flex-row items-center gap-2 text-ink-dim sm:justify-center">
+  <span class="flex grow items-center gap-2 text-nowrap">{t('app.copyright')}</span>
+  <span class="flex items-center gap-1.5 text-nowrap">
+    {creditParts.map((part) => {
+      if (part === '{{astro}}') {
+        return (
+          <a
+            href="https://astro.build"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Astro"
+            title="Astro"
+            class="inline-flex items-center text-danger-edge-hover transition-[color,scale] hover:scale-110 hover:text-danger-hover">
+            <Icon name="astro" size="1rem" />
+          </a>
+        )
+      }
+      if (part === '{{starlight}}') {
+        return (
+          <a
+            href="https://starlight.astro.build/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Starlight"
+            title="Starlight"
+            class="inline-flex items-center text-warning-edge-hover transition-[color,scale] hover:scale-110 hover:text-warning-hover">
+            <Icon name="starlight" size="1rem" />
+          </a>
+        )
+      }
+      return <span>{part}</span>
+    })}
+  </span>
+</div>

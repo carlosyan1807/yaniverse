@@ -1,0 +1,26 @@
+---
+title: Button
+description: 按钮，支持图标按钮。由 Button 与 IconButton 两个部件组成。
+---
+
+import PartApi from '#/components/api/part-api.astro'
+
+按钮承载一次动作。文本按钮用 `Button`，只有图标的场景用 `IconButton`——后者要求 `aria-label`，否则屏幕阅读器读不出意图。
+
+```tsx
+import { Button, IconButton } from '@yaniverse/react/components'
+
+<Button>保存</Button>
+<Button variant="subtle" intent="danger">删除</Button>
+<IconButton aria-label="更多操作"><IconMore /></IconButton>
+```
+
+## API 参考
+
+### Button
+
+<PartApi part="Root" />
+
+### IconButton
+
+<PartApi part="IconButton" />

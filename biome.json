@@ -1,0 +1,185 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "root": true,
+  "extends": ["@yaniverse/configs/biome"],
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**/*.{ts,tsx,json,jsonc,css,yaml,yml,astro}", "!**/pnpm-lock.yaml"],
+    "maxSize": 1048576
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "tailwind": {
+    "stylesheet": "packages/design/biome.gen.css"
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "correctness": {
+        "useImportExtensions": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/docs/**"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noTailwindArbitraryValue": "off",
+            "noTailwindLegacyUtilities": "warn",
+            "noTailwindRestrictedClasses": "warn",
+            "useTailwindShorthandClasses": "warn",
+            "useTailwindVariablesShorthand": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.d.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useExhaustiveDependencies": {
+              "level": "warn",
+              "options": {
+                "hooks": [
+                  {
+                    "name": "useLatest",
+                    "stableResult": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.{js,ts,tsx}", "**/*.spec.{js,ts,tsx}", "**/__tests__/**", "**/test/**", "**/tests/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off",
+            "noDocumentCookie": "off"
+          },
+          "performance": {
+            "noDelete": "off"
+          },
+          "style": {
+            "noImplicitBoolean": "off",
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/**/*.stories.tsx", "packages/react/src/stories/**"],
+      "linter": {
+        "rules": {
+          "suspicious": { "noArrayIndexKey": "off" },
+          "correctness": { "useJsxKeyInIterable": "off" }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/react/src/hooks/factory/**",
+        "packages/react/src/**/__tests__/**",
+        "packages/react/src/utils/create-context.ts",
+        "packages/react/src/components/shared/create-style-context.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": { "noComponentHookFactories": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/components/shared/**"],
+      "linter": {
+        "rules": {
+          "correctness": { "noChildrenProp": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/components/icons/**"],
+      "linter": {
+        "rules": {
+          "security": { "noDangerouslySetInnerHtml": "off" }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/react/src/components/ui/kbd/kbd-group.tsx",
+        "packages/react/src/components/ui/breadcrumb/breadcrumb.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": { "noArrayIndexKey": "off" }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              [":BUN:", ":NODE:"],
+              ":BLANK_LINE:",
+              [":PACKAGE:", ":PACKAGE_WITH_PROTOCOL:", "!@yaniverse/**", "!**/*.css\\?*", "!**/*.css"],
+              ":BLANK_LINE:",
+              ["@yaniverse/**", "!**/*.css\\?*", "!**/*.css"],
+              ":BLANK_LINE:",
+              [":ALIAS:", "!**/*.css\\?*", "!**/*.css"],
+              ":BLANK_LINE:",
+              [":PATH:", "!**/*.css\\?*", "!**/*.css"],
+              ":BLANK_LINE:",
+              [":STYLE:", "**/*.css\\?*", "**/*.css"]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

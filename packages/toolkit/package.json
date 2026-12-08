@@ -1,0 +1,120 @@
+{
+  "name": "@yaniverse/toolkit",
+  "version": "0.1.1",
+  "description": "Framework-agnostic TypeScript utilities for the Yaniverse ecosystem.",
+  "keywords": [
+    "typescript",
+    "utilities",
+    "browser",
+    "yaniverse"
+  ],
+  "license": "MIT",
+  "author": "Carlos",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlosyan1807/yaniverse.git",
+    "directory": "packages/toolkit"
+  },
+  "homepage": "https://github.com/carlosyan1807/yaniverse/tree/main/packages/toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/carlosyan1807/yaniverse/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "yaniverse": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "yaniverse": "./src/browser/index.ts",
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js",
+      "default": "./dist/browser/index.js"
+    },
+    "./error": {
+      "yaniverse": "./src/error/index.ts",
+      "types": "./dist/error/index.d.ts",
+      "import": "./dist/error/index.js",
+      "default": "./dist/error/index.js"
+    },
+    "./format": {
+      "yaniverse": "./src/format/index.ts",
+      "types": "./dist/format/index.d.ts",
+      "import": "./dist/format/index.js",
+      "default": "./dist/format/index.js"
+    },
+    "./function": {
+      "yaniverse": "./src/function/index.ts",
+      "types": "./dist/function/index.d.ts",
+      "import": "./dist/function/index.js",
+      "default": "./dist/function/index.js"
+    },
+    "./math": {
+      "yaniverse": "./src/math/index.ts",
+      "types": "./dist/math/index.d.ts",
+      "import": "./dist/math/index.js",
+      "default": "./dist/math/index.js"
+    },
+    "./object": {
+      "yaniverse": "./src/object/index.ts",
+      "types": "./dist/object/index.d.ts",
+      "import": "./dist/object/index.js",
+      "default": "./dist/object/index.js"
+    },
+    "./predicate": {
+      "yaniverse": "./src/predicate/index.ts",
+      "types": "./dist/predicate/index.d.ts",
+      "import": "./dist/predicate/index.js",
+      "default": "./dist/predicate/index.js"
+    },
+    "./random": {
+      "yaniverse": "./src/random/index.ts",
+      "types": "./dist/random/index.d.ts",
+      "import": "./dist/random/index.js",
+      "default": "./dist/random/index.js"
+    },
+    "./string": {
+      "yaniverse": "./src/string/index.ts",
+      "types": "./dist/string/index.d.ts",
+      "import": "./dist/string/index.js",
+      "default": "./dist/string/index.js"
+    }
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "build": "tsdown && tsx ../../scripts/publish-manifest.ts .",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "cookie-es": "^3.1.1"
+  },
+  "devDependencies": {
+    "@yaniverse/configs": "workspace:*",
+    "jsdom": "catalog:tooling",
+    "tsdown": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vite": "catalog:tooling",
+    "vitest": "catalog:tooling"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

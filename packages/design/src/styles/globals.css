@@ -1,0 +1,66 @@
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text-tiny: 0.625rem;
+  --text-tiny--line-height: calc(0.75 / 0.625);
+
+  /* Z-indexes */
+  /* 页面结构 */
+  --z-index-base: 0;
+  --z-index-sticky: 100;
+  --z-index-fixed: 200;
+  /* 全屏内容覆盖（DataTable fullscreen 等）：盖住页面 fixed 元素，低于浮层保证 dialog/drawer 置顶 */
+  --z-index-fullscreen: 250;
+  /* 浮层 */
+  --z-index-overlay: 300;
+  /* Dialog / Drawer */
+  --z-index-modal: 400;
+  /* Dropdown / Popover / Select */
+  --z-index-popover: 500;
+  /* Toast / Notification */
+  --z-index-toast: 600;
+  /* Tooltip */
+  --z-index-tooltip: 700;
+  /* 老子最高 */
+  --z-index-highest: calc(infinity);
+
+  --aspect-portrait: 3 / 4;
+  --aspect-landscape: 4 / 3;
+  --aspect-golden: 1.618 / 1;
+
+  /* 过渡节奏分级：跨组件 UI 节奏坐标（--z-index 同款思路）。仅过渡类动画引用；
+   * 效果演出时长（ripple 系/shimmer 等专属 --x-duration）不属于此梯度。
+   * 七阶 75ms 步进：normal 取 300（七名对称下的唯一干净解），
+   * --default-transition-duration 随之走 300。 */
+  --duration-fastest: 75ms;
+  --duration-faster: 150ms;
+  --duration-fast: 225ms;
+  --duration-normal: 300ms;
+  --duration-slow: 375ms;
+  --duration-slower: 450ms;
+  --duration-slowest: 525ms;
+  /* 覆盖 Tailwind 内置 150ms：未显式指定时长的 transition utility 默认走 --duration-normal */
+  --default-transition-duration: var(--duration-normal);
+
+  --color-*: initial;
+  --ease-*: initial;
+
+  --color-white: oklch(100% 0 0);
+  --color-black: oklch(0% 0 0);
+
+  /* 禁用态 dim 值（`dimmed` 工具类消费；应用层在自家 CSS 重赋即覆盖） */
+  --disabled-opacity: 0.42;
+  --disabled-cursor: not-allowed;
+}
+
+@layer base {
+  /* 尺寸关键字（auto/fit-content 等）可参与 transition 插值——dialog content
+   * 宽高随内容平滑过渡的机制前提（不支持的浏览器优雅降级为跳变） */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}

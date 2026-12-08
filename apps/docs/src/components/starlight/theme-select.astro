@@ -1,0 +1,18 @@
+---
+/**
+ * Starlight ThemeSelect 覆盖壳（构建期算好词条，React 芯接管交互）。
+ *
+ * 官方 FOUC 防护（ThemeProvider 的 entry inline 脚本）不归本件管，
+ * 首屏 data-theme 仍由官方落位；本件只接管切换控件本体。
+ * 覆盖键自动接管桌面 header 与移动抽屉两处挂点。
+ */
+import { ThemeSelect } from './theme-select.tsx'
+---
+
+<ThemeSelect
+  client:load
+  accessibleLabel={Astro.locals.t('themeSelect.accessibleLabel')}
+  darkLabel={Astro.locals.t('themeSelect.dark')}
+  lightLabel={Astro.locals.t('themeSelect.light')}
+  autoLabel={Astro.locals.t('themeSelect.auto')}
+/>
