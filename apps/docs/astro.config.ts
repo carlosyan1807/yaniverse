@@ -10,6 +10,9 @@ import { partHeadingsHast, partHeadingsMdast } from './src/plugins/part-headings
 
 // https://astro.build/config
 export default defineConfig({
+  // 生产域名（Cloudflare Workers 免费二级）；canonical / sitemap / hreflang 都从这里派生。
+  // 将来换自定义域只改这一处。
+  site: 'https://docs.yaniverse.workers.dev',
   redirects: { '/': '/en/' },
   // 标题锚 id：`Chip.Root` 默认会压成 `chiproot`，这里改成 kebab-case（`chip-root`）。
   // 同一组插件还负责在 part 标题行尾挂元素 badge。
