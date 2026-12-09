@@ -40,13 +40,9 @@ function collectThirdPartyImports(dir: string, acc = new Set<string>()): string[
 
 export default defineMain({
   stories: ['../../../src/**/*.mdx', '../../../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-  addons: [
-    '@chromatic-com/storybook',
-    '@storybook/addon-vitest',
-    '@storybook/addon-a11y',
-    '@storybook/addon-docs',
-    // '@storybook/addon-onboarding',
-  ],
+  // v11 起 preview 不再读 parameters.options.storySort，排序统一收在 main
+  storySorts: [{ method: 'alphabetical', includeNames: true }],
+  addons: ['@chromatic-com/storybook', '@storybook/addon-vitest', '@storybook/addon-a11y', '@storybook/addon-docs'],
   framework: {
     name: '@storybook/react-vite',
     options: { strictMode: true },
