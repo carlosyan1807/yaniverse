@@ -18,7 +18,7 @@ const EMOJI_BY_TYPE = {
   merge: '🔀',
 }
 
-const SCOPES = ['react', 'design', 'toolkit', 'configs', 'docs', 'storybook', 'root', 'deps', 'release', 'ci']
+const SCOPES = ['react', 'design', 'toolkit', 'configs', 'docs']
 
 type CommitType = keyof typeof EMOJI_BY_TYPE
 
