@@ -70,6 +70,8 @@ jobs:
         if: inputs.publish
         run: pnpm exec changeset publish --from-pack-dir .release
 
-      - name: Push release tags
+      - name: Publish tags and GitHub Releases
         if: inputs.publish
-        run: git push origin --tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm exec tsx scripts/release-github.ts
