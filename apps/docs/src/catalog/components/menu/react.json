@@ -125,6 +125,13 @@
           "description": "The initial trigger value when rendered.\nUse when you don't need to control the trigger value."
         },
         {
+          "name": "finalFocusEl",
+          "type": "() => MaybeElement",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The element to focus when the menu closes.\nReturn `null` to use the default (the trigger, or the element focused before a context menu opened)."
+        },
+        {
           "name": "hideMode",
           "type": "HideMode",
           "optional": true,
@@ -158,6 +165,13 @@
           "optional": true,
           "defaultValue": "",
           "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "initialFocusEl",
+          "type": "() => false | MaybeElement",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The element to focus when the menu opens.\nReturn `false` to skip moving focus, or `null` to use the default."
         },
         {
           "name": "lazyMount",
@@ -585,6 +599,13 @@
           "optional": true,
           "defaultValue": "",
           "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The value that identifies this specific trigger"
         }
       ]
     },
