@@ -93,8 +93,11 @@ export default defineConfig({
       tailwindcss(),
     ],
     resolve: {
-      // workspace 包走 yaniverse condition 吃源码，预览与源码实时一致
-      conditions: ['yaniverse'],
+      // workspace 包走 yaniverse condition 吃源码，预览与源码实时一致。
+      // 注意：Vite 的 resolve.conditions 是「替换」默认值而非追加——
+      // 必须显式带上 Vite 默认三件套，否则依赖的 browser / development|production
+      // 条件入口会丢失（dev 下会用生产版依赖，client 侧可能选到 node 入口）。
+      conditions: ['yaniverse', 'module', 'browser', 'development|production'],
     },
   },
 })

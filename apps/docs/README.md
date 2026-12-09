@@ -14,9 +14,21 @@ pnpm gen:icons      # 重新生成 docs 站图标（docs 面全名清单）
 pnpm exec astro check  # Astro 文件类型检查
 ```
 
+## 前置构建
+
+docs 的类型检查与构建消费 workspace 包的**构建产物**（`@yaniverse/toolkit` / `@yaniverse/design` / `@yaniverse/react`）。干净 clone 首次跑 `pnpm dev` / `pnpm build` / `pnpm typecheck` 前先构建它们：
+
+```sh
+pnpm --filter @yaniverse/toolkit build
+pnpm --filter @yaniverse/design build
+pnpm --filter @yaniverse/react build
+```
+
+CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建产物（提取时读取 recipe 与类型），跑它之前要先完成上面的构建。
+
 `gen:docs` 从 `@yaniverse/react` 源码提取每个组件的 props（typedoc 中间产物在 `apps/docs/.cache/typedoc.gen.json`，不进 git）与 variants（recipe 运行时），产出 `src/catalog/components/<name>/react.json`。同目录下的 `overrides.<lang>.yaml` 是人工覆盖层：来自 ark 的英文注释（`asChild` 一类）、以及 data 属性清单按 part 写在里面，运行时与 `react.json` 合并——两个文件都不被改写。YAML 头部的 `# yaml-language-server: $schema=` 让编辑器能按 `src/catalog/schema/components.json` 补全和查错。改了组件源码或新增组件后跑一次。
 
-`gen:icons` 调 `@yaniverse/react` 的 generateIconSet（渲染 + 写盘单源在 react 包），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），经 design 提取库从 `@iconify/json` 取数据，生成 `src/components/icon-set.gen.tsx`（进 git）。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令；底座 `Icon` 来自 `@yaniverse/react/components` 公共面。
+`gen:icons` 调 `@yaniverse/react` 的 generateIconSet（渲染 + 写盘单源在 react 包），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），经 design 提取库从 `@iconify/json` 取数据，生成 `src/components/icons/icon-set.gen.ts`（进 git）。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令；底座 `Icon` 来自 `@yaniverse/react/components` 公共面。
 
 ## 目录结构
 
@@ -26,8 +38,8 @@ apps/docs/
 ├── ec.config.mjs              # Expressive Code：codeblocks 插件 + 配色对齐
 ├── scripts/
 │   ├── generate-docs-data.ts  # typedoc JSON → catalog/components/<name>/react.json
-│   ├── display-name.ts        # 接口名 → part 名（ChipLabelProps → Label）
 │   ├── generate-icons.ts      # docs 清单 → react generateIconSet 薄入口
+│   ├── lib/                   # 生成器实现段（导航 / 类型串 / recipe 轴 / props / part / 覆盖层校验）
 │   └── plugins/
 │       └── typedoc-plugin-strip-stdlib.mjs   # 摘掉 @types/react 的成员
 ├── src/
@@ -48,6 +60,6 @@ apps/docs/
 │   │   ├── icons/             # 图标数据 + 双渲染器
 │   │   └── starlight/         # Starlight 覆盖件
 │   ├── content/docs/          # zh-cn/ 与 en/ 平级，各自一套页面
-│   ├── plugins/part-heading-ids.ts  # `### Chip.Root` → id="chip-root"
+│   ├── plugins/part-headings.ts  # `### Chip.Root` → id="chip-root"
 │   └── styles/global.css      # 官方 Tailwind 桥 + yaniverse 注入层
 ```

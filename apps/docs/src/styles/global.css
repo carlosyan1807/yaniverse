@@ -26,7 +26,7 @@
 /* @import "tailwindcss/preflight.css" layer(base); */
 /* @import "tailwindcss/theme.css" layer(theme); */
 /* @import "tailwindcss/utilities.css" layer(utilities); */
-/* design 全量：@theme token + custom variants + utilities（dist 聚合产物） */
+/* design 全量：@theme token + custom variants + utilities（dist 聚合产物；先 pnpm --filter @yaniverse/design build） */
 @import "../../../../packages/design/dist/styles/index.css";
 /* vite 插件生成的 palette 主题变量（data-appearance 双 selector） */
 @import "./design-theme.gen.css";

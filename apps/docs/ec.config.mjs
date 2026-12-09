@@ -1,8 +1,7 @@
 import { defineEcConfig } from '@astrojs/starlight/expressive-code'
+import { pluginCollapsibleSections, pluginCollapsibleSectionsTexts } from '@expressive-code/plugin-collapsible-sections'
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
-import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code';
-import { pluginCollapsibleSections, pluginCollapsibleSectionsTexts } from '@expressive-code/plugin-collapsible-sections';
-
+import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
 
 /**
  * 折叠区的摘要文案。
@@ -19,7 +18,11 @@ pluginCollapsibleSectionsTexts.overrideTexts('zh', { collapsedLines: '{lineCount
  * Expressive Code 配置。
  */
 export default defineEcConfig({
-  plugins: [pluginLineNumbers(), pluginCollapsibleSections(), pluginCodeblocks({ hiddenLines:false, permalinks:false })],
+  plugins: [
+    pluginLineNumbers(),
+    pluginCollapsibleSections(),
+    pluginCodeblocks({ hiddenLines: false, permalinks: false }),
+  ],
   defaultProps: { collapseStyle: 'collapsible-auto' },
   styleOverrides: {
     collapsibleSections: {
