@@ -1,15 +1,16 @@
 {
   "component": "item-content",
-  "form": "custom",
   "variants": [
     {
       "axis": "size",
+      "type": "'md' | 'sm' | 'lg' | 'inherit'",
       "values": ["sm", "md", "lg", "inherit"],
       "defaultValue": "inherit",
       "description": "字号层级，控制标题与描述的相对字号。"
     },
     {
       "axis": "only",
+      "type": "'none' | 'leading' | 'trailing' | 'before' | 'after'",
       "values": ["none", "before", "leading", "trailing", "after"],
       "defaultValue": "none",
       "description": "紧凑态，控制只保留哪一条边道。"
@@ -22,39 +23,25 @@
       "description": "提供样式上下文与五区布局。",
       "props": [
         {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | 'inherit' | undefined",
-          "optional": true,
-          "defaultValue": "inherit",
-          "description": "字号层级，控制标题与描述的相对字号。"
-        },
-        {
-          "name": "only",
-          "type": "'none' | 'before' | 'leading' | 'trailing' | 'after' | undefined",
-          "optional": true,
-          "defaultValue": "none",
-          "description": "紧凑态，控制只保留哪一条边道。"
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "styles",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         }
       ]
     },
@@ -82,7 +69,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -96,7 +83,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -110,7 +97,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -124,7 +111,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -138,7 +125,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -152,7 +139,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -166,7 +153,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     }

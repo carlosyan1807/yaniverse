@@ -32,6 +32,8 @@ export function extractVariants(recipe: {
   const defaultVariants = (recipe as { defaultVariants?: Record<string, unknown> }).defaultVariants ?? {}
   return Object.entries(recipe.variants ?? {}).map(([axis, values]) => ({
     axis,
+    // 展示用类型由生成器从 typedoc 的轴成员补（recipe 运行时拿不到静态类型）
+    type: '',
     values: Object.keys(values),
     defaultValue: formatDefaultValue(defaultVariants[axis]),
     description: '',
@@ -41,9 +43,24 @@ export function extractVariants(recipe: {
 /**
  * recipe 源码 tv() 对象字面量的轴属性 JSDoc → 描述表。
  * 纯语法层读取（createSourceFile + getJSDocCommentsAndTags），零 checker。
+ *
+ * 支持 `tv({ extend: baseRecipe, variants })`：共享基座的轴注释写在基座上
+ * （button 的 intent/variant/size/rounded 在 `buttonBaseRecipe`），只读最终 recipe
+ * 的字面量会让这些轴描述静默落空。递归向上合并，自身字面量优先。
  */
 export function extractAxisDescriptions(sourcePath: string, recipeName: string): Record<string, string> {
   const sourceFile = ts.createSourceFile(sourcePath, fs.readFileSync(sourcePath, 'utf-8'), ts.ScriptTarget.ES2022, true)
+  return readAxisDescriptions(sourceFile, recipeName, new Set())
+}
+
+/** 递归读 recipe 的 variants JSDoc；extend 基座先取，自身字面量覆盖。 */
+function readAxisDescriptions(
+  sourceFile: ts.SourceFile,
+  recipeName: string,
+  visited: Set<string>,
+): Record<string, string> {
+  if (visited.has(recipeName)) return {}
+  visited.add(recipeName)
   for (const stmt of sourceFile.statements) {
     if (!ts.isVariableStatement(stmt)) continue
     for (const decl of stmt.declarationList.declarations) {
@@ -52,24 +69,33 @@ export function extractAxisDescriptions(sourcePath: string, recipeName: string):
       if (!call || !ts.isCallExpression(call)) continue
       const cfg = call.arguments[0]
       if (!cfg || !ts.isObjectLiteralExpression(cfg)) continue
+      const descriptions: Record<string, string> = {}
+      // extend 链：基座的轴注释（如 buttonBaseRecipe）先在，自身 variants 覆盖
+      const extendProp = cfg.properties.find(
+        (p): p is ts.PropertyAssignment =>
+          ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'extend',
+      )
+      if (extendProp && ts.isIdentifier(extendProp.initializer)) {
+        Object.assign(descriptions, readAxisDescriptions(sourceFile, extendProp.initializer.text, visited))
+      }
       const variantsProp = cfg.properties.find(
         (p): p is ts.PropertyAssignment =>
           ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'variants',
       )
-      if (!variantsProp || !ts.isObjectLiteralExpression(variantsProp.initializer)) continue
-      const descriptions: Record<string, string> = {}
-      for (const axis of variantsProp.initializer.properties) {
-        if (!ts.isPropertyAssignment(axis) || !ts.isIdentifier(axis.name)) continue
-        const text = ts
-          .getJSDocCommentsAndTags(axis)
-          .map((doc) => {
-            const comment = doc.comment
-            if (typeof comment === 'string') return comment
-            return comment ? comment.map((part) => part.text).join('') : ''
-          })
-          .join('')
-          .trim()
-        if (text) descriptions[axis.name.text] = text
+      if (variantsProp && ts.isObjectLiteralExpression(variantsProp.initializer)) {
+        for (const axis of variantsProp.initializer.properties) {
+          if (!ts.isPropertyAssignment(axis) || !ts.isIdentifier(axis.name)) continue
+          const text = ts
+            .getJSDocCommentsAndTags(axis)
+            .map((doc) => {
+              const comment = doc.comment
+              if (typeof comment === 'string') return comment
+              return comment ? comment.map((part) => part.text).join('') : ''
+            })
+            .join('')
+            .trim()
+          if (text) descriptions[axis.name.text] = text
+        }
       }
       return descriptions
     }

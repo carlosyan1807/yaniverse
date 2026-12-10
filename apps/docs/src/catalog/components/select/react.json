@@ -1,21 +1,23 @@
 {
   "component": "select",
-  "form": "ark",
   "variants": [
     {
       "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "md",
       "description": "尺寸，控制控件高度、字号与选项行密度。"
     },
     {
       "axis": "rounded",
+      "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "md",
       "description": "圆角，控制触发框边角的圆润程度。"
     },
     {
       "axis": "variant",
+      "type": "'subtle' | 'outline'",
       "values": ["outline", "subtle"],
       "defaultValue": "outline",
       "description": "样式变体，控制触发框的背景、边框与文字呈现。"
@@ -28,32 +30,11 @@
       "description": "自动输出隐藏的原生 `<select>`，用于表单提交与可访问名；不能关闭。",
       "props": [
         {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "尺寸，控制控件高度、字号与选项行密度。"
-        },
-        {
-          "name": "rounded",
-          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "圆角，控制触发框边角的圆润程度。"
-        },
-        {
-          "name": "variant",
-          "type": "'outline' | 'subtle' | undefined",
-          "optional": true,
-          "defaultValue": "outline",
-          "description": "样式变体，控制触发框的背景、边框与文字呈现。"
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "autoComplete",
@@ -67,7 +48,7 @@
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "closeOnSelect",
@@ -319,7 +300,7 @@
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "translations",
@@ -354,14 +335,14 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "hideMode",
@@ -417,7 +398,7 @@
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "unmountOnExit",
@@ -445,7 +426,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -459,7 +440,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "empty",
@@ -487,7 +468,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -501,7 +482,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -515,7 +496,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
-          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+          "description": ""
         },
         {
           "name": "children",
@@ -529,7 +510,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "description",
@@ -578,7 +559,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "trailing",
@@ -599,7 +580,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -613,7 +594,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -627,7 +608,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -641,7 +622,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -655,7 +636,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -669,7 +650,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -683,7 +664,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -697,7 +678,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "placeholder",
@@ -718,7 +699,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     }

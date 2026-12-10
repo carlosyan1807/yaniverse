@@ -1,51 +1,58 @@
 {
   "component": "table",
-  "form": "custom",
   "variants": [
     {
       "axis": "density",
+      "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "md",
       "description": "密度，控制行高与单元格留白。"
     },
     {
       "axis": "gridLines",
+      "type": "boolean",
       "values": ["true"],
       "defaultValue": "false",
       "description": "是否绘制表体纵向网格线。"
     },
     {
       "axis": "selectedIntent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "info",
       "description": "选中行的语义意图，控制选中状态的色系。"
     },
     {
       "axis": "selectedStyle",
+      "type": "'subtle' | 'outline' | 'surface' | 'none'",
       "values": ["subtle", "outline", "surface", "none"],
       "defaultValue": "surface",
       "description": "选中行的视觉样式，控制底色与描边的组合。"
     },
     {
       "axis": "pinned",
+      "type": "'start' | 'end'",
       "values": ["start", "end"],
       "defaultValue": "",
       "description": "固定列方向，控制列在横向滚动时的停靠侧。"
     },
     {
       "axis": "fillHeight",
+      "type": "boolean",
       "values": ["true"],
       "defaultValue": "false",
       "description": "是否撑满父容器的可用高度。"
     },
     {
       "axis": "rounded",
+      "type": "boolean",
       "values": ["true"],
       "defaultValue": "true",
       "description": "是否使用圆角外壳。"
     },
     {
       "axis": "appearance",
+      "type": "'card' | 'plain'",
       "values": ["card", "plain"],
       "defaultValue": "card",
       "description": "外壳外观，控制表格是否带卡片容器。"
@@ -58,81 +65,25 @@
       "description": "提供表壳、圆角与内边距；`translations` 供子件读取文案。",
       "props": [
         {
-          "name": "density",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "密度，控制行高与单元格留白。"
-        },
-        {
-          "name": "gridLines",
-          "type": "'true' | undefined",
-          "optional": true,
-          "defaultValue": "false",
-          "description": "是否绘制表体纵向网格线。"
-        },
-        {
-          "name": "selectedIntent",
-          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
-          "optional": true,
-          "defaultValue": "info",
-          "description": "选中行的语义意图，控制选中状态的色系。"
-        },
-        {
-          "name": "selectedStyle",
-          "type": "'subtle' | 'outline' | 'surface' | 'none' | undefined",
-          "optional": true,
-          "defaultValue": "surface",
-          "description": "选中行的视觉样式，控制底色与描边的组合。"
-        },
-        {
-          "name": "pinned",
-          "type": "'start' | 'end' | undefined",
-          "optional": true,
-          "defaultValue": "",
-          "description": "固定列方向，控制列在横向滚动时的停靠侧。"
-        },
-        {
-          "name": "fillHeight",
-          "type": "'true' | undefined",
-          "optional": true,
-          "defaultValue": "false",
-          "description": "是否撑满父容器的可用高度。"
-        },
-        {
-          "name": "rounded",
-          "type": "'true' | undefined",
-          "optional": true,
-          "defaultValue": "true",
-          "description": "是否使用圆角外壳。"
-        },
-        {
-          "name": "appearance",
-          "type": "'card' | 'plain' | undefined",
-          "optional": true,
-          "defaultValue": "card",
-          "description": "外壳外观，控制表格是否带卡片容器。"
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "styles",
           "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "translations",
@@ -153,7 +104,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "defaultExpandedValue",
@@ -195,7 +146,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -209,7 +160,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -235,7 +186,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "filtered",
@@ -298,7 +249,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -312,7 +263,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -326,7 +277,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -340,7 +291,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "visibility",
@@ -368,7 +319,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "children",
@@ -473,7 +424,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "rowId",
@@ -494,7 +445,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -508,7 +459,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "filtered",
@@ -543,7 +494,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -557,7 +508,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "children",
@@ -592,7 +543,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "sorted",
@@ -613,7 +564,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "sorted",
@@ -634,7 +585,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "children",
@@ -669,7 +620,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "children",

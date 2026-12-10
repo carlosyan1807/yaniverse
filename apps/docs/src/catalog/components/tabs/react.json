@@ -1,33 +1,37 @@
 {
   "component": "tabs",
-  "form": "ark",
   "variants": [
     {
       "axis": "variant",
+      "type": "'line' | 'segment'",
       "values": ["segment", "line"],
       "defaultValue": "segment",
       "description": "形态，控制滑块或线条指示器。"
     },
     {
       "axis": "fit",
+      "type": "'content' | 'fill'",
       "values": ["fill", "content"],
       "defaultValue": "content",
       "description": "触发器宽度分配，控制均分还是贴合内容。"
     },
     {
       "axis": "indicatorFit",
+      "type": "'inset' | 'flush'",
       "values": ["inset", "flush"],
       "defaultValue": "inset",
       "description": "指示器贴合方式，控制其与外框的相对尺寸。"
     },
     {
       "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "md",
       "description": "尺寸，控制高度与字号。"
     },
     {
       "axis": "rounded",
+      "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "full"],
       "defaultValue": "md",
       "description": "圆角，控制列表、触发器与指示器的边角。"
@@ -40,41 +44,6 @@
       "description": "",
       "props": [
         {
-          "name": "variant",
-          "type": "'segment' | 'line' | undefined",
-          "optional": true,
-          "defaultValue": "segment",
-          "description": "形态，控制滑块或线条指示器。"
-        },
-        {
-          "name": "fit",
-          "type": "'fill' | 'content' | undefined",
-          "optional": true,
-          "defaultValue": "content",
-          "description": "触发器宽度分配，控制均分还是贴合内容。"
-        },
-        {
-          "name": "indicatorFit",
-          "type": "'inset' | 'flush' | undefined",
-          "optional": true,
-          "defaultValue": "inset",
-          "description": "指示器贴合方式，控制其与外框的相对尺寸。"
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "尺寸，控制高度与字号。"
-        },
-        {
-          "name": "rounded",
-          "type": "'none' | 'sm' | 'md' | 'lg' | 'full' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "圆角，控制列表、触发器与指示器的边角。"
-        },
-        {
           "name": "activationMode",
           "type": "'manual' | 'automatic'",
           "optional": true,
@@ -86,14 +55,14 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "composite",
@@ -184,7 +153,7 @@
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "translations",
@@ -219,14 +188,14 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "hideMode",
@@ -247,7 +216,7 @@
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "unmountOnExit",
@@ -275,7 +244,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "value",
@@ -296,7 +265,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -310,7 +279,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "indicator",
@@ -331,7 +300,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "disabled",

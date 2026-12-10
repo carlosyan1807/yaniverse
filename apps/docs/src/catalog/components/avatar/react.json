@@ -1,27 +1,30 @@
 {
   "component": "avatar",
-  "form": "ark",
   "variants": [
     {
       "axis": "variant",
+      "type": "'subtle' | 'solid' | 'outline' | 'surface'",
       "values": ["solid", "subtle", "outline", "surface"],
       "defaultValue": "subtle",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "intent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "neutral",
       "description": "语义意图，控制颜色方案。"
     },
     {
       "axis": "size",
+      "type": "'xl' | 'md' | 'tiny' | 'xs' | 'sm' | 'lg' | 'xl2'",
       "values": ["tiny", "xs", "sm", "md", "lg", "xl", "xl2"],
       "defaultValue": "md",
       "description": "尺寸，控制头像直径与组内重叠量。"
     },
     {
       "axis": "rounded",
+      "type": "'xl' | 'md' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "xl",
       "description": "圆角，控制头像轮廓的圆润程度。"
@@ -34,46 +37,18 @@
       "description": "放在 `Avatar.Group` 中时继承组的尺寸等变体；显式传入的 props 覆盖组默认值。",
       "props": [
         {
-          "name": "variant",
-          "type": "'solid' | 'subtle' | 'outline' | 'surface' | undefined",
-          "optional": true,
-          "defaultValue": "subtle",
-          "description": "样式变体，控制背景、边框与文字呈现。"
-        },
-        {
-          "name": "intent",
-          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
-          "optional": true,
-          "defaultValue": "neutral",
-          "description": "语义意图，控制颜色方案。"
-        },
-        {
-          "name": "size",
-          "type": "'tiny' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xl2' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "尺寸，控制头像直径与组内重叠量。"
-        },
-        {
-          "name": "rounded",
-          "type": "'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | undefined",
-          "optional": true,
-          "defaultValue": "xl",
-          "description": "圆角，控制头像轮廓的圆润程度。"
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "ids",
@@ -94,7 +69,7 @@
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         }
       ]
     },
@@ -108,21 +83,21 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "styles",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "value",
@@ -143,7 +118,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "delayMs",
@@ -178,7 +153,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "decoding",
@@ -199,21 +174,21 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "styles",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         }
       ]
     },
@@ -227,14 +202,14 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "ids",
@@ -262,7 +237,7 @@
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         }
       ]
     }

@@ -1,27 +1,30 @@
 {
   "component": "menu",
-  "form": "ark",
   "variants": [
     {
       "axis": "intent",
+      "type": "'neutral' | 'danger'",
       "values": ["neutral", "danger"],
       "defaultValue": "neutral",
       "description": "颜色意图，控制菜单表面、边框与文字颜色。"
     },
     {
       "axis": "border",
+      "type": "boolean",
       "values": ["true"],
       "defaultValue": "true",
       "description": "是否显示菜单内容边框。"
     },
     {
       "axis": "itemInset",
+      "type": "'inset' | 'flush'",
       "values": ["inset", "flush"],
       "defaultValue": "inset",
       "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
     },
     {
       "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "md",
       "description": "菜单尺寸，控制字号与行内边距。"
@@ -33,34 +36,6 @@
       "element": "none",
       "description": "提供菜单状态与变体上下文\n\n嵌套子菜单的 variants 会在这里合并后向下透传。",
       "props": [
-        {
-          "name": "intent",
-          "type": "'neutral' | 'danger' | undefined",
-          "optional": true,
-          "defaultValue": "neutral",
-          "description": "颜色意图，控制菜单表面、边框与文字颜色。"
-        },
-        {
-          "name": "border",
-          "type": "'true' | undefined",
-          "optional": true,
-          "defaultValue": "true",
-          "description": "是否显示菜单内容边框。"
-        },
-        {
-          "name": "itemInset",
-          "type": "'inset' | 'flush' | undefined",
-          "optional": true,
-          "defaultValue": "inset",
-          "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "菜单尺寸，控制字号与行内边距。"
-        },
         {
           "name": "anchorPoint",
           "type": "Point | null",
@@ -87,7 +62,7 @@
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "closeOnSelect",
@@ -304,7 +279,7 @@
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "triggerValue",
@@ -346,7 +321,7 @@
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "hideMode",
@@ -402,7 +377,7 @@
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "unmountOnExit",
@@ -430,7 +405,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -444,7 +419,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -458,7 +433,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
-          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+          "description": ""
         },
         {
           "name": "checked",
@@ -479,7 +454,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "closeOnSelect",
@@ -535,7 +510,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "trailing",
@@ -570,7 +545,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "portal",
@@ -598,7 +573,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "value",
@@ -619,7 +594,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -633,7 +608,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
-          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+          "description": ""
         },
         {
           "name": "children",
@@ -647,7 +622,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "closeOnSelect",
@@ -689,7 +664,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "trailing",
@@ -724,7 +699,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -738,7 +713,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -752,7 +727,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -766,7 +741,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -780,7 +755,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
-          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+          "description": ""
         },
         {
           "name": "children",
@@ -794,7 +769,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "closeOnSelect",
@@ -843,7 +818,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "trailing",
@@ -878,7 +853,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "onValueChange",
@@ -906,7 +881,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -920,7 +895,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "value",
@@ -941,7 +916,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
-          "description": "是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。"
+          "description": ""
         },
         {
           "name": "children",
@@ -955,7 +930,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "description",
@@ -983,7 +958,7 @@
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "trailing",

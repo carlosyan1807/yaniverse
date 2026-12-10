@@ -1,42 +1,47 @@
 {
   "component": "button",
-  "form": "custom",
   "variants": [
     {
       "axis": "uppercase",
+      "type": "boolean",
       "values": ["true", "false"],
       "defaultValue": "true",
       "description": "是否将文本转换为大写。"
     },
     {
       "axis": "fullWidth",
+      "type": "boolean",
       "values": ["true", "false"],
       "defaultValue": "false",
       "description": "是否占满父容器宽度。"
     },
     {
       "axis": "intent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "success", "warning", "danger", "info"],
       "defaultValue": "primary",
-      "description": ""
+      "description": "语义意图，控制颜色方案与强调程度。"
     },
     {
       "axis": "variant",
+      "type": "'subtle' | 'solid' | 'outline' | 'surface' | 'text' | 'ghost' | 'raised'",
       "values": ["solid", "subtle", "surface", "outline", "ghost", "text", "raised"],
       "defaultValue": "solid",
-      "description": ""
+      "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "size",
+      "type": "'md' | 'xs' | 'sm' | 'lg'",
       "values": ["xs", "sm", "md", "lg"],
       "defaultValue": "md",
-      "description": ""
+      "description": "尺寸，控制高度、字号与内边距。"
     },
     {
       "axis": "rounded",
+      "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "md",
-      "description": ""
+      "description": "圆角，控制外框边角的圆润程度。"
     }
   ],
   "parts": [
@@ -46,53 +51,11 @@
       "description": "支持前置/后置内容、加载态和可选涟漪效果；加载时保留可访问文本。",
       "props": [
         {
-          "name": "uppercase",
-          "type": "'true' | 'false' | undefined",
-          "optional": true,
-          "defaultValue": "true",
-          "description": "是否将文本转换为大写。"
-        },
-        {
-          "name": "fullWidth",
-          "type": "'true' | 'false' | undefined",
-          "optional": true,
-          "defaultValue": "false",
-          "description": "是否占满父容器宽度。"
-        },
-        {
-          "name": "intent",
-          "type": "'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | undefined",
-          "optional": true,
-          "defaultValue": "primary",
-          "description": ""
-        },
-        {
-          "name": "variant",
-          "type": "'solid' | 'subtle' | 'surface' | 'outline' | 'ghost' | 'text' | 'raised' | undefined",
-          "optional": true,
-          "defaultValue": "solid",
-          "description": ""
-        },
-        {
-          "name": "size",
-          "type": "'xs' | 'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": ""
-        },
-        {
-          "name": "rounded",
-          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": ""
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "isLoading",
@@ -155,7 +118,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "isLoading",

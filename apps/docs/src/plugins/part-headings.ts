@@ -71,21 +71,22 @@ interface HastContext {
 }
 
 const catalogDir = path.resolve(import.meta.dirname, '../catalog/components')
-const elementCache = new Map<string, Map<string, string>>()
+/** dev 下 react.json 会被 gen 重写：缓存以 mtime 为键，改文件即失效（不用重启 dev）。 */
+const elementCache = new Map<string, { mtimeMs: number; elements: Map<string, string> }>()
 
 /** 组件目录 → part 名 → element（catalog 产物；缺文件时返回空表） */
 function partElements(comp: string): Map<string, string> {
-  const cached = elementCache.get(comp)
-  if (cached) return cached
-  const map = new Map<string, string>()
   const file = path.join(catalogDir, comp, 'react.json')
-  if (fs.existsSync(file)) {
-    const api = JSON.parse(fs.readFileSync(file, 'utf-8')) as {
-      parts: { name: string; element?: string }[]
-    }
-    for (const part of api.parts) if (part.element) map.set(part.name, part.element)
+  if (!fs.existsSync(file)) return new Map()
+  const { mtimeMs } = fs.statSync(file)
+  const cached = elementCache.get(comp)
+  if (cached && cached.mtimeMs === mtimeMs) return cached.elements
+  const map = new Map<string, string>()
+  const api = JSON.parse(fs.readFileSync(file, 'utf-8')) as {
+    parts: { name: string; element?: string }[]
   }
-  elementCache.set(comp, map)
+  for (const part of api.parts) if (part.element) map.set(part.name, part.element)
+  elementCache.set(comp, { mtimeMs, elements: map })
   return map
 }
 

@@ -9,8 +9,6 @@ parts:
       - attr: data-chip-root
         description: Marks the root node for styling and testing hooks.
     props:
-      className:
-        description: Applies `className` to the root node.
       classNames:
         description: Per-slot `className` overrides, keyed by part name.
       styles:
@@ -21,13 +19,7 @@ parts:
     dataAttrs:
       - attr: data-chip-label
         description: Marks the label text node.
-    props:
-      className:
-        description: Applies `className` to the label node.
   CloseTrigger:
     dataAttrs:
       - attr: data-chip-close-trigger
         description: Marks the close button node.
-    props:
-      className:
-        description: Applies `className` to the close button.

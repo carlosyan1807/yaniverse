@@ -36,6 +36,8 @@ export interface ComponentApiPart {
 /** recipe 变体轴（①层）。 */
 export interface ComponentVariantAxis {
   axis: string
+  /** 展示用类型串（typedoc 的轴静态类型：`boolean` / `'sm' | 'md'`） */
+  type: string
   values: string[]
   defaultValue: string
   description: string
@@ -44,7 +46,6 @@ export interface ComponentVariantAxis {
 /** react.json 的整体形态（①层）。 */
 export interface ComponentApi {
   component: string
-  form: 'custom' | 'ark'
   variants: ComponentVariantAxis[]
   parts: ComponentApiPart[]
 }
@@ -83,7 +84,6 @@ export interface ComponentDocPart extends ComponentApiPart {
 /** 合并后的整页数据（③层）。 */
 export interface ComponentDoc {
   component: string
-  form: 'custom' | 'ark'
   variants: ComponentVariantAxis[]
   parts: ComponentDocPart[]
 }

@@ -1,15 +1,16 @@
 {
   "component": "switch",
-  "form": "ark",
   "variants": [
     {
       "axis": "intent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "primary",
       "description": "开关语义意图，控制选中态颜色。"
     },
     {
       "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "md",
       "description": "开关尺寸，控制轨道、滑块与文字大小。"
@@ -22,25 +23,11 @@
       "description": "自动注入隐藏原生输入，用于表单提交与可访问性。",
       "props": [
         {
-          "name": "intent",
-          "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | undefined",
-          "optional": true,
-          "defaultValue": "primary",
-          "description": "开关语义意图，控制选中态颜色。"
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "optional": true,
-          "defaultValue": "md",
-          "description": "开关尺寸，控制轨道、滑块与文字大小。"
-        },
-        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "checked",
@@ -54,7 +41,7 @@
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "disabled",
@@ -117,7 +104,7 @@
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "value",
@@ -138,21 +125,21 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         },
         {
           "name": "classNames",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 className。"
+          "description": ""
         },
         {
           "name": "styles",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
-          "description": "以子元素名称为键名的对象，为子元素覆盖 inline style。"
+          "description": ""
         },
         {
           "name": "value",
@@ -173,7 +160,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -187,7 +174,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     },
@@ -201,7 +188,7 @@
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
-          "description": "Use the provided child element as the default rendered element, combining their props and behavior."
+          "description": ""
         }
       ]
     }
