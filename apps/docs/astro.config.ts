@@ -31,19 +31,19 @@ export default defineConfig({
       locales: {
         // 主语言也带前缀：内容树 src/content/docs/zh-cn/ 与 docs/en/ 平级，
         // 而不是「根目录是中文、en/ 是英文」——后者在多语言站点里没有语义。
-        'zh-cn': {
-          label: '简体中文',
-          lang: 'zh-CN',
-        },
         en: {
           label: 'English',
           lang: 'en',
         },
+        'zh-cn': {
+          label: '简体中文',
+          lang: 'zh-CN',
+        },
       },
       defaultLocale: 'en',
       // Starlight 覆盖层：文件名=覆盖键，目录语义「服务于覆盖契约的都进 starlight/」
+      // LanguageSelect 用官方实现（原生 select + is:inline 跳转脚本），不需要覆盖。
       components: {
-        LanguageSelect: './src/components/starlight/language-select.astro',
         ThemeSelect: './src/components/starlight/theme-select.astro',
         Pagination: './src/components/starlight/pagination.astro',
       },
@@ -60,36 +60,18 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'components' } }],
         },
       ],
-      // 全局主题桥（每页 head 注入）：Starlight(data-theme) → yaniverse 设计层。
-      // - data-appearance：design-theme.gen.css 的 palette selector 消费（预览岛组件皮肤）；
-      // - color-scheme：design colors.gen.css 的 light-dark() token 双态依赖此属性
-      //   （Starlight 只切 data-theme，不动 color-scheme，需桥补齐）。
-      head: [
-        {
-          tag: 'script',
-          attrs: { type: 'module' },
-          content: `(() => {
-            const root = document.documentElement
-            const media = window.matchMedia('(prefers-color-scheme: dark)')
-            const sync = () => {
-              const theme = root.dataset.theme
-              const dark = theme === 'dark' || (theme !== 'light' && media.matches)
-              root.dataset.appearance = dark ? 'dark' : 'light'
-              root.style.colorScheme = dark ? 'dark' : 'light'
-            }
-            new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
-            media.addEventListener('change', sync)
-            sync()
-          })()`,
-        },
-      ],
     }),
     react(),
   ],
   vite: {
     plugins: [
-      // design 主题 token 生成（data-appearance 双 selector）
-      createDesignPlugin({ outputPath: 'src/styles/design-theme.gen.css' }),
+      // design 主题 token 生成：直接消费 Starlight 的 data-theme（light/dark resolved），
+      // 不再维护 data-appearance 垫片——首屏 data-theme 由 ThemeProvider 的 inline 脚本设置，
+      // color-scheme 与 @custom-variant dark 由插件按同一 selector 生成。
+      createDesignPlugin({
+        outputPath: 'src/styles/design-theme.gen.css',
+        selectors: { light: ':root, [data-theme=light]', dark: '[data-theme=dark]', emitColorScheme: true },
+      }),
       tailwindcss(),
     ],
     resolve: {
