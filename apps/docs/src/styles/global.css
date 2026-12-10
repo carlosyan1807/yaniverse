@@ -199,6 +199,16 @@ site-search > button {
 }
 
 /*
+ * Chrome 的 base-select picker 打开时会做一次内部 scrollIntoView，滚动目标受
+ * scroll-padding-top 影响；Starlight 的 88px（为锚点跳转留出 fixed header 高度）
+ * 会让这次内部滚动把页面往回带一段（滚得越远带得越多）。picker 打开期间把
+ * scroll-padding-top 归零即可，关闭后自动恢复，不影响正常锚点跳转。
+ */
+:root:has(:is(starlight-theme-select, starlight-lang-select) select:open) {
+  scroll-padding-top: 0;
+}
+
+/*
  * 主题切换扩散圆：ThemeSelect 覆盖芯
  * （components/starlight/theme-select.tsx）走 View Transition API，
  * 点击坐标经 useViewTransition styleVars 写入 --vt-x/--vt-y 作圆心，
