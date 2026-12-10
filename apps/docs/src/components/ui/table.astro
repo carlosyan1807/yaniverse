@@ -9,15 +9,15 @@
  * 空值分两种待遇：`default` 列显示横线（「没有默认值」是有意义的信息），
  * 其余列留白（描述、类型本来就可能为空，标横线是噪音）。
  *
- * 行级标记只认注释来源的三项，各自固定色：
- * - `badge`：类型来源（`component` 绿 / `variant` 蓝）
+ * 行级标记只认注释来源的三项：
+ * - `isRecipeAxis`：recipe 变体轴（具体形态是这里的呈现决定：info 图标 + tooltip）
  * - `since`：`@since` 版本号（灰，低调——每个新增 prop 都会有一条）
  * - `deprecated`：`@deprecated` 说明（红 + 删除线，说明文本进 title）
  *
  * `collapsibleRows` 会在主行之后插一行 toggle，把后续行收起来。用同一张表而不是
  * 另起一张，是因为列宽由浏览器按全表算——嵌套的第二张表列对不齐，读起来是断的。
  */
-import { Badge } from '@astrojs/starlight/components'
+import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
 
 import Icon from '../icons/icon.astro'
 import Code from './code.astro'
@@ -35,8 +35,8 @@ interface Column {
 interface Row extends Record<string, string | undefined> {
   // 三个标记字段显式带 `| undefined`：调用方按固定形状构造行对象（缺值写 undefined），
   // 在 exactOptionalPropertyTypes 下 `?: T` 不接受显式 undefined，只有 `?: T | undefined` 接受。
-  /** 类型来源标记 */
-  badge?: 'component' | 'variant' | undefined
+  /** recipe 变体轴标记（呈现层：info 图标 + tooltip） */
+  isRecipeAxis?: 'recipe' | undefined
   /** `@since` 版本号 */
   since?: string | undefined
   /** `@deprecated` 的说明文本；有值即按弃用渲染 */
@@ -56,11 +56,6 @@ const { columns, rows, collapsibleRows = [], collapsibleLabel = '' } = Astro.pro
 const t = Astro.locals.t
 
 const allRows = [...rows, ...collapsibleRows]
-
-const badgeVariant = {
-  component: 'success',
-  variant: 'note',
-} as const
 
 /**
  * 排版交给 Starlight：`markdown.css` 给 `table` 设了 `display: block`（列按内容挤左、
@@ -120,7 +115,8 @@ const badgeVariant = {
                 const value = row[column.key] ?? ''
                 const isPrimary = index === 0
                 const hasMarks =
-                  isPrimary && (row.badge !== undefined || row.since !== undefined || row.deprecated !== undefined)
+                  isPrimary &&
+                  (row.isRecipeAxis !== undefined || row.since !== undefined || row.deprecated !== undefined)
                 return (
                   <td class:list={['align-top', isPrimary ? 'text-ink' : 'text-ink-dim']}>
                     <div class:list={[isPrimary ? 'flex items-baseline gap-2' : undefined]}>
@@ -144,9 +140,13 @@ const badgeVariant = {
                         </span>
                       )}
                       {hasMarks && (
-                        <span class:list={['ml-2 inline-flex gap-1 align-middle', isPrimary && 'whitespace-nowrap']}>
-                          {row.badge !== undefined && (
-                            <Badge text={row.badge} variant={badgeVariant[row.badge]} size="small" />
+                        <span class:list={['inline-flex gap-1 align-middle', isPrimary && 'whitespace-nowrap']}>
+                          {row.isRecipeAxis !== undefined && (
+                            <span
+                              class="inline-flex items-center align-middle text-neutral"
+                              title={t('component.table.recipeAxis')}>
+                              <StarlightIcon name="information" />
+                            </span>
                           )}
                           {row.since !== undefined && <Badge text={row.since} variant="default" size="small" />}
                           {row.deprecated !== undefined && (
