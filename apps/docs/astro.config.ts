@@ -81,6 +81,8 @@ export default defineConfig({
       createDesignPlugin({
         outputPath: 'src/styles/design-theme.gen.css',
         selectors: { light: ':root, [data-theme=light]', dark: '[data-theme=dark]', emitColorScheme: true },
+        // dev 下监听设计配置：改 palette 即重生成主题 CSS（不传则完全不 watch）。
+        configFile: 'src/design.config.ts',
       }),
       tailwindcss(),
     ],
