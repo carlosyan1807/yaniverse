@@ -47,6 +47,8 @@ export default defineConfig({
         ThemeSelect: './src/components/starlight/theme-select.astro',
         Pagination: './src/components/starlight/pagination.astro',
       },
+      // route 数据设置后运行：校验真实 headings 的锚点唯一性（手写标题与 part 标题撞 slug）。
+      routeMiddleware: ['./src/middlewares/heading-ids.ts'],
       sidebar: [
         {
           label: '开始',
