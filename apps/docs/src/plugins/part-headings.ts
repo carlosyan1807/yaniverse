@@ -25,93 +25,23 @@
  *
  * 挂载节点的 children 必须为空：ToC 文本来自 heading 的 `textContent`，任何文本
  * 子节点都会让目录条目变成「Avatar.Root div」。
+ *
+ * 锚点唯一性（手写标题与 part 标题撞 slug）由 route middleware 基于 Starlight 的
+ * 真实 headings 产物检测，本插件不再自行预测 slug。
  */
+import { kebabCase } from '@yaniverse/toolkit'
 
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-import { kebabCase, pascalCase } from '@yaniverse/toolkit'
+import { componentOf, PART_HEADING, partElements, partOf } from '#/plugins/parts.ts'
+import type { HastPlugin, MdastPlugin } from '#/plugins/types.ts'
 
 const ELEMENT_COMPONENT = 'PartElement'
 const ELEMENT_IMPORT = `import ${ELEMENT_COMPONENT} from '#/components/api/part-element.astro'`
 
-/**
- * 需要接管的标题：`Avatar.GroupCount` / `Chip.Root`（带点），以及 `IconButton`
- * 这类 PascalCase 单词——后者的默认 slug 会退化成 `iconbutton`，不如 `icon-button` 好读。
- * 以大小写混合或全大写开头的单词都算；中文标题与英文散文不匹配（不允许空格）。
- */
-const PART_HEADING = /^[A-Z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9]*)?$/
-
-/** 本地最小面：只声明本插件用到的字段，避免把 Sätteri 的内部类型拖进配置层 */
-interface MdastNode {
-  type: string
-  value?: string
-  children?: MdastNode[]
-}
-
-interface MdastContext {
-  readonly fileURL: URL | undefined
-  textContent(node: MdastNode): string
-  prependChild(node: MdastNode, child: unknown): void
-}
-
-interface HastNode {
-  type: string
-  value?: string
-  properties?: Record<string, unknown>
-  children?: HastNode[]
-}
-
-interface HastContext {
-  readonly fileURL: URL | undefined
-  textContent(node: HastNode): string
-  setProperty(node: HastNode, key: string, value: unknown): void
-  appendChild(node: HastNode, child: unknown): void
-}
-
-const catalogDir = path.resolve(import.meta.dirname, '../catalog/components')
-/** dev 下 react.json 会被 gen 重写：缓存以 mtime 为键，改文件即失效（不用重启 dev）。 */
-const elementCache = new Map<string, { mtimeMs: number; elements: Map<string, string> }>()
-
-/** 组件目录 → part 名 → element（catalog 产物；缺文件时返回空表） */
-function partElements(comp: string): Map<string, string> {
-  const file = path.join(catalogDir, comp, 'react.json')
-  if (!fs.existsSync(file)) return new Map()
-  const { mtimeMs } = fs.statSync(file)
-  const cached = elementCache.get(comp)
-  if (cached && cached.mtimeMs === mtimeMs) return cached.elements
-  const map = new Map<string, string>()
-  const api = JSON.parse(fs.readFileSync(file, 'utf-8')) as {
-    parts: { name: string; element?: string }[]
-  }
-  for (const part of api.parts) if (part.element) map.set(part.name, part.element)
-  elementCache.set(comp, { mtimeMs, elements: map })
-  return map
-}
-
-/** 文档 URL → 组件目录名（`…/components/avatar.mdx` → `avatar`） */
-function componentOf(fileURL: URL | undefined): string | undefined {
-  if (!fileURL?.pathname.endsWith('.mdx')) return undefined
-  return path.basename(fileURLToPath(fileURL), '.mdx')
-}
-
-/**
- * 标题文本 → part 名：
- * `Avatar.Root` → `Root`、`Button` → `Root`（组件根）、`IconButton` → `IconButton`。
- */
-function partOf(comp: string, text: string): string {
-  const pascal = pascalCase(comp)
-  if (text === pascal) return 'Root'
-  if (text.startsWith(`${pascal}.`)) return text.slice(pascal.length + 1)
-  return text
-}
-
 /** mdast 阶段：只在含 part 标题的文档里注入 badge 组件的 import（避免全站 mdx 都带一份无用导入） */
-export function partHeadingsMdast() {
+export function partHeadingsMdast(): MdastPlugin {
   return {
     name: 'yaniverse-part-headings-mdast',
-    before(root: MdastNode, ctx: MdastContext) {
+    before(root, ctx) {
       const comp = componentOf(ctx.fileURL)
       if (!comp) return
       const parts = partElements(comp)
@@ -123,16 +53,16 @@ export function partHeadingsMdast() {
       )
       if (hasPart) ctx.prependChild(root, { type: 'mdxjsEsm', value: ELEMENT_IMPORT })
     },
-  }
+  } satisfies MdastPlugin
 }
 
 /** hast 阶段：part 标题设 kebab-case id，并在标题行尾挂 badge 组件 */
-export function partHeadingsHast() {
+export function partHeadingsHast(): HastPlugin {
   return {
     name: 'yaniverse-part-headings-hast',
     element: {
       filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
-      visit(node: HastNode, ctx: HastContext) {
+      visit(node, ctx) {
         const text = ctx.textContent(node).trim()
         if (!PART_HEADING.test(text)) return
 
@@ -149,5 +79,5 @@ export function partHeadingsHast() {
         })
       },
     },
-  }
+  } satisfies HastPlugin
 }

@@ -1,5 +1,5 @@
 ---
-import MarkdownIt from 'markdown-it'
+import { renderMarkdown } from '#/lib/markdown.ts'
 
 /**
  * 注解文本（构建期渲染 markdown，零客户端 JS）。
@@ -8,8 +8,9 @@ import MarkdownIt from 'markdown-it'
  * 语法就是 markdown 本身——反引号标识符、链接、列表、加粗都按 CommonMark 走；
  * 注释里的标识符一律用反引号包裹，所以 `_`、`__` 落在 code span 内不会被当成强调。
  *
- * 链接目标收紧到站内锚点、站内路径与 http(s)：markdown-it 在 `validateLink`
- * 返回 false 时会把 `[文字](目标)` 原样当纯文本，不会产出危险的 `href`。
+ * 渲染器用 Astro 正文同款 Sätteri 处理器（`#/lib/markdown.ts` 的单例）：
+ * smart punctuation 关闭（JSDoc 里的 ASCII 引号保持原样），链接目标收紧到
+ * 站内锚点/站内路径/http(s)/mailto，危险协议降级为纯文本。
  */
 interface Props {
   text: string
@@ -17,10 +18,7 @@ interface Props {
 }
 
 const { text, class: className } = Astro.props
-
-const md = new MarkdownIt({ html: false, linkify: false, breaks: false })
-
-md.validateLink = (url: string): boolean => /^(?:#|\/|https?:\/\/|mailto:)/i.test(url.trim())
+const html = await renderMarkdown(text)
 ---
 
-<div class:list={['[&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className]} set:html={md.render(text)} />
+<div class:list={['[&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className]} set:html={html} />
