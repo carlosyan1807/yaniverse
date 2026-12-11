@@ -28,6 +28,14 @@ export default defineConfig({
       title: 'Yaniverse',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/carlosyan1807/yaniverse' }],
       customCss: ['./src/styles/global.css'],
+      // EC 主题单源：themes 写在这里（Starlight 的 EC 集成会传给 EC，行内 code 也读同一份）。
+      // plugins 与 styleOverrides 只能在 ec.config.mjs 注册，别搬到 starlight 配置（EC 会拒绝）。
+      expressiveCode: {
+        themes: ['starlight-dark', 'starlight-light'],
+        // 显式写 themes 会让 Starlight 的 UI 色开关默认关闭（Night Owl 自带背景/边框色）；
+        // 显式打开，保持与不写 themes 时一致的站点 UI 配色。
+        useStarlightUiThemeColors: true,
+      },
       locales: {
         // 主语言也带前缀：内容树 src/content/docs/zh-cn/ 与 docs/en/ 平级，
         // 而不是「根目录是中文、en/ 是英文」——后者在多语言站点里没有语义。

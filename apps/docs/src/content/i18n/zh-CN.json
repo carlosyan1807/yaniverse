@@ -16,5 +16,6 @@
   "component.part.element.none": "此部件不渲染 DOM 元素",
   "component.props.asChild": "使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。",
   "component.props.classNames": "以子元素名称为键名的对象，为子元素覆盖 className。",
-  "component.props.styles": "以子元素名称为键名的对象，为子元素覆盖内联 style。"
+  "component.props.styles": "以子元素名称为键名的对象，为子元素覆盖内联 style。",
+  "expressiveCode.collapsedLines": "{lineCount} 行已折叠"
 }

@@ -12,6 +12,8 @@
  * 不去改外壳的段间距。
  */
 import { Code } from '@astrojs/starlight/components'
+import type { PluginCollapsibleSectionsProps } from '@expressive-code/plugin-collapsible-sections'
+import type { PluginLineNumbersProps } from '@expressive-code/plugin-line-numbers'
 
 import { cn } from '@yaniverse/design/styling'
 
@@ -19,12 +21,21 @@ import Stage from '#/components/playground/stage.astro'
 
 type CodeProps = Parameters<typeof Code>[0]
 
-type Props = CodeProps & {
+/**
+ * EC 插件提供的块级 props（`collapse` / `collapseStyle` / `showLineNumbers` 等）。
+ * Starlight 的 `CodeProps` 只覆盖基础字段，这些扩展在运行时经 `<Code>` 透传给
+ * Expressive Code；这里补进类型，让 mdx 之外的使用有提示。
+ */
+type ExpressiveCodeProps = Partial<PluginCollapsibleSectionsProps & PluginLineNumbersProps>
+
+interface ExampleProps extends CodeProps {
   /** 演示内容：调用方挂入的 island（`client:only` / `client:visible`）。 */
   children?: unknown
   /** 透传给 `Stage` 的类，用于内容对画布的特殊要求（`p-0`、`min-h-72`、`bg-surface-a`）。 */
   stageClass?: string
 }
+
+type Props = ExampleProps & ExpressiveCodeProps
 
 const { code, stageClass, ...rest } = Astro.props
 const hasCodeSlot = Astro.slots.has('code')
