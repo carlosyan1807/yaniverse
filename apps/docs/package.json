@@ -9,12 +9,13 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "pnpm check:satteri && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "tsc --noEmit",
     "gen:docs": "typedoc && tsx scripts/generate-docs-data.ts && pnpm -w exec biome format --write apps/docs/src/catalog/",
-    "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts"
+    "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts",
+    "check:satteri": "tsx scripts/check-satteri-version.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
