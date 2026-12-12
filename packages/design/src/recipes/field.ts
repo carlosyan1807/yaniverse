@@ -9,7 +9,7 @@ export type FieldParts = RecipeParts<typeof fieldRecipe>
 export const fieldRecipe = tv({
   defaultVariants: { orientation: 'vertical' },
   slots: {
-    root: 'w-full',
+    root: 'w-full min-w-0',
     label: labelBase,
     helperText: 'text-sm text-ink-dim',
     errorText: 'text-sm text-danger',
@@ -30,6 +30,7 @@ export const fieldRecipe = tv({
         // 知识收进 recipe 根，不依赖各槽逐个带 col-start（input/组/自定义
         // children 同规则，label 缺席亦成立）；列宽经 --field-label-w 弹性覆盖
         root: 'grid grid-cols-[var(--field-label-w,9rem)_minmax(0,1fr)] items-start gap-x-4 gap-y-1.5 [&>*:not([data-scope="field"][data-part="label"])]:col-start-2',
+        label: 'flex min-h-9 items-center',
       },
     },
   },

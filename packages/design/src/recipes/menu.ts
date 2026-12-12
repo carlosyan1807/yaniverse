@@ -45,7 +45,7 @@ export const menuRecipe = tv({
     checkboxItem: '',
     item: '',
     itemGroup: '',
-    itemGroupLabel: 'flex min-w-0 items-center gap-2 truncate text-[0.875em] font-bold text-ink-dim',
+    itemGroupLabel: 'flex min-w-0 items-center gap-2 truncate text-[0.875em] font-bold',
     // 选中指示宿于 ItemContent 的 before/after 边道（定宽居中由边道承担），本槽只留颜色
     itemIndicator: '',
     itemText: 'flex grow items-center gap-2',
@@ -65,7 +65,7 @@ export const menuRecipe = tv({
         arrowTip: 'border-seam',
         separator: 'border-seam',
         itemIndicator: 'text-ink',
-        itemGroupLabel: 'text-ink-dim',
+        itemGroupLabel: 'text-neutral',
       },
       danger: {
         content: 'border-danger-seam bg-danger-surface',
@@ -73,7 +73,7 @@ export const menuRecipe = tv({
         arrowTip: 'border-danger-seam',
         separator: 'border-danger-seam',
         itemIndicator: 'text-danger-ink',
-        itemGroupLabel: 'text-danger-ink-dim',
+        itemGroupLabel: 'text-danger',
         triggerItemIndicator: 'text-danger-ink-dim/60',
       },
     },

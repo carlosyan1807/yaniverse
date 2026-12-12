@@ -29,7 +29,7 @@ export const optionRowSlots = {
   itemText: 'grow',
   itemIndicator: 'shrink-0 text-ink',
   itemGroup: 'flex flex-col',
-  itemGroupLabel: ['flex min-w-0 items-center gap-2 truncate font-bold text-ink-dim'],
+  itemGroupLabel: ['flex min-w-0 items-center gap-2 truncate font-bold text-neutral'],
 } as const satisfies Record<OptionRowSlotName, OptionRowSlotValue>
 
 /**
