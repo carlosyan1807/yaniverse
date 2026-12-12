@@ -16,7 +16,10 @@
     "**/*.css"
   ],
   "exports": {
-    "./styles.css": "./dist/styles/index.css",
+    "./styles.css": {
+      "yaniverse": "./src/styles/index.css",
+      "default": "./dist/styles/index.css"
+    },
     "./colors": {
       "yaniverse": "./src/colors/index.ts",
       "types": "./dist/colors/index.d.ts",
