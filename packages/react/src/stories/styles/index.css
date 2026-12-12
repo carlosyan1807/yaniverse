@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@import "@yaniverse/design/styles.css";
+@import "./design-theme.gen.css";
+
+@source "../../**/*.{ts,tsx,css}";
+@source "../../../../design/src/**/*.{ts,tsx,css}";
+
+body {
+  @apply bg-canvas text-ink;
+}
+
+.sbdocs .docs-story {
+  background-color: var(--color-canvas);
+}

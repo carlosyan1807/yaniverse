@@ -2,16 +2,16 @@ import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 import addonVitest from '@storybook/addon-vitest'
 import { definePreview } from '@storybook/react-vite'
-import { themes } from 'storybook/theming'
 
-import { ThemeDecorator } from './decorators.tsx'
+import { DocsContainer } from '#/stories/components/index.ts'
 
-import '../styles/tailwindcss.entry.css'
+import { StoryLayout, ThemeDecorator } from './decorators.tsx'
+
+import '../styles/index.css'
 
 export default definePreview({
-  // v11：preview 侧 addon 需调用工厂拿到 PreviewAddon（不再是直接传默认导出函数）
   addons: [addonA11y(), addonDocs(), addonVitest()],
-  decorators: [ThemeDecorator],
+  decorators: [ThemeDecorator, StoryLayout],
   tags: ['autodocs'],
   globalTypes: {
     theme: {
@@ -30,8 +30,8 @@ export default definePreview({
     theme: 'light',
   },
   parameters: {
-    // v11：docs.theme 的类型收窄为 ThemeVars，theme-data helper（ensure/create）由 addon-docs 内部处理
-    docs: { codePanel: true, theme: themes.dark },
+    layout: 'centered',
+    docs: { codePanel: true, container: DocsContainer, canvas: { sourceState: 'none' }, toc: true },
     backgrounds: { disable: true },
     controls: { sort: 'requiredFirst', expanded: true, matchers: { color: /(background|color)$/i, date: /Date$/i } },
   },
