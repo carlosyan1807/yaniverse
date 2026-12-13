@@ -38,6 +38,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -45,6 +46,7 @@
         },
         {
           "name": "classNames",
+          "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'closeTrigger', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
@@ -52,6 +54,7 @@
         },
         {
           "name": "styles",
+          "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'closeTrigger', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
@@ -59,6 +62,7 @@
         },
         {
           "name": "translations",
+          "origin": "own",
           "type": "Partial<ChipTranslations>",
           "optional": true,
           "defaultValue": "",
@@ -73,6 +77,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -87,6 +92,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",

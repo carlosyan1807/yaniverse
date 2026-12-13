@@ -9,9 +9,14 @@
  * 提取物拿不到 zh 文案，覆写不知道源码里有什么。
  */
 
+/** prop 的声明来源：`own` = packages/react，其余为上游包。 */
+export type ComponentPropOrigin = 'own' | 'ark' | 'zag'
+
 /** 单个 prop 的提取事实（①层）。 */
 export interface ComponentProp {
   name: string
+  /** 声明来源（typedoc `sources[0].fileName`）：自有 / @ark-ui / @zag-js */
+  origin: ComponentPropOrigin
   /** 展示用类型串（`'sm' | 'md' | undefined` 这种） */
   type: string
   optional: boolean
@@ -71,8 +76,8 @@ export interface ComponentOverrides {
       description?: string
       /** 整段提供：data 属性清单是人工创作的，没有「部分覆盖」的语义 */
       dataAttrs?: ComponentDataAttr[]
-      /** 逐字段覆盖：只写要改的键，其余沿用提取物 */
-      props?: Record<string, Partial<Omit<ComponentProp, 'name'>>>
+      /** 逐字段覆盖：只写要改的键，其余沿用提取物；来源是事实，不可覆盖 */
+      props?: Record<string, Partial<Omit<ComponentProp, 'name' | 'origin'>>>
     }
   >
   variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis'>>>

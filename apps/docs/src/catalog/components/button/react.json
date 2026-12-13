@@ -52,6 +52,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -59,6 +60,7 @@
         },
         {
           "name": "isLoading",
+          "origin": "own",
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
@@ -66,6 +68,7 @@
         },
         {
           "name": "leading",
+          "origin": "own",
           "type": "ReactNode",
           "optional": true,
           "defaultValue": "",
@@ -73,6 +76,7 @@
         },
         {
           "name": "loadingIndicator",
+          "origin": "own",
           "type": "ReactNode",
           "optional": true,
           "defaultValue": "`<Spinner />`",
@@ -80,6 +84,7 @@
         },
         {
           "name": "loadingPosition",
+          "origin": "own",
           "type": "'leading' | 'trailing'",
           "optional": true,
           "defaultValue": "'leading'",
@@ -87,6 +92,7 @@
         },
         {
           "name": "ripple",
+          "origin": "own",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -94,6 +100,7 @@
         },
         {
           "name": "trailing",
+          "origin": "own",
           "type": "ReactNode",
           "optional": true,
           "defaultValue": "",
@@ -104,10 +111,12 @@
     {
       "name": "IconButton",
       "element": "button",
+      "standalone": true,
       "description": "方形、无内边距；行为与 Button 一致。不内置 Tooltip，\n请用 `Tooltip.Trigger asChild` 包裹本组件。",
       "props": [
         {
           "name": "aria-label",
+          "origin": "own",
           "type": "string",
           "optional": true,
           "defaultValue": "",
@@ -115,6 +124,7 @@
         },
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -122,6 +132,7 @@
         },
         {
           "name": "isLoading",
+          "origin": "own",
           "type": "boolean",
           "optional": true,
           "defaultValue": "false",
@@ -129,6 +140,7 @@
         },
         {
           "name": "loadingIndicator",
+          "origin": "own",
           "type": "ReactNode",
           "optional": true,
           "defaultValue": "`<Spinner />`",
@@ -136,6 +148,7 @@
         },
         {
           "name": "ripple",
+          "origin": "own",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",

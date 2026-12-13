@@ -24,6 +24,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -31,6 +32,7 @@
         },
         {
           "name": "classNames",
+          "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
           "defaultValue": "",
@@ -38,6 +40,7 @@
         },
         {
           "name": "styles",
+          "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
           "defaultValue": "",
@@ -52,6 +55,7 @@
       "props": [
         {
           "name": "children",
+          "origin": "own",
           "type": "ReactNode",
           "optional": true,
           "defaultValue": "",
@@ -66,6 +70,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -80,6 +85,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -94,6 +100,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -108,6 +115,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -122,6 +130,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -136,6 +145,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",
@@ -150,6 +160,7 @@
       "props": [
         {
           "name": "asChild",
+          "origin": "ark",
           "type": "boolean",
           "optional": true,
           "defaultValue": "",

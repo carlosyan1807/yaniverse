@@ -8,9 +8,19 @@
  */
 
 import { isHiddenProp, isUtilityProp } from '../../src/catalog/constants.ts'
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp, ComponentPropOrigin } from '../../src/catalog/types.ts'
 import { typeToString } from './type-to-string.ts'
 import { findInterface, isOwnApi, readComment } from './typedoc.ts'
+
+/**
+ * 声明来源：`isOwnApi` 过滤后只剩三类文件——`packages/react/src` 是自有，
+ * `@ark-ui` / `@zag-js` 是上游件。标的是「声明位置」，不是语义归属。
+ */
+function originOf(fileName: string): ComponentPropOrigin {
+  if (fileName.includes('@ark-ui')) return 'ark'
+  if (fileName.includes('@zag-js')) return 'zag'
+  return 'own'
+}
 
 /**
  * 接口 → props 清单（不含变体轴，轴走 recipe 的 `variants` 提取）。
@@ -21,10 +31,12 @@ export function extractProps(modName: string, interfaceName: string): ComponentP
   for (const prop of iface.children ?? []) {
     if (isHiddenProp(prop.name)) continue
     // 非自有 API 面（DOM/React 标准透传属性）不落盘：读者不需要在组件页上看第二遍
-    if (!isOwnApi(prop.sources?.[0]?.fileName ?? '')) continue
+    const source = prop.sources?.[0]?.fileName ?? ''
+    if (!isOwnApi(source)) continue
     const { description, deprecated, since, default: defaultValue } = readComment(prop)
     props.push({
       name: prop.name,
+      origin: originOf(source),
       type: typeToString(prop.type),
       optional: prop.flags?.isOptional ?? false,
       defaultValue,
