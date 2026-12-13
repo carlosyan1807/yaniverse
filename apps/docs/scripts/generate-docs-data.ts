@@ -36,6 +36,7 @@ import { REGISTRY } from '../../../packages/react/scripts/primitives-registry.ts
 import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 /** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
 import type { ComponentApi, ComponentApiPart, ComponentVariantAxis } from '../src/catalog/types.ts'
+import { isStandalonePart } from './lib/display-name.ts'
 import { validateOverrides } from './lib/overrides.ts'
 import { extractPartComment, partName } from './lib/parts.ts'
 import { extractProps } from './lib/props.ts'
@@ -137,6 +138,7 @@ for (const comp of getTypedocComponents()) {
     return {
       name,
       ...(comment.element ? { element: normalizeElement(comment.element, comp, name) } : {}),
+      ...(isStandalonePart(iface, comp) ? { standalone: true } : {}),
       description: comment.text,
       props: extractProps(comp, iface),
     }

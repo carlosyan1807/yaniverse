@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config'
 
 import { createDesignPlugin } from '@yaniverse/design/plugins/vite'
 
-import { partHeadingsHast, partHeadingsMdast } from './src/plugins/part-headings.ts'
+import { apiSectionId } from './src/plugins/api-section-id.ts'
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,13 +14,13 @@ export default defineConfig({
   // 将来换自定义域只改这一处。
   site: 'https://docs.yaniverse.workers.dev',
   redirects: { '/': '/en/' },
-  // 标题锚 id：`Chip.Root` 默认会压成 `chiproot`，这里改成 kebab-case（`chip-root`）。
-  // 同一组插件还负责在 part 标题行尾挂元素 badge。
   // Sätteri 是 Astro 7 的默认 markdown 处理器；旧的 `markdown.remarkPlugins` 已废弃。
   markdown: {
     processor: satteri({
-      mdastPlugins: [partHeadingsMdast()],
-      hastPlugins: [partHeadingsHast()],
+      // API 段的段落标题（`## API 参考`）紧挨在 `<ComponentApi />` 前面，给它打固定的
+      // `api-reference` 锚：两种语言共用，ToC 中间件靠它认出「这页有 API 段」。
+      // part 标题与表格不走 markdown，由 components/api/component-api.astro 渲染。
+      hastPlugins: [apiSectionId()],
     }),
   },
   integrations: [
@@ -55,8 +55,8 @@ export default defineConfig({
         ThemeSelect: './src/components/starlight/theme-select.astro',
         Pagination: './src/components/starlight/pagination.astro',
       },
-      // route 数据设置后运行：校验真实 headings 的锚点唯一性（手写标题与 part 标题撞 slug）。
-      routeMiddleware: ['./src/middlewares/heading-ids.ts'],
+      // route 数据设置后运行：先补 API 段 ToC/headings，再校验锚点唯一性（顺序不能反）。
+      routeMiddleware: ['./src/middlewares/component-api-toc.ts', './src/middlewares/heading-ids.ts'],
       sidebar: [
         {
           label: '开始',

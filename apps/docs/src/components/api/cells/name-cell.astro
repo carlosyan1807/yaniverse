@@ -1,0 +1,44 @@
+---
+/**
+ * props 表的 name 单元格：反引号名字 + 行级标记（变体轴 / since / deprecated）。
+ *
+ * 内容语义归 props-table（它决定哪些标记出现），本组件只负责呈现，
+ * 由 table.astro 以动态组件方式渲染。`table.astro` 不认识这些标记。
+ */
+import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
+
+import Prose from '../../ui/prose.astro'
+
+interface Props {
+  /** 展示名（含可选标记的 ? 后缀） */
+  name: string
+  /** recipe 变体轴（info 图标 + tooltip） */
+  isRecipeAxis?: boolean
+  /** `@since` 版本号 */
+  since?: string
+  /** `@deprecated` 说明文本；有值即按弃用渲染 */
+  deprecated?: string
+}
+
+const { name, isRecipeAxis = false, since, deprecated } = Astro.props
+const t = Astro.locals.t
+---
+
+<span class="flex items-baseline gap-2">
+  {deprecated !== undefined ? <Prose text={name} class="line-through opacity-60" /> : <Prose text={name} />}
+  {(isRecipeAxis || since !== undefined || deprecated !== undefined) && (
+    <span class="inline-flex gap-1 align-middle whitespace-nowrap">
+      {isRecipeAxis && (
+        <span class="inline-flex items-center align-middle text-neutral" title={t('component.table.recipeAxis')}>
+          <StarlightIcon name="information" />
+        </span>
+      )}
+      {since !== undefined && <Badge text={since} variant="default" size="small" />}
+      {deprecated !== undefined && (
+        <span title={deprecated}>
+          <Badge text="deprecated" variant="danger" size="small" />
+        </span>
+      )}
+    </span>
+  )}
+</span>

@@ -15,24 +15,7 @@ type HastDefinition = Exclude<
 >
 type HastElementVisitor = Extract<NonNullable<HastDefinition['element']>, { visit: unknown }>
 
-/** hast 插件定义（`{ name, element: { filter, visit } }`） */
+/** hast 插件定义（`before` / `after` / `element` / `mdxJsxFlowElement` 等钩子） */
 export type HastPlugin = HastDefinition
 /** hast 元素访问器收到的节点（Readonly） */
 export type HastNode = Parameters<HastElementVisitor['visit']>[0]
-/** hast 元素访问器上下文（`setProperty` / `appendChild` / `textContent` / `replaceNode` 等） */
-export type HastContext = Parameters<HastElementVisitor['visit']>[1]
-
-type MdastEntries = NonNullable<SatteriProcessorOptions['mdastPlugins']>
-type MdastEntry = NonNullable<MdastEntries[number]>
-type MdastDefinition = Exclude<
-  MdastEntry,
-  ((...args: never[]) => unknown) | readonly unknown[] | null | undefined | false
->
-type MdastHook = NonNullable<MdastDefinition['before']>
-
-/** mdast 插件定义（`{ name, before }`） */
-export type MdastPlugin = MdastDefinition
-/** mdast `before` 钩子收到的根节点（Readonly） */
-export type MdastNode = Parameters<MdastHook>[0]
-/** mdast `before` 钩子上下文（`prependChild` / `textContent` 等） */
-export type MdastContext = Parameters<MdastHook>[1]

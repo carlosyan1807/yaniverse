@@ -2,46 +2,29 @@
 /**
  * 文档表格骨架（构建期渲染，零客户端 JS）。
  *
- * 两张表（props / data-attrs）共用同一套排版：表头由 `columns` 的键驱动，
- * 文案取自 `component.table.<key>`；单元格文本支持反引号片段（渲染为行内 code，
- * 走 `Prose`），声明 `code` 的列改走 shiki 高亮（长类型串更可读）。
+ * 只负责输出结构：`<colgroup>`（列宽）/ `<thead>`（表头，文案默认取 `component.table.<key>`）/
+ * `<tbody>`（逐行逐格渲染）。单元格内容由消费者（props-table / data-attrs-table）决定：
+ * 字符串原样输出，`{ Component, props }` 则按 Astro 组件渲染——`since` / `deprecated` /
+ * `isRecipeAxis` / `code` / `prose` 这些语义都属于内容，table 不认识它们。
  *
- * 空值分两种待遇：`default` 列显示横线（「没有默认值」是有意义的信息），
- * 其余列留白（描述、类型本来就可能为空，标横线是噪音）。
- *
- * 行级标记只认注释来源的三项：
- * - `isRecipeAxis`：recipe 变体轴（具体形态是这里的呈现决定：info 图标 + tooltip）
- * - `since`：`@since` 版本号（灰，低调——每个新增 prop 都会有一条）
- * - `deprecated`：`@deprecated` 说明（红 + 删除线，说明文本进 title）
- *
+ * 空值由消费者处理（如 default 列没有值时给横线）；本组件不做特殊渲染。
  * `collapsibleRows` 会在主行之后插一行 toggle，把后续行收起来。用同一张表而不是
  * 另起一张，是因为列宽由浏览器按全表算——嵌套的第二张表列对不齐，读起来是断的。
  */
-import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
-
-import Icon from '../icons/icon.astro'
-import Code from './code.astro'
-import Prose from './prose.astro'
-
-/** 列定义：数据键即表头 i18n 键后缀 */
 interface Column {
-  /** 数据键，同时作为表头键：`component.table.<key>` */
+  /** 数据键；也是默认表头键：`component.table.<key>` */
   key: string
-  /** 该列值按代码高亮渲染（shiki），否则走行内 markdown */
-  code?: boolean
+  /** 列宽（CSS 长度，如 `12rem` / `30%`）；缺省按内容分配 */
+  width?: string
+  /** 直接给出的表头文案（拼合标签用，不再查 i18n）；缺省按 key 取文案 */
+  label?: string
 }
 
-/** 一行数据：列键 → 展示文本，外加注释来源的三个标记字段 */
-interface Row extends Record<string, string | undefined> {
-  // 三个标记字段显式带 `| undefined`：调用方按固定形状构造行对象（缺值写 undefined），
-  // 在 exactOptionalPropertyTypes 下 `?: T` 不接受显式 undefined，只有 `?: T | undefined` 接受。
-  /** recipe 变体轴标记（呈现层：info 图标 + tooltip） */
-  isRecipeAxis?: 'recipe' | undefined
-  /** `@since` 版本号 */
-  since?: string | undefined
-  /** `@deprecated` 的说明文本；有值即按弃用渲染 */
-  deprecated?: string | undefined
-}
+/** 单元格：字符串原样输出；组件形态由 table 渲染（`<Cell.Component {...Cell.props} />`） */
+type Cell = string | { Component: unknown; props?: Record<string, unknown> }
+
+/** 一行数据：列键 → 单元格内容 */
+type Row = Record<string, Cell | undefined>
 
 interface Props {
   columns: Column[]
@@ -67,11 +50,18 @@ const allRows = [...rows, ...collapsibleRows]
 
 {allRows.length > 0 && (
   <table class="table w-full border-collapse text-sm">
+    {columns.some((column) => column.width !== undefined) && (
+      <colgroup>
+        {columns.map((column) => (
+          <col style={column.width ? `width: ${column.width}` : undefined} />
+        ))}
+      </colgroup>
+    )}
     <thead>
       <tr>
         {columns.map((column) => (
-          <th class:list={[column.key === 'default' && 'text-nowrap', 'tracking-wider text-neutral']}>
-            {t(`component.table.${column.key}`, { defaultValue: column.key })}
+          <th class:list={[column.key === 'default' && 'text-nowrap', 'tracking-wider text-xs text-neutral']}>
+            {column.label ?? t(`component.table.${column.key}`, { defaultValue: column.key })}
           </th>
         ))}
       </tr>
@@ -105,58 +95,21 @@ const allRows = [...rows, ...collapsibleRows]
                       aria-hidden="true">
                       <path d="m9 18 6-6-6-6"></path>
                     </svg>
-                    {collapsibleLabel}（{collapsibleRows.length}）
+                    <span>{collapsibleLabel}</span>
+                    <span>({collapsibleRows.length})</span>
                   </button>
                 </td>
               </tr>
             )}
             <tr class:list={[collapsed && 'hidden']} data-row-state={collapsed ? 'collapsed' : undefined}>
-              {columns.map((column, index) => {
-                const value = row[column.key] ?? ''
-                const isPrimary = index === 0
-                const hasMarks =
-                  isPrimary &&
-                  (row.isRecipeAxis !== undefined || row.since !== undefined || row.deprecated !== undefined)
+              {columns.map((column) => {
+                const cell = row[column.key]
+                if (cell === undefined) return <td class="align-top" />
+                if (typeof cell === 'string') return <td class="align-top">{cell}</td>
+                const Component = cell.Component as unknown as (props: Record<string, unknown>) => unknown
                 return (
-                  <td class:list={['align-top', isPrimary ? 'text-ink' : 'text-ink-dim']}>
-                    <div class:list={[isPrimary ? 'flex items-baseline gap-2' : undefined]}>
-                      {value === '' ? (
-                        column.key === 'default' && (
-                          <span class="text-(--sl-color-gray-4)" title={t('component.table.noDefault')}>
-                            <Icon name="tabler:minus" />
-                          </span>
-                        )
-                      ) : (
-                        <span
-                          class:list={[
-                            isPrimary && 'whitespace-nowrap',
-                            isPrimary && row.deprecated !== undefined && 'line-through opacity-60',
-                          ]}>
-                          {column.code ? (
-                            <Code code={value} class="wrap-break-word whitespace-pre-wrap" />
-                          ) : (
-                            <Prose text={value} />
-                          )}
-                        </span>
-                      )}
-                      {hasMarks && (
-                        <span class:list={['inline-flex gap-1 align-middle', isPrimary && 'whitespace-nowrap']}>
-                          {row.isRecipeAxis !== undefined && (
-                            <span
-                              class="inline-flex items-center align-middle text-neutral"
-                              title={t('component.table.recipeAxis')}>
-                              <StarlightIcon name="information" />
-                            </span>
-                          )}
-                          {row.since !== undefined && <Badge text={row.since} variant="default" size="small" />}
-                          {row.deprecated !== undefined && (
-                            <span title={row.deprecated}>
-                              <Badge text="deprecated" variant="danger" size="small" />
-                            </span>
-                          )}
-                        </span>
-                      )}
-                    </div>
+                  <td class="align-top">
+                    <Component {...(cell.props ?? {})} />
                   </td>
                 )
               })}

@@ -3,7 +3,7 @@ title: Avatar
 description: 'Avatar with three-state loading and grouped overflow. Wraps @ark-ui/react.'
 ---
 
-import PartApi from '#/components/api/part-api.astro'
+import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
 import BasicDemo from '#/catalog/components/avatar/examples/basic.tsx'
 import basicSource from '#/catalog/components/avatar/examples/basic.tsx?raw'
@@ -36,28 +36,6 @@ A single avatar: the image shows once loaded; initials stand in while loading fa
   <GroupDemo client:only="react" />
 </Example>
 
-## API reference
+## API Reference
 
-### Avatar.Root
-
-<PartApi part="Root" />
-
-### Avatar.RootProvider
-
-<PartApi part="RootProvider" />
-
-### Avatar.Fallback
-
-<PartApi part="Fallback" />
-
-### Avatar.Image
-
-<PartApi part="Image" />
-
-### Avatar.Group
-
-<PartApi part="Group" />
-
-### Avatar.GroupCount
-
-<PartApi part="GroupCount" />
+<ComponentApi />

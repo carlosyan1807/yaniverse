@@ -66,6 +66,8 @@ export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrid
         name: part.name,
         // `@element` 只来自源码注解，不可被 overrides 覆盖：它是事实，不是文案
         ...(part.element ? { element: part.element } : {}),
+        // 是否是独立组件同样只来自生成物：它决定标题用 `IconButton` 还是 `Button.IconButton`
+        ...(part.standalone ? { standalone: true } : {}),
         description: patch?.description ?? part.description,
         props: part.props.map((prop) => {
           const propPatch = patch?.props?.[prop.name]
@@ -77,11 +79,24 @@ export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrid
   }
 }
 
-/** 组件的合并结果（组件件唯一入口）。 */
+const docCache = new Map<string, ComponentDoc>()
+
+/**
+ * 组件的合并结果（组件件唯一入口）。
+ *
+ * 同一页组件与 ToC 中间件各取一次；按 component/lang 缓存合并结果，数据文件变动时模块重载、缓存清空。
+ */
 export function loadComponentDoc(component: string, lang: string): ComponentDoc {
+  const cacheKey = `${component}/${lang}`
+  const cached = docCache.get(cacheKey)
+  if (cached) return cached
+
   const api = findModule(apiModules, component, '/react.json')
   if (!api) {
     throw new Error(`[catalog] 找不到 ${component} 的 react.json，先跑 pnpm --filter @yaniverse/docs gen:docs`)
   }
-  return mergeComponentDoc(api, loadOverrides(component, lang))
+
+  const doc = mergeComponentDoc(api, loadOverrides(component, lang))
+  docCache.set(cacheKey, doc)
+  return doc
 }

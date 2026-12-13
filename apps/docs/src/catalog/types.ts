@@ -28,6 +28,8 @@ export interface ComponentApiPart {
   name: string
   /** 渲染元素，来自源码 JSDoc 的 `@element`（`div` / `span` / `none` …）；未标注时缺省 */
   element?: string
+  /** 组件目录里的独立组件（不在 `Component` 的 Object.assign 装配体内，如 button 的 IconButton） */
+  standalone?: boolean
   /** part 级注释（组件 JSDoc；无独立 `.tsx` 的 part 取 registry 的 partComments）；空串表示源码没写 */
   description: string
   props: ComponentProp[]

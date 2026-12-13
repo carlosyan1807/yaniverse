@@ -3,7 +3,7 @@ title: Tabs
 description: 'Tabbed panels composed of Root, List, Trigger, Content and Indicator.'
 ---
 
-import PartApi from '#/components/api/part-api.astro'
+import ComponentApi from '#/components/api/component-api.astro'
 
 `Tabs` splits content into mutually exclusive panes, showing one at a time. `Tabs.Trigger` and `Tabs.Content` pair up by `value`; `Tabs.Indicator` is the sliding selection indicator.
 
@@ -23,28 +23,6 @@ import { Tabs } from '@yaniverse/react/components'
 
 `Tabs.RootProvider` lifts the machine state out, for callers that create a `useTabs` instance themselves.
 
-## API reference
+## API Reference
 
-### Tabs
-
-<PartApi part="Root" />
-
-### Tabs.RootProvider
-
-<PartApi part="RootProvider" />
-
-### Tabs.List
-
-<PartApi part="List" />
-
-### Tabs.Trigger
-
-<PartApi part="Trigger" />
-
-### Tabs.Content
-
-<PartApi part="Content" />
-
-### Tabs.Indicator
-
-<PartApi part="Indicator" />
+<ComponentApi />
