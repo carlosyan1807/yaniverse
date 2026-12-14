@@ -18,8 +18,12 @@ interface Props {
 }
 
 const { target } = Astro.props
+const t = Astro.locals.t
 
-const columns = [{ key: 'attribute', width: '14rem' }, { key: 'description' }]
+const columns = [
+  { key: 'attribute', label: t('component.table.attribute'), width: '14rem' },
+  { key: 'description', label: t('component.table.description') },
+]
 
 const rows = target.dataAttrs.map((attr) => ({
   attribute: { Component: Prose, props: { text: `\`${attr.attr}\`` } },

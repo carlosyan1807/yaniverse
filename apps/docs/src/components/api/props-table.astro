@@ -36,8 +36,8 @@ const t = Astro.locals.t
 
 // 类型和描述同格，但表头是两个词条拼出来的：i18n 只提供名词，分隔符属于版面。
 const columns = [
-  { key: 'name', width: '10rem' },
-  { key: 'default', width: '8rem' },
+  { key: 'name', label: t('component.table.name'), width: '10rem' },
+  { key: 'default', label: t('component.table.default'), width: '8rem', nowrap: true },
   {
     key: 'typeDescription',
     label: `${t('component.table.type')} / ${t('component.table.description')}`,
@@ -113,6 +113,5 @@ const utilityRows = target.props
 <Table
   columns={columns}
   rows={primaryRows}
-  collapsibleRows={utilityRows}
-  collapsibleLabel={t('component.props.utilities')}
+  collapsibleGroups={[{ label: t('component.props.utilities'), rows: utilityRows }]}
 />

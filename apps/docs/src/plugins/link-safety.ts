@@ -6,9 +6,13 @@
  * hast 插件等价实现。prose 文本来自仓库内的 catalog/overrides（受控输入），这层
  * 过滤是纵深防御。
  */
+
+import { isString } from '@yaniverse/toolkit'
+
 import type { HastPlugin } from '#/plugins/types.ts'
 
-const SAFE_LINK = /^(?:#|\/|https?:\/\/|mailto:)/i
+// `\/` 后面排除第二个 `/`：`//example.com` 是协议相对 URL，和站内绝对路径不是一回事
+const SAFE_LINK = /^(?:#|\/(?!\/)|https?:\/\/|mailto:)/i
 
 /** hast 插件：危险协议的链接不产出 `<a>`，降级为其文字。 */
 export function linkSafety(): HastPlugin {
@@ -18,7 +22,7 @@ export function linkSafety(): HastPlugin {
       filter: ['a'],
       visit(node, ctx) {
         const href = node.properties?.href
-        if (typeof href !== 'string' || SAFE_LINK.test(href.trim())) return
+        if (!isString(href) || SAFE_LINK.test(href.trim())) return
         ctx.replaceNode(node, { type: 'text', value: ctx.textContent(node) })
       },
     },

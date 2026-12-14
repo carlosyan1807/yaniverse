@@ -2,55 +2,49 @@
 /**
  * 文档表格骨架（构建期渲染，零客户端 JS）。
  *
- * 只负责输出结构：`<colgroup>`（列宽）/ `<thead>`（表头，文案默认取 `component.table.<key>`）/
- * `<tbody>`（逐行逐格渲染）。单元格内容由消费者（props-table / data-attrs-table）决定：
- * 字符串原样输出，`{ Component, props }` 则按 Astro 组件渲染——`since` / `deprecated` /
- * `isRecipeAxis` / `code` / `prose` 这些语义都属于内容，table 不认识它们。
+ * 只负责结构：`<colgroup>`（列宽）/ `<thead>`（表头）/ `<tbody>`（逐行逐格渲染）。
+ * 文案与单元格内容都由消费者传入——table 不查 i18n，也不认识 `since` / `deprecated` /
+ * `badge` 等业务语义。
  *
- * 空值由消费者处理（如 default 列没有值时给横线）；本组件不做特殊渲染。
- * `collapsibleRows` 会在主行之后插一行 toggle，把后续行收起来。用同一张表而不是
- * 另起一张，是因为列宽由浏览器按全表算——嵌套的第二张表列对不齐，读起来是断的。
+ * 折叠按组切 tbody：每个组先输出只含 toggle 行的 `<tbody>`，紧跟一个 `hidden` 的组
+ * `<tbody>`。这样每组展开内容都紧挨自己的 toggle，且 toggle 的 `aria-controls` 有
+ * 明确的唯一目标；支持任意多个折叠组（不预先合并成一张大表，列宽仍由整张表统一算）。
  */
-interface Column {
-  /** 数据键；也是默认表头键：`component.table.<key>` */
-  key: string
-  /** 列宽（CSS 长度，如 `12rem` / `30%`）；缺省按内容分配 */
-  width?: string
-  /** 直接给出的表头文案（拼合标签用，不再查 i18n）；缺省按 key 取文案 */
-  label?: string
-}
+import { cn } from '@yaniverse/design/styling'
+import { isNotNil } from '@yaniverse/toolkit'
 
-/** 单元格：字符串原样输出；组件形态由 table 渲染（`<Cell.Component {...Cell.props} />`） */
-type Cell = string | { Component: unknown; props?: Record<string, unknown> }
+import { uid } from '#/lib/uid.ts'
 
-/** 一行数据：列键 → 单元格内容 */
-type Row = Record<string, Cell | undefined>
+import type { TableCollapsibleGroup, TableColumn, TableRow as TableRowData } from './table.types.ts'
+import TableRow from './table-row.astro'
 
 interface Props {
-  columns: Column[]
-  rows: Row[]
-  /** 默认收起的行（通用 props 一类，语义重复、不必常驻版面） */
-  collapsibleRows?: Row[]
-  /** toggle 行的文案，如「通用 props」 */
-  collapsibleLabel?: string
+  columns: TableColumn[]
+  rows: TableRowData[]
+  /** 可折叠行组；每组一个 toggle，组内行初始收起 */
+  collapsibleGroups?: TableCollapsibleGroup[] | undefined
+  /** `<table>` 附加类（走 `cn`，消费者覆盖在后） */
+  class?: string | undefined
+  /** 全表 th 附加类 */
+  thClass?: string | undefined
+  /** 全表 td 附加类 */
+  tdClass?: string | undefined
+  /** 行级附加类；按主行/组内行的局部序号调用 */
+  rowClass?: ((row: TableRowData, index: number) => string | undefined) | undefined
 }
 
-const { columns, rows, collapsibleRows = [], collapsibleLabel = '' } = Astro.props
-const t = Astro.locals.t
+const { columns, rows, collapsibleGroups = [], class: tableClass, thClass, tdClass, rowClass } = Astro.props
 
-const allRows = [...rows, ...collapsibleRows]
+const groups = collapsibleGroups
+  .filter((group) => group.rows.length > 0)
+  .map((group) => ({ ...group, id: uid('table-group') }))
 
-/**
- * 排版交给 Starlight：`markdown.css` 给 `table` 设了 `display: block`（列按内容挤左、
- * 横向滚动），给 `th/td` 设了 `border-bottom` + `0.5rem 1rem` 内边距。这里只用
- * `table!` 抢回真正的表格布局，其余不重复声明——重复的会被 Starlight 的高特异性覆盖，
- * 写了也是死代码。自定义只剩三项 Starlight 没设的：字距、次要色、顶部对齐。
- */
+const hasRows = rows.length > 0 || groups.length > 0
 ---
 
-{allRows.length > 0 && (
-  <table class="table w-full border-collapse text-sm">
-    {columns.some((column) => column.width !== undefined) && (
+{hasRows && (
+  <table class={cn('table w-full border-collapse text-sm', tableClass)}>
+    {columns.some((column) => isNotNil(column.width)) && (
       <colgroup>
         {columns.map((column) => (
           <col style={column.width ? `width: ${column.width}` : undefined} />
@@ -60,64 +54,63 @@ const allRows = [...rows, ...collapsibleRows]
     <thead>
       <tr>
         {columns.map((column) => (
-          <th class:list={[column.key === 'default' && 'text-nowrap', 'tracking-wider text-xs text-neutral']}>
-            {column.label ?? t(`component.table.${column.key}`, { defaultValue: column.key })}
+          <th
+            scope="col"
+            class={cn('text-xs tracking-wider text-neutral', column.nowrap && 'text-nowrap', thClass, column.thClass)}>
+            {column.label}
           </th>
         ))}
       </tr>
     </thead>
-    <tbody>
-      {allRows.map((row, rowIndex) => {
-        const collapsed = rowIndex >= rows.length
-        return (
-          <>
-            {collapsed && rowIndex === rows.length && (
-              <tr data-row-toggle>
-                <td class="py-0" colspan={columns.length}>
-                  <button
-                    type="button"
-                    class:list={[
-                      'group cursor-pointer ',
-                      'flex items-center gap-1',
-                      'w-full h-9 text-left',
-                      'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
-                    ]}
-                    data-row-toggle-btn
-                    aria-expanded="false">
-                    <svg
-                      class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true">
-                      <path d="m9 18 6-6-6-6"></path>
-                    </svg>
-                    <span>{collapsibleLabel}</span>
-                    <span>({collapsibleRows.length})</span>
-                  </button>
-                </td>
-              </tr>
-            )}
-            <tr class:list={[collapsed && 'hidden']} data-row-state={collapsed ? 'collapsed' : undefined}>
-              {columns.map((column) => {
-                const cell = row[column.key]
-                if (cell === undefined) return <td class="align-top" />
-                if (typeof cell === 'string') return <td class="align-top">{cell}</td>
-                const Component = cell.Component as unknown as (props: Record<string, unknown>) => unknown
-                return (
-                  <td class="align-top">
-                    <Component {...(cell.props ?? {})} />
-                  </td>
-                )
-              })}
-            </tr>
-          </>
-        )
-      })}
-    </tbody>
+
+    {rows.length > 0 && (
+      <tbody>
+        {rows.map((row, index) => (
+          <TableRow columns={columns} row={row} class={rowClass?.(row, index)} tdClass={tdClass} />
+        ))}
+      </tbody>
+    )}
+
+    {groups.map((group) => (
+      <>
+        <tbody data-group-toggle>
+          <tr>
+            <td class="py-0" colspan={columns.length}>
+              <button
+                type="button"
+                class:list={[
+                  'group cursor-pointer ',
+                  'flex items-center gap-1',
+                  'w-full h-9 text-left',
+                  'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
+                ]}
+                data-row-toggle-btn
+                aria-controls={group.id}
+                aria-expanded="false">
+                <svg
+                  class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+                <span>{group.label}</span>
+                <span>({group.rows.length})</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody id={group.id} data-group-body hidden class="hidden">
+          {group.rows.map((row, index) => (
+            <TableRow columns={columns} row={row} class={rowClass?.(row, index)} tdClass={tdClass} />
+          ))}
+        </tbody>
+      </>
+    ))}
   </table>
 )}
 
@@ -126,10 +119,14 @@ document.querySelectorAll<HTMLElement>('[data-row-toggle-btn]').forEach((button)
   button.addEventListener('click', () => {
     const expanded = button.getAttribute('aria-expanded') === 'true'
     button.setAttribute('aria-expanded', String(!expanded))
-    const table = button.closest('table')
-    table?.querySelectorAll<HTMLElement>('[data-row-state="collapsed"]').forEach((row) => {
-      row.classList.toggle('hidden', expanded)
-    })
+
+    const target = button.getAttribute('aria-controls')
+    const group = target ? document.getElementById(target) : null
+    if (!group) return
+
+    // 当前展开 → 收起；当前收起 → 展开
+    group.toggleAttribute('hidden', expanded)
+    group.classList.toggle('hidden', expanded)
   })
 })
 </script>
