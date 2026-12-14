@@ -15,6 +15,8 @@ import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
 import type { ComponentDoc, ComponentDocPart } from '#/catalog/types.ts'
 
+import { componentFromPageId } from './page-route.ts'
+
 /**
  * 组件 API 段的段落锚 id（跨语言契约）。
  *
@@ -60,7 +62,7 @@ export function sectionsOf(doc: ComponentDoc): ApiSection[] {
   })
 }
 
-/** 文档路由 → 组件目录名（`zh-cn/components/avatar` → `avatar`） */
-export function pageComponent(route: { entry: { id: string } }): string {
-  return route.entry.id.split('/').at(-1) ?? ''
+/** 文档路由 → 组件目录名；非组件页返回 undefined。 */
+export function pageComponent(route: { entry: { id: string } }): string | undefined {
+  return componentFromPageId(route.entry.id)
 }

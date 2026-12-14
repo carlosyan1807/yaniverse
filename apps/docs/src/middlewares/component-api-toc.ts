@@ -41,7 +41,12 @@ export const onRequest = defineMiddleware((context, next) => {
   // 没有 API 段标记就完全不碰 toc/headings，普通页面零成本。
   if (!route.headings.some((heading) => heading.slug === API_SECTION_ID)) return next()
 
-  const sections = sectionsOf(loadComponentDoc(pageComponent(route), route.lang))
+  const component = pageComponent(route)
+  if (!component) {
+    throw new Error(`[component-api] 无法从路由 ${route.entry.id} 推导组件目录`)
+  }
+
+  const sections = sectionsOf(loadComponentDoc(component, route.lang))
   const entries: MarkdownHeading[] = sections.map((section) => ({
     depth: API_SECTION_LEVEL,
     slug: section.slug,

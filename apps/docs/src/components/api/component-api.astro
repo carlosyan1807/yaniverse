@@ -22,6 +22,9 @@ import PartElement from './part-element.astro'
 const route = Astro.locals.starlightRoute
 const t = Astro.locals.t
 const component = pageComponent(route)
+if (!component) {
+  throw new Error(`[component-api] 无法从路由 ${route.entry.id} 推导组件目录`)
+}
 const doc = loadComponentDoc(component, route.lang)
 const sections = sectionsOf(doc)
 const [first] = sections
