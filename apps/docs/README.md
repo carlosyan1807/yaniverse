@@ -67,7 +67,7 @@ apps/docs/
 │   │   ├── ui/                # code / prose / table / table-row / segment-group / splitter
 │   │   ├── icons/             # 图标数据 + 双渲染器
 │   │   └── starlight/         # Starlight 覆盖件
-│   ├── content/docs/          # zh-cn/ 与 en/ 平级，各自一套页面
+│   ├── content/docs/          # <locale>/react/components/…；getting-started 在根层
 │   ├── lib/                   # uid / api-sections / page-route / timestamps / locales / shiki
 │   ├── middlewares/           # component-api-toc / heading-ids / last-updated
 │   ├── plugins/               # Sätteri hast 插件（api-section-id / link-safety）与共享类型

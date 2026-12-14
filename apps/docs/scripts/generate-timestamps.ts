@@ -98,10 +98,16 @@ function readPreviousManifest(): TimestampManifest | undefined {
 function newestSourceTime(sources: string[], dirty: Set<string>, now: number): number {
   if (sources.some((source) => dirty.has(source))) return now
 
-  const paths = sources.map(toRepoPath)
-  const raw = git(['log', '-1', '--format=%ct', '--', ...paths])
-  const seconds = Number(raw)
-  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : now
+  let newest = 0
+  for (const source of sources) {
+    // --follow 让文件迁移（如 components/ → react/components/）保留原路径的历史；
+    // --diff-filter=AM 跳过纯重命名提交，否则迁移当天会顶掉真实的最后修改时间。
+    // 一次只能跟一个路径，所以逐来源查。
+    const raw = git(['log', '--follow', '--diff-filter=AM', '-1', '--format=%ct', '--', toRepoPath(source)])
+    const seconds = Number(raw)
+    if (Number.isFinite(seconds) && seconds > 0) newest = Math.max(newest, seconds * 1000)
+  }
+  return newest || now
 }
 
 function main(): void {

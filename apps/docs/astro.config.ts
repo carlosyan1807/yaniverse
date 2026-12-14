@@ -62,7 +62,7 @@ export default defineConfig({
           // sidebar label 按 locale 翻译（官方 translations 通道，key 是 lang 不是 locale key）
           label: 'Components',
           translations: { 'zh-CN': '组件' },
-          items: [{ autogenerate: { directory: 'components' } }],
+          items: [{ autogenerate: { directory: 'react/components' } }],
         },
       ],
     }),
