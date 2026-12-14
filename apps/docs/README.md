@@ -11,6 +11,7 @@ pnpm dev            # 开发服务器（localhost:4321）
 pnpm build          # 生产构建（dist/）
 pnpm gen:docs       # 重新生成组件文档数据（typedoc → 消费层 → biome 格式化）
 pnpm gen:icons      # 重新生成 docs 站图标（docs 面全名清单）
+pnpm check:docs     # 构建前检查：Sätteri 版本单一 + i18n 清单/键/占位符一致
 pnpm exec astro check  # Astro 文件类型检查
 ```
 
@@ -34,12 +35,14 @@ CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建�
 
 ```bash
 apps/docs/
-├── astro.config.ts            # Starlight + React island + 主题插件 + satteri 锚点插件
+├── astro.config.ts            # Starlight + React island + 主题插件 + API 段锚点插件
 ├── ec.config.mjs              # Expressive Code：codeblocks 插件 + 配色对齐
 ├── scripts/
+│   ├── check-docs.ts          # 构建前检查入口（lib/checks/ 下逐项登记）
 │   ├── generate-docs-data.ts  # typedoc JSON → catalog/components/<name>/react.json
 │   ├── generate-icons.ts      # docs 清单 → react generateIconSet 薄入口
 │   ├── lib/                   # 生成器实现段（导航 / 类型串 / recipe 轴 / props / part / 覆盖层校验）
+│   │   └── checks/            # 构建前检查实现（satteri-version / i18n）
 │   └── plugins/
 │       └── typedoc-plugin-strip-stdlib.mjs   # 摘掉 @types/react 的成员
 ├── src/
@@ -54,12 +57,13 @@ apps/docs/
 │   │   ├── types.ts                     # 提取 / 覆盖 / 合并三层的类型契约
 │   │   └── loaders.ts                   # 构建期装配（react.json + YAML 合并）
 │   ├── components/
-│   │   ├── api/               # part-api / props-table / data-attrs-table
+│   │   ├── api/               # component-api / part-api / part-element / props-table / data-attrs-table / cells
 │   │   ├── playground/        # stage / example / variant-controls / variant-bridge
-│   │   ├── ui/                # code / prose / table / segment-group / splitter
+│   │   ├── ui/                # code / prose / table / table-row / segment-group / splitter
 │   │   ├── icons/             # 图标数据 + 双渲染器
 │   │   └── starlight/         # Starlight 覆盖件
 │   ├── content/docs/          # zh-cn/ 与 en/ 平级，各自一套页面
-│   ├── plugins/part-headings.ts  # `### Chip.Root` → id="chip-root"
+│   ├── lib/                   # uid / api-sections / locales / shiki
+│   ├── plugins/               # Sätteri hast 插件（api-section-id / link-safety）与共享类型
 │   └── styles/global.css      # 官方 Tailwind 桥 + yaniverse 注入层
 ```
