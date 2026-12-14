@@ -10,6 +10,8 @@ Yaniverse UI 的组件文档站：每个组件的交互示例、Props/variants/d
 pnpm dev            # 开发服务器（localhost:4321）
 pnpm build          # 生产构建（dist/）
 pnpm gen:docs       # 重新生成组件文档数据（typedoc → 消费层 → biome 格式化）
+pnpm gen:docs:local # gen:docs + gen:timestamps（本地提交前用，CI 不跑时间）
+pnpm gen:timestamps # 本地更新页面 lastUpdated 清单（需要完整 git 历史）
 pnpm gen:icons      # 重新生成 docs 站图标（docs 面全名清单）
 pnpm check:docs     # 构建前检查：Sätteri 版本单一 + i18n 清单/键/占位符一致
 pnpm exec astro check  # Astro 文件类型检查
@@ -28,6 +30,8 @@ pnpm --filter @yaniverse/react build
 CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建产物（提取时读取 recipe 与类型），跑它之前要先完成上面的构建。
 
 `gen:docs` 从 `@yaniverse/react` 源码提取每个组件的 props（typedoc 中间产物在 `apps/docs/.cache/typedoc.gen.json`，不进 git）与 variants（recipe 运行时），产出 `src/catalog/components/<name>/react.json`。同目录下的 `overrides.<lang>.yaml` 是人工覆盖层：来自 ark 的英文注释（`asChild` 一类）、以及 data 属性清单按 part 写在里面，运行时与 `react.json` 合并——两个文件都不被改写。YAML 头部的 `# yaml-language-server: $schema=` 让编辑器能按 `src/catalog/schema/components.json` 补全和查错。改了组件源码或新增组件后跑一次。
+
+`gen:timestamps` 只在本地产出 `src/catalog/timestamps.json`：按页面取 mdx、`react.json`、对应语言 `overrides.<lang>.yaml` 的 git 最后时间（工作区有改动按当前时间），构建期只读清单，不在 CI/CF 的浅 clone 里算历史。CI 继续只跑 `gen:docs`；提交前用 `gen:docs:local` 或只跑 `gen:timestamps`。
 
 `gen:icons` 调 `@yaniverse/react` 的 generateIconSet（渲染 + 写盘单源在 react 包），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），经 design 提取库从 `@iconify/json` 取数据，生成 `src/components/icons/icon-set.gen.ts`（进 git）。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令；底座 `Icon` 来自 `@yaniverse/react/components` 公共面。
 
@@ -54,6 +58,7 @@ apps/docs/
 │   │   ├── schema/
 │   │   │   ├── components.ts            # zod schema + JSON Schema 出口
 │   │   │   └── components.json          # 生成物，供 YAML 编辑器补全
+│   │   ├── timestamps.json              # 全站页面 lastUpdated 清单（本地生成）
 │   │   ├── types.ts                     # 提取 / 覆盖 / 合并三层的类型契约
 │   │   └── loaders.ts                   # 构建期装配（react.json + YAML 合并）
 │   ├── components/
@@ -63,7 +68,8 @@ apps/docs/
 │   │   ├── icons/             # 图标数据 + 双渲染器
 │   │   └── starlight/         # Starlight 覆盖件
 │   ├── content/docs/          # zh-cn/ 与 en/ 平级，各自一套页面
-│   ├── lib/                   # uid / api-sections / locales / shiki
+│   ├── lib/                   # uid / api-sections / page-route / timestamps / locales / shiki
+│   ├── middlewares/           # component-api-toc / heading-ids / last-updated
 │   ├── plugins/               # Sätteri hast 插件（api-section-id / link-safety）与共享类型
 │   └── styles/global.css      # 官方 Tailwind 桥 + yaniverse 注入层
 ```

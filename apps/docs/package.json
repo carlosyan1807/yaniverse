@@ -14,6 +14,8 @@
     "astro": "astro",
     "typecheck": "tsc --noEmit",
     "gen:docs": "typedoc && tsx scripts/generate-docs-data.ts && pnpm -w exec biome format --write apps/docs/src/catalog/",
+    "gen:docs:local": "pnpm gen:docs && pnpm gen:timestamps",
+    "gen:timestamps": "tsx scripts/generate-timestamps.ts",
     "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts",
     "check:docs": "tsx scripts/check-docs.ts"
   },

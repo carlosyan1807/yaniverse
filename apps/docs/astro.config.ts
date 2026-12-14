@@ -47,7 +47,11 @@ export default defineConfig({
         Pagination: './src/components/starlight/pagination.astro',
       },
       // route 数据设置后运行：先补 API 段 ToC/headings，再校验锚点唯一性（顺序不能反）。
-      routeMiddleware: ['./src/middlewares/component-api-toc.ts', './src/middlewares/heading-ids.ts'],
+      routeMiddleware: [
+        './src/middlewares/component-api-toc.ts',
+        './src/middlewares/heading-ids.ts',
+        './src/middlewares/last-updated.ts',
+      ],
       sidebar: [
         {
           label: 'Get Started',
