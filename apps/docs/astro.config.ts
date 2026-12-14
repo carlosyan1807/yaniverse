@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config'
 
 import { createDesignPlugin } from '@yaniverse/design/plugins/vite'
 
+import { DEFAULT_LOCALE, LOCALES } from './src/lib/locales.ts'
 import { apiSectionId } from './src/plugins/api-section-id.ts'
 
 // https://astro.build/config
@@ -36,19 +37,9 @@ export default defineConfig({
         // 显式打开，保持与不写 themes 时一致的站点 UI 配色。
         useStarlightUiThemeColors: true,
       },
-      locales: {
-        // 主语言也带前缀：内容树 src/content/docs/zh-cn/ 与 docs/en/ 平级，
-        // 而不是「根目录是中文、en/ 是英文」——后者在多语言站点里没有语义。
-        en: {
-          label: 'English',
-          lang: 'en',
-        },
-        'zh-cn': {
-          label: '简体中文',
-          lang: 'zh-CN',
-        },
-      },
-      defaultLocale: 'en',
+      // locale 清单在 src/lib/locales.ts 单源维护：Starlight 配置、i18n 文件与检查脚本共用。
+      locales: LOCALES,
+      defaultLocale: DEFAULT_LOCALE,
       // Starlight 覆盖层：文件名=覆盖键，目录语义「服务于覆盖契约的都进 starlight/」
       // LanguageSelect 用官方实现（原生 select + is:inline 跳转脚本），不需要覆盖。
       components: {
@@ -59,14 +50,14 @@ export default defineConfig({
       routeMiddleware: ['./src/middlewares/component-api-toc.ts', './src/middlewares/heading-ids.ts'],
       sidebar: [
         {
-          label: '开始',
-          translations: { en: 'Get Started' },
+          label: 'Get Started',
+          translations: { 'zh-CN': '开始' },
           items: [{ autogenerate: { directory: 'getting-started' } }],
         },
         {
-          label: '组件',
-          // sidebar label 按 locale 翻译（官方 translations 通道）
-          translations: { en: 'Components' },
+          // sidebar label 按 locale 翻译（官方 translations 通道，key 是 lang 不是 locale key）
+          label: 'Components',
+          translations: { 'zh-CN': '组件' },
           items: [{ autogenerate: { directory: 'components' } }],
         },
       ],
