@@ -14,7 +14,7 @@ let failed = false
 for (const check of checks) {
   process.stdout.write(`[check-docs] ${check.name} ... `)
   try {
-    await check.run()
+    await Promise.resolve(check.run())
     console.log('ok')
   } catch (error) {
     console.log('failed')
