@@ -25,3 +25,6 @@ export function getRecipeArgTypes(recipe: RecipeLike) {
     ]),
   )
 }
+
+/** 从 recipe 变体轴对象取可选值列表（getKeys 的语义别名，新代码统一用这个名字）。 */
+export const getVariantOptions = getKeys
