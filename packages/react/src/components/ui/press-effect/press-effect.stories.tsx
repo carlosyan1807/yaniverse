@@ -1,43 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { PressEffect } from '#/components/index.ts'
+import preview from '#/stories/config/preview.ts'
 
-const meta = {
+import BarExample from './examples/bar.tsx'
+import BasicExample from './examples/basic.tsx'
+import DimExample from './examples/dim.tsx'
+import PressHoldExample from './examples/press-hold.tsx'
+import RingExample from './examples/ring.tsx'
+
+const meta = preview.meta({
   component: PressEffect,
   args: { effect: 'ripple' },
-  render: (args) => (
-    <button type="button" className="relative rounded-lg bg-primary px-6 py-3 font-medium text-on-primary">
-      <PressEffect {...args} />
-      按我
-    </button>
-  ),
-} satisfies Meta<typeof PressEffect>
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default = {
-  name: 'Ripple（默认）',
-} satisfies Story
-
-export const Dim = {
-  name: 'Dim 罩染',
-  args: { effect: 'dim' },
-} satisfies Story
-
-export const Ring = {
-  name: 'Ring 描边',
-  args: { effect: 'ring' },
-} satisfies Story
-
-export const Bar = {
-  name: 'Bar 触点线',
-  args: { effect: 'bar' },
-} satisfies Story
-
-export const PressHold = {
-  name: '按住保持（自接线证明）',
+export const Basic = meta.story({ render: BasicExample })
+export const Dim = meta.story({ render: DimExample, args: { effect: 'dim' } })
+export const Ring = meta.story({ render: RingExample, args: { effect: 'ring' } })
+export const Bar = meta.story({ render: BarExample, args: { effect: 'bar' } })
+export const PressHold = meta.story({
+  render: PressHoldExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const button = canvas.getByRole('button')
@@ -57,4 +39,4 @@ export const PressHold = {
     ])
     await waitFor(() => expect(layer).not.toHaveAttribute('data-press'))
   },
-} satisfies Story
+})
