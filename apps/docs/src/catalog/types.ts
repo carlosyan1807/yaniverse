@@ -66,7 +66,8 @@ export interface ComponentDataAttr {
 /**
  * 人工覆写（②层）。按 part 分段，逐字段浅覆盖。
  *
- * `name` / `axis` 不在可覆盖面内——它们是查找键，改了等于新增一条而不是覆盖一条。
+ * `name` / `axis` / variant 的 `type` 不在可覆盖面内——`name`/`axis` 是查找键，
+ * 改了等于新增一条而不是覆盖一条；`type` 来自 recipe 事实，不随文案覆写变化。
  */
 export interface ComponentOverrides {
   parts?: Record<
@@ -80,7 +81,7 @@ export interface ComponentOverrides {
       props?: Record<string, Partial<Omit<ComponentProp, 'name' | 'origin'>>>
     }
   >
-  variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis'>>>
+  variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis' | 'type'>>>
 }
 
 /** 合并后的 part（③层）：提取事实 + 人工补的 data 属性。 */

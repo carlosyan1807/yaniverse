@@ -44,7 +44,7 @@ import { extractAxisDescriptions, extractVariants } from './lib/recipe.ts'
 import { typeToString } from './lib/type-to-string.ts'
 import { assignOrderedInterfaces, collectInterfaces, findInterface, getTypedocComponents } from './lib/typedoc.ts'
 
-const outDir = path.resolve(import.meta.dirname, '../src/catalog/components')
+const outDir = path.resolve(import.meta.dirname, '../src/catalog/react/components')
 fs.mkdirSync(outDir, { recursive: true })
 
 /** 覆盖层语言后缀集合：`content/i18n/*.json` 的文件名即 Starlight 语言代码（BCP 47） */

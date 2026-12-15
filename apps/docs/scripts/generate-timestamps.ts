@@ -62,7 +62,7 @@ function sourcesFor(pageId: string, file: string): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
 
-  const componentDirectory = resolve(CATALOG_DIR, 'components', component)
+  const componentDirectory = resolve(CATALOG_DIR, 'react', 'components', component)
   const sources = [file, resolve(componentDirectory, 'react.json')]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)

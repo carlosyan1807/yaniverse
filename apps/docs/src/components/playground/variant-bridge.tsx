@@ -1,14 +1,14 @@
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
-/** 组件名 → 变体舞台组件（catalog/components/<组件>/examples/variants.tsx 的默认导出） */
-const DEMO_MODULES = import.meta.glob('/src/catalog/components/*/examples/variants.tsx', {
+/** 组件名 → 变体舞台组件（catalog/react/components/<组件>/examples/variants.tsx 的默认导出） */
+const DEMO_MODULES = import.meta.glob('/src/catalog/react/components/*/examples/variants.tsx', {
   eager: true,
   import: 'default',
 }) as Record<string, ComponentType<Record<string, string>>>
 
 interface VariantBridgeProps {
-  /** 组件名，与 catalog/components/<组件>/ 的目录名一致 */
+  /** 组件名，与 catalog/react/components/<组件>/ 的目录名一致 */
   component: string
 }
 
@@ -66,9 +66,9 @@ export function VariantBridge({ component }: VariantBridgeProps) {
     return () => container.removeEventListener('segment-group:change', onChange)
   }, [])
 
-  const Demo = DEMO_MODULES[`/src/catalog/components/${component}/examples/variants.tsx`]
+  const Demo = DEMO_MODULES[`/src/catalog/react/components/${component}/examples/variants.tsx`]
   if (!Demo) {
-    throw new Error(`[variant-bridge] 缺少 catalog/components/${component}/examples/variants.tsx`)
+    throw new Error(`[variant-bridge] 缺少 catalog/react/components/${component}/examples/variants.tsx`)
   }
 
   return (

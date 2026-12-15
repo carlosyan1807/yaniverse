@@ -29,7 +29,7 @@ pnpm --filter @yaniverse/react build
 
 CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建产物（提取时读取 recipe 与类型），跑它之前要先完成上面的构建。
 
-`gen:docs` 从 `@yaniverse/react` 源码提取每个组件的 props（typedoc 中间产物在 `apps/docs/.cache/typedoc.gen.json`，不进 git）与 variants（recipe 运行时），产出 `src/catalog/components/<name>/react.json`。同目录下的 `overrides.<lang>.yaml` 是人工覆盖层：来自 ark 的英文注释（`asChild` 一类）、以及 data 属性清单按 part 写在里面，运行时与 `react.json` 合并——两个文件都不被改写。YAML 头部的 `# yaml-language-server: $schema=` 让编辑器能按 `src/catalog/schema/components.json` 补全和查错。改了组件源码或新增组件后跑一次。
+`gen:docs` 从 `@yaniverse/react` 源码提取每个组件的 props（typedoc 中间产物在 `apps/docs/.cache/typedoc.gen.json`，不进 git）与 variants（recipe 运行时），产出 `src/catalog/react/components/<name>/react.json`。同目录下的 `overrides.<lang>.yaml` 是人工覆盖层：来自 ark 的英文注释（`asChild` 一类）、以及 data 属性清单按 part 写在里面，运行时与 `react.json` 合并——两个文件都不被改写。YAML 头部的 `# yaml-language-server: $schema=` 让编辑器能按 `src/catalog/schema/components.json` 补全和查错。改了组件源码或新增组件后跑一次。
 
 `gen:timestamps` 只在本地产出 `src/catalog/timestamps.json`：按页面取 mdx、`react.json`、对应语言 `overrides.<lang>.yaml` 的 git 最后时间（工作区有改动按当前时间），构建期只读清单，不在 CI/CF 的浅 clone 里算历史。CI 继续只跑 `gen:docs`；提交前用 `gen:docs:local` 或只跑 `gen:timestamps`。
 
@@ -43,7 +43,7 @@ apps/docs/
 ├── ec.config.mjs              # Expressive Code：codeblocks 插件 + 配色对齐
 ├── scripts/
 │   ├── check-docs.ts          # 构建前检查入口（lib/checks/ 下逐项登记）
-│   ├── generate-docs-data.ts  # typedoc JSON → catalog/components/<name>/react.json
+│   ├── generate-docs-data.ts  # typedoc JSON → catalog/react/components/<name>/react.json
 │   ├── generate-icons.ts      # docs 清单 → react generateIconSet 薄入口
 │   ├── lib/                   # 生成器实现段（导航 / 类型串 / recipe 轴 / props / part / 覆盖层校验）
 │   │   └── checks/            # 构建前检查实现（satteri-version / i18n）

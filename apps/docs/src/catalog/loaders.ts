@@ -16,20 +16,20 @@ import { parse as parseYaml } from 'yaml'
 
 import type { ComponentApi, ComponentDoc, ComponentOverrides } from './types.ts'
 
-const apiModules = import.meta.glob<ComponentApi>('/src/catalog/components/*/react.json', {
+const apiModules = import.meta.glob<ComponentApi>('/src/catalog/react/components/*/react.json', {
   eager: true,
   import: 'default',
 })
 
-const overrideModules = import.meta.glob('/src/catalog/components/*/overrides.*.yaml', {
+const overrideModules = import.meta.glob('/src/catalog/react/components/*/overrides.*.yaml', {
   eager: true,
   query: '?raw',
   import: 'default',
 })
 
-/** glob 键是构建期绝对路径（`/src/catalog/components/chip/react.json`），按目录段定位。 */
+/** glob 键是构建期绝对路径（`/src/catalog/react/components/chip/react.json`），按目录段定位。 */
 function findModule<T>(modules: Record<string, T>, component: string, suffix: string): T | undefined {
-  const marker = `/catalog/components/${component}/`
+  const marker = `/catalog/react/components/${component}/`
   for (const [key, value] of Object.entries(modules)) {
     if (key.includes(marker) && key.endsWith(suffix)) return value
   }

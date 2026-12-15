@@ -25,10 +25,10 @@ import type { ComponentApi, ComponentOverrides } from '../../src/catalog/types.t
  * 这是唯一「写死在注释里、gen 管不着」的路径——目录一搬（`api-meta/` → `catalog/`）就会静默
  * 失效，编辑器不报错、只是不再补全。所以在这里核一次，漂移即失败。
  */
-const SCHEMA_DIRECTIVE = '# yaml-language-server: $schema=../../schema/components.json'
+const SCHEMA_DIRECTIVE = '# yaml-language-server: $schema=../../../schema/components.json'
 
 /** 报错前缀：从仓库根算起的路径，便于终端里直接跳转 */
-const REPORT_ROOT = 'apps/docs/src/catalog/components'
+const REPORT_ROOT = 'apps/docs/src/catalog/react/components'
 
 /** react.json 里参与引用校验的两个索引 */
 interface ApiIndex {
@@ -53,7 +53,7 @@ function buildApiIndex(docs: ComponentApi[]): Map<string, ApiIndex> {
 /**
  * 覆盖层写错键名/写错引用在构建期就该炸，而不是等页面渲染出空白。
  *
- * @param outDir `src/catalog/components` 的绝对路径
+ * @param outDir `src/catalog/react/components` 的绝对路径
  * @param validLangs 合法语言后缀，来自 `content/i18n/*.json` 的文件名（Starlight 语言集合）
  */
 export function validateOverrides(outDir: string, validLangs: string[], docs: ComponentApi[]): void {
