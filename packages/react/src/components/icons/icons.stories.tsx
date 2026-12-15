@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 
 import * as Icons from '#/components/icons/index.ts'
 import { IconStar, Spinner } from '#/components/index.ts'
-import { StoryGrid, StorySection } from '#/stories/components/index.ts'
+import { StorySection } from '#/stories/components/index.ts'
 
 const meta = {
   component: IconStar,
@@ -30,14 +30,14 @@ export const Gallery = {
   parameters: { layout: 'padded' },
   render: () => (
     <StorySection description="生成组件全集（命名空间自跟进，新增图标自动入列）">
-      <StoryGrid columns={8}>
+      <div className="grid grid-cols-8 items-start gap-6">
         {gallery.map(([name, Icon]) => (
           <div key={name} className="flex flex-col items-center gap-1">
             <Icon className="size-6" />
             <span className="text-xs text-ink-dim">{name.replace(/^Icon/, '')}</span>
           </div>
         ))}
-      </StoryGrid>
+      </div>
     </StorySection>
   ),
 } satisfies Story

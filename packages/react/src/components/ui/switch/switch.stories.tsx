@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test'
 import { switchRecipe } from '@yaniverse/design/recipes'
 
 import { Switch } from '#/components/index.ts'
-import { StoryGrid, StorySection } from '#/stories/components/index.ts'
+import { StoryGrid, StoryRow, StorySection } from '#/stories/components/index.ts'
 import { getKeys } from '#/stories/utils.ts'
 
 const intentOptions = getKeys(switchRecipe.variants.intent)
@@ -35,18 +35,18 @@ export const Sizes = {
   parameters: { layout: 'padded' },
   render: (args) => (
     <StorySection description="intent × size 全矩阵（checkbox 尺寸矩阵同构）">
-      <StoryGrid columns={sizeOptions.length}>
-        {intentOptions.map((intent) =>
-          sizeOptions.map((size) => (
-            <Switch.Root key={`${size}-${intent}`} {...args} intent={intent} size={size} defaultChecked>
-              <Switch.Control>
-                <Switch.Thumb />
-              </Switch.Control>
-              <Switch.Label>启用推送</Switch.Label>
-            </Switch.Root>
-          )),
+      <StoryGrid
+        rows={intentOptions}
+        cols={sizeOptions}
+        renderCell={(intent, size) => (
+          <Switch.Root {...args} intent={intent} size={size} defaultChecked>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Switch.Label>启用推送</Switch.Label>
+          </Switch.Root>
         )}
-      </StoryGrid>
+      />
     </StorySection>
   ),
 } satisfies Story
@@ -98,7 +98,7 @@ export const WithoutVisibleLabel = {
   name: '无可见文案（sr-only Label）',
   render: () => (
     <StorySection description="icon-only：parts 拼装 + `Label` 的 `sr-only`——Ark machine 的 aria-labelledby 有真实落点；`aria-label` 落 root <label> 不成立（见 KB 0062）">
-      <StoryGrid columns={3}>
+      <StoryRow className="gap-6">
         {['斑马纹', '网格线', '撑满高度'].map((label) => (
           <Switch.Root key={label} defaultChecked>
             <Switch.Control>
@@ -107,7 +107,7 @@ export const WithoutVisibleLabel = {
             <Switch.Label className="sr-only">{label}</Switch.Label>
           </Switch.Root>
         ))}
-      </StoryGrid>
+      </StoryRow>
     </StorySection>
   ),
   play: async ({ canvasElement }) => {

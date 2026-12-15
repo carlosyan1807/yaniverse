@@ -5,7 +5,7 @@ import { expect, userEvent, within } from 'storybook/test'
 import { inputRecipe } from '@yaniverse/design/recipes'
 
 import { IconSearch, IconUser, Input, InputGroup } from '#/components/index.ts'
-import { StoryGrid, StorySection } from '#/stories/components/index.ts'
+import { StorySection } from '#/stories/components/index.ts'
 import { getKeys } from '#/stories/utils.ts'
 
 const variantOptions = getKeys(inputRecipe.variants.variant)
@@ -81,7 +81,7 @@ export const WithDecorations = {
 export const InGroup = {
   name: '在 InputGroup 中使用',
   render: (args) => (
-    <StoryGrid className="col-2">
+    <div className="grid grid-cols-2 items-start gap-6">
       <StorySection description="文本 addon 前后缀（域名 / 金额），组内 invalid 染色走 host 反查">
         <InputGroup>
           <InputGroup.Addon>
@@ -141,7 +141,7 @@ export const InGroup = {
           <Input label="组内让位" placeholder="无标签行" {...args} />
         </InputGroup>
       </StorySection>
-    </StoryGrid>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -229,7 +229,7 @@ export const Copyable = {
 export const States = {
   name: '状态：禁用/无效/只读/必填',
   render: (args) => (
-    <StoryGrid className="col-2">
+    <div className="grid grid-cols-2 items-start gap-6">
       <StorySection description="disabled / invalid / readOnly / required" className="w-64">
         {variantOptions.map((variant) => (
           <Fragment key={variant}>
@@ -243,7 +243,7 @@ export const States = {
       <StorySection description="readOnly 禁清空（改值）不禁复制（读行为）" className="w-64">
         <Input {...args} readOnly defaultValue="yaniverse" copyable clearable />
       </StorySection>
-    </StoryGrid>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

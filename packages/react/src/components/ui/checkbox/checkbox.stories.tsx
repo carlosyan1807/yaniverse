@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test'
 import { checkboxRecipe } from '@yaniverse/design/recipes'
 
 import { Checkbox } from '#/components/index.ts'
-import { StoryGrid, StorySection } from '#/stories/components/index.ts'
+import { StoryGrid, StoryRow, StorySection } from '#/stories/components/index.ts'
 import { getKeys } from '#/stories/utils.ts'
 
 const intentOptions = getKeys(checkboxRecipe.variants.intent)
@@ -29,15 +29,15 @@ export const Sizes = {
   parameters: { layout: 'padded' },
   render: (args) => (
     <StorySection description="intent × size 全矩阵（intent 外循环 × size 内循环）">
-      <StoryGrid columns={sizeOptions.length}>
-        {intentOptions.map((intent) =>
-          sizeOptions.map((size) => (
-            <Checkbox key={`${size}-${intent}`} {...args} intent={intent} size={size} defaultChecked>
-              订阅通知
-            </Checkbox>
-          )),
+      <StoryGrid
+        rows={intentOptions}
+        cols={sizeOptions}
+        renderCell={(intent, size) => (
+          <Checkbox {...args} intent={intent} size={size} defaultChecked>
+            订阅通知
+          </Checkbox>
         )}
-      </StoryGrid>
+      />
     </StorySection>
   ),
 } satisfies Story
@@ -47,15 +47,15 @@ export const Rounded = {
   parameters: { layout: 'padded' },
   render: (args) => (
     <StorySection description="rounded × intent 全矩阵（与尺寸矩阵同构）">
-      <StoryGrid columns={roundedOptions.length}>
-        {intentOptions.map((intent) =>
-          roundedOptions.map((rounded) => (
-            <Checkbox key={`${rounded}-${intent}`} {...args} intent={intent} rounded={rounded} defaultChecked>
-              订阅通知
-            </Checkbox>
-          )),
+      <StoryGrid
+        rows={intentOptions}
+        cols={roundedOptions}
+        renderCell={(intent, rounded) => (
+          <Checkbox {...args} intent={intent} rounded={rounded} defaultChecked>
+            订阅通知
+          </Checkbox>
         )}
-      </StoryGrid>
+      />
     </StorySection>
   ),
 } satisfies Story
@@ -134,7 +134,7 @@ export const WithoutVisibleLabel = {
   name: '无可见文案（sr-only Label）',
   render: () => (
     <StorySection description="icon-only：parts 拼装 + `Label` 的 `sr-only`——Ark machine 的 aria-labelledby 有真实落点；`aria-label` 落 root <label> 不成立（见 KB 0062）">
-      <StoryGrid columns={3}>
+      <StoryRow className="gap-6">
         {['全选当前页', '选择该行', '通知'].map((label) => (
           <Checkbox.Root key={label} defaultChecked>
             <Checkbox.Control>
@@ -143,7 +143,7 @@ export const WithoutVisibleLabel = {
             <Checkbox.Label className="sr-only">{label}</Checkbox.Label>
           </Checkbox.Root>
         ))}
-      </StoryGrid>
+      </StoryRow>
     </StorySection>
   ),
   play: async ({ canvasElement }) => {

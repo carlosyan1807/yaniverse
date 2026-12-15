@@ -28,19 +28,13 @@ export const Variants = {
   parameters: { layout: 'padded' },
   render: (args) => (
     <StorySection description="intent 外层 × variant 内层，描述取 variant/intent">
-      <StoryGrid columns={variantOptions.length}>
-        {intentOptions.map((intent) =>
-          variantOptions.map((variant) => (
-            <Callout
-              key={`${variant}-${intent}`}
-              {...args}
-              description={`${variant}/${intent}`}
-              intent={intent}
-              variant={variant}
-            />
-          )),
+      <StoryGrid
+        rows={intentOptions}
+        cols={variantOptions}
+        renderCell={(intent, variant) => (
+          <Callout {...args} description={`${variant}/${intent}`} intent={intent} variant={variant} />
         )}
-      </StoryGrid>
+      />
     </StorySection>
   ),
 } satisfies Story

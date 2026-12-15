@@ -54,7 +54,7 @@ export const Placement = {
     ] as const satisfies (TooltipPlacement | null)[]
     return (
       <StorySection description="十五方位九宫格（空位占位，hover 手动验收）">
-        <StoryGrid columns={3}>
+        <div className="grid grid-cols-3 gap-3">
           {placements.map((placement, index) =>
             placement ? (
               <Tooltip key={placement} {...args} positioning={{ placement }} content="✨提示内容">
@@ -66,7 +66,7 @@ export const Placement = {
               <div key={index} />
             ),
           )}
-        </StoryGrid>
+        </div>
       </StorySection>
     )
   },
@@ -77,17 +77,17 @@ export const Variants = {
   parameters: { layout: 'padded' },
   render: (args) => (
     <StorySection description="variant × intent 全矩阵">
-      <StoryGrid columns={intentOptions.length}>
-        {variantOptions.map((variant) =>
-          intentOptions.map((intent) => (
-            <Tooltip key={`${variant}-${intent}`} {...args} variant={variant} intent={intent} content="✨提示内容">
-              <Button variant="subtle" intent="neutral">
-                {variant}/{intent}
-              </Button>
-            </Tooltip>
-          )),
+      <StoryGrid
+        rows={variantOptions}
+        cols={intentOptions}
+        renderCell={(variant, intent) => (
+          <Tooltip {...args} variant={variant} intent={intent} content="✨提示内容">
+            <Button variant="subtle" intent="neutral">
+              {variant}/{intent}
+            </Button>
+          </Tooltip>
         )}
-      </StoryGrid>
+      />
     </StorySection>
   ),
 } satisfies Story
