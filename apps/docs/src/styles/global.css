@@ -136,8 +136,7 @@ site-search > button {
 
 /*
  * shiki 片段配色（components/code.astro）：产物只带 --shiki-light/--shiki-dark
- * 两个变量，此处按主题档位选边。data-theme 三档中 auto 跟系统偏好，
- * 与站点其余主题机制同规则。
+ * 两个变量，此处按 data-theme（Starlight 仅写 light/dark）选边。
  */
 [data-shiki] span {
   color: var(--shiki-light);
@@ -145,12 +144,6 @@ site-search > button {
 
 :root[data-theme="dark"] [data-shiki] span {
   color: var(--shiki-dark);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="auto"] [data-shiki] span {
-    color: var(--shiki-dark);
-  }
 }
 
 .expressive-code pre {
