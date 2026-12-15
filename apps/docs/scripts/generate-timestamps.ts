@@ -57,7 +57,7 @@ function localeLangOf(pageId: string): string {
   return locale
 }
 
-/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides。 */
+/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides + 示例源码。 */
 function sourcesFor(pageId: string, file: string): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
@@ -66,6 +66,12 @@ function sourcesFor(pageId: string, file: string): string[] {
   const sources = [file, resolve(componentDirectory, 'react.json')]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)
+  const examplesDir = resolve(componentDirectory, 'examples')
+  if (existsSync(examplesDir)) {
+    for (const entry of readdirSync(examplesDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith('.tsx')) sources.push(resolve(examplesDir, entry.name))
+    }
+  }
   return sources.filter((source) => existsSync(source))
 }
 

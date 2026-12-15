@@ -5,12 +5,6 @@ description: 选项卡，由 Root、List、Trigger、Content、Indicator 等部�
 
 import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
-import BasicDemo from '#/catalog/react/components/tabs/examples/basic.tsx'
-import basicSource from '#/catalog/react/components/tabs/examples/basic.tsx?raw'
-import DisabledDemo from '#/catalog/react/components/tabs/examples/disabled.tsx'
-import disabledSource from '#/catalog/react/components/tabs/examples/disabled.tsx?raw'
-import VerticalDemo from '#/catalog/react/components/tabs/examples/vertical.tsx'
-import verticalSource from '#/catalog/react/components/tabs/examples/vertical.tsx?raw'
 import VariantControls from '#/components/playground/variant-controls.astro'
 
 `Tabs` 把内容切成互斥的几屏，同一时刻只显示一屏。`Tabs.Trigger` 与 `Tabs.Content` 用 `value` 配对，`Tabs.Indicator` 负责滑动的选中指示器。
@@ -35,21 +29,15 @@ import { Tabs } from '@yaniverse/react/components'
 
 ### 基础用法
 
-<Example code={basicSource}>
-  <BasicDemo client:only="react" />
-</Example>
+<Example name="tabs-basic" />
 
 ### 禁用
 
-<Example code={disabledSource}>
-  <DisabledDemo client:only="react" />
-</Example>
+<Example name="tabs-disabled" />
 
 ### 垂直
 
-<Example code={verticalSource}>
-  <VerticalDemo client:only="react" />
-</Example>
+<Example name="tabs-vertical" />
 
 ## 变体
 

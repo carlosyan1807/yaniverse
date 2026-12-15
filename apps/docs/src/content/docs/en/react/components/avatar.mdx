@@ -5,10 +5,6 @@ description: 'Avatar with three-state loading and grouped overflow. Wraps @ark-u
 
 import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
-import BasicDemo from '#/catalog/react/components/avatar/examples/basic.tsx'
-import basicSource from '#/catalog/react/components/avatar/examples/basic.tsx?raw'
-import GroupDemo from '#/catalog/react/components/avatar/examples/group.tsx'
-import groupSource from '#/catalog/react/components/avatar/examples/group.tsx?raw'
 
 Avatar renders a user image with automatic fallback: nothing shows while the image loads, and when loading fails (or `src` is missing) the fallback content takes over immediately.
 
@@ -24,17 +20,13 @@ import { Avatar } from '@yaniverse/react/components'
 
 A single avatar: the image shows once loaded; initials stand in while loading fails or `src` is missing.
 
-<Example code={basicSource}>
-  <BasicDemo client:only="react" />
-</Example>
+<Example name="avatar-basic" />
 
 ### Grouped avatars
 
 `Avatar.Group` stacks child avatars horizontally so each one overlaps the previous; group variants are inherited by the children, and each child can still override them.
 
-<Example code={groupSource}>
-  <GroupDemo client:only="react" />
-</Example>
+<Example name="avatar-group" />
 
 ## API Reference
 

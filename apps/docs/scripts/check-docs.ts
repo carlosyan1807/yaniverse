@@ -1,3 +1,5 @@
+import { exampleManifestCheck } from './lib/checks/example-manifest.ts'
+import { exampleTextsCheck } from './lib/checks/example-texts.ts'
 import { i18nCheck } from './lib/checks/i18n.ts'
 import { satteriVersionCheck } from './lib/checks/satteri-version.ts'
 import type { DocsCheck } from './lib/checks/types.ts'
@@ -8,7 +10,7 @@ import type { DocsCheck } from './lib/checks/types.ts'
  * `build` 与 CI 都走这里，避免在 CI 里再复制一份 step——后者会漏掉 build 时才暴露的
  * 问题，也会让检查顺序分叉。
  */
-const checks = [satteriVersionCheck, i18nCheck] satisfies DocsCheck[]
+const checks = [satteriVersionCheck, i18nCheck, exampleManifestCheck, exampleTextsCheck] satisfies DocsCheck[]
 
 let failed = false
 for (const check of checks) {

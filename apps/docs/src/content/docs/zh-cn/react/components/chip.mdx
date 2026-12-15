@@ -5,8 +5,6 @@ description: 紧凑标签，可带关闭触发器。由 Root、Label、CloseTrig
 
 import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
-import BasicDemo from '#/catalog/react/components/chip/examples/basic.tsx'
-import basicSource from '#/catalog/react/components/chip/examples/basic.tsx?raw'
 import VariantControls from '#/components/playground/variant-controls.astro'
 
 Chip 用来展示紧凑的元信息 —— 状态、筛选、选中标记。由三个部件组成：
@@ -28,9 +26,7 @@ import { Chip } from '@yaniverse/react/components'
 
 三个部件齐用：Root 负责容器，Label 承载内容，CloseTrigger 点击移除。
 
-<Example code={basicSource}>
-  <BasicDemo client:only="react" />
-</Example>
+<Example name="chip-basic" />
 
 ## 变体
 

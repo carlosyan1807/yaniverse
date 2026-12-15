@@ -8,6 +8,8 @@ import { createDesignPlugin } from '@yaniverse/design/plugins/vite'
 
 import { DEFAULT_LOCALE, LOCALES } from './src/lib/locales.ts'
 import { apiSectionId } from './src/plugins/api-section-id.ts'
+import { exampleLoader } from './src/plugins/example-loader.ts'
+import { exampleManifest } from './src/plugins/example-manifest.ts'
 
 // https://astro.build/config
 export default defineConfig({
@@ -18,6 +20,9 @@ export default defineConfig({
   // Sätteri 是 Astro 7 的默认 markdown 处理器；旧的 `markdown.remarkPlugins` 已废弃。
   markdown: {
     processor: satteri({
+      // MDX 也继承这个处理器；示例加载器必须在 mdast 阶段把 `<Example name>`
+      // 展开成静态 island（remark 插件在 Sätteri 下不执行）。
+      mdastPlugins: [exampleLoader()],
       // API 段的段落标题（`## API 参考`）紧挨在 `<ComponentApi />` 前面，给它打固定的
       // `api-reference` 锚：两种语言共用，ToC 中间件靠它认出「这页有 API 段」。
       // part 标题与表格不走 markdown，由 components/api/component-api.astro 渲染。
@@ -70,6 +75,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [
+      exampleManifest(),
       // design 主题 token 生成：直接消费 Starlight 的 data-theme（light/dark resolved），
       // 不再维护 data-appearance 垫片——首屏 data-theme 由 ThemeProvider 的 inline 脚本设置，
       // color-scheme 与 @custom-variant dark 由插件按同一 selector 生成。

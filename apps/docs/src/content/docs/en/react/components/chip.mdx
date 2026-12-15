@@ -5,8 +5,6 @@ description: 'Compact tag with an optional close trigger. Composed of three part
 
 import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
-import BasicDemo from '#/catalog/react/components/chip/examples/basic.tsx'
-import basicSource from '#/catalog/react/components/chip/examples/basic.tsx?raw'
 import VariantControls from '#/components/playground/variant-controls.astro'
 
 Chips display compact metadata — statuses, filters, selections. Compose them from three parts:
@@ -28,9 +26,7 @@ import { Chip } from '@yaniverse/react/components'
 
 All three parts in play: Root is the container, Label carries the content, CloseTrigger removes on click.
 
-<Example code={basicSource}>
-  <BasicDemo client:only="react" />
-</Example>
+<Example name="chip-basic" />
 
 ## Variants
 

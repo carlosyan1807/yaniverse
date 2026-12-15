@@ -56,6 +56,7 @@ function loadOverrides(component: string, lang: string): ComponentOverrides | un
 export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrides | undefined): ComponentDoc {
   return {
     component: api.component,
+    examples: overrides?.examples ?? {},
     variants: api.variants.map((axis) => {
       const patch = overrides?.variants?.[axis.axis]
       return patch ? { ...axis, ...patch } : axis

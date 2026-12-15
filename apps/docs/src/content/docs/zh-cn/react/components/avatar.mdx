@@ -7,10 +7,6 @@ import ComponentApi from '#/components/api/component-api.astro'
 import Example from '#/components/playground/example.astro'
 import VariantControls from '#/components/playground/variant-controls.astro'
 
-import BasicDemo from '#/catalog/react/components/avatar/examples/basic.tsx'
-import basicSource from '#/catalog/react/components/avatar/examples/basic.tsx?raw'
-import GroupDemo from '#/catalog/react/components/avatar/examples/group.tsx'
-import groupSource from '#/catalog/react/components/avatar/examples/group.tsx?raw'
 
 Avatar 展示用户头像并自动兜底：图片加载期间什么都不渲染，加载失败（或没有 `src`）时 fallback 内容立即接管。
 
@@ -26,17 +22,19 @@ import { Avatar } from '@yaniverse/react/components'
 
 单张头像，加载完成显示图片，失败或缺失 `src` 时显示首字母。
 
-<Example code={basicSource}>
-  <BasicDemo client:only="react" />
-</Example>
+<Example name="avatar-basic" />
+
+### Fallback 形态
+
+`Fallback` 支持文本、图标或 emoji；首字母可用 `initials` 配置长度与分隔符，传 `false` 关闭。
+
+<Example name="avatar-fallback" />
 
 ### 头像组
 
 `Avatar.Group` 把子头像横向叠放，后一个盖在前一个上；组上的变体由子头像继承，子头像也能各自覆盖。
 
-<Example code={groupSource}>
-  <GroupDemo client:only="react" />
-</Example>
+<Example name="avatar-group" />
 
 ## 变体
 

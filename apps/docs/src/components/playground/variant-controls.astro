@@ -108,6 +108,6 @@ const axes = [
   </div>
 
   <Stage splitter={splitter} class={cn(splitter ? 'p-0' : 'px-4 py-6', stageClass)}>
-    <VariantBridge client:only="react" component={component} />
+    <VariantBridge client:load component={component} />
   </Stage>
 </div>

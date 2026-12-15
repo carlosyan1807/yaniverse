@@ -17,6 +17,7 @@
     "gen:docs:local": "pnpm gen:docs && pnpm gen:timestamps",
     "gen:timestamps": "tsx scripts/generate-timestamps.ts",
     "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts",
+    "gen:examples": "tsx scripts/generate-examples.ts",
     "check:docs": "tsx scripts/check-docs.ts"
   },
   "dependencies": {

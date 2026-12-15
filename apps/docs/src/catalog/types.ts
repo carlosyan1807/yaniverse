@@ -63,6 +63,9 @@ export interface ComponentDataAttr {
   description: string
 }
 
+/** 示例注解文案：示例名 → 示例内文案键 → 当前语言的文案。 */
+export type ComponentExampleTexts = Record<string, Record<string, string>>
+
 /**
  * 人工覆写（②层）。按 part 分段，逐字段浅覆盖。
  *
@@ -70,6 +73,8 @@ export interface ComponentDataAttr {
  * 改了等于新增一条而不是覆盖一条；`type` 来自 recipe 事实，不随文案覆写变化。
  */
 export interface ComponentOverrides {
+  /** 示例源码注释里 `{{key}}` 的文案；按示例名分组 */
+  examples?: ComponentExampleTexts
   parts?: Record<
     string,
     {
@@ -92,6 +97,7 @@ export interface ComponentDocPart extends ComponentApiPart {
 /** 合并后的整页数据（③层）。 */
 export interface ComponentDoc {
   component: string
+  examples: ComponentExampleTexts
   variants: ComponentVariantAxis[]
   parts: ComponentDocPart[]
 }

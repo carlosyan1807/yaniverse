@@ -11,9 +11,9 @@
 // 「全局脚本」（无顶层 import），才能容纳下面第 2 节的虚拟模块环境声明。`@types/react` 有
 // `export as namespace React`（UMD），全局命名空间与模块命名空间是同一实体，增强同样生效。
 //
-// 用途：`.mdx` 里的 island 标签（`<BasicDemo client:only="react" />`）此前报
-// 「类型 'IntrinsicAttributes' 上不存在属性 'client:only'」。
-// 代价：全局放开——`.tsx` 里写 `<Button client:only="react" />` 也不再报错。可接受。
+// 用途：`.mdx` 里的 island 标签（`<BasicDemo client:load />`）此前报
+// 「类型 'IntrinsicAttributes' 上不存在属性 'client:load'」。
+// 代价：全局放开——`.tsx` 里写 `<Button client:load />` 也不再报错。可接受。
 declare namespace React {
   namespace JSX {
     interface IntrinsicAttributes extends astroHTML.JSX.AstroComponentDirectives {}
