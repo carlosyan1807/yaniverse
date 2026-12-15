@@ -10,35 +10,32 @@ export type SelectParts = RecipeParts<typeof selectRecipe>
 export const selectRecipe = tv({
   defaultVariants: { variant: 'outline', size: 'md', rounded: 'md' },
   slots: {
-    // label 收敛 labelBase（原 mb-1 block text-ink-dim）：字色 dim→ink，间距改由
-    // root 的 flex gap-1 承担（= 原 mb-1 的 4px）。
     root: 'flex w-full flex-col gap-1',
     label: labelBase,
-    // 纯布局：相对定位锚（图标组浮层）+ 高度锚（Trigger h-full）。外观（边框/底/
-    // 圆角/环）全归 Trigger（整框顶满的行为件，环自画 pseudo，X 持焦天然不亮框）。
     control: [
-      'relative flex w-full items-center',
       '[--has-clear-trigger:0] [--has-indicator:0] [--trigger-gap:--spacing(7)]',
       'has-data-[part=indicator]:[--has-indicator:1] has-[[data-part=clear-trigger]:not([hidden])]:[--has-clear-trigger:1]',
+      'relative flex w-full items-center justify-end',
+      'disabled:dimmed',
+      'outline-2 -outline-offset-1 outline-transparent',
+      'not-data-[state=open]:data-invalid:outline-danger',
+      'not-data-[state=open]:data-invalid:outline-1',
+      'has-[[data-part=trigger]:focus-visible]:outline-edge-hover',
+      'data-invalid:has-[[data-part=trigger]:focus-visible]:outline-danger-hover',
+      'data-invalid:has-[[data-part=trigger]:focus-visible]:outline-2',
     ],
     trigger: [
-      'flex h-full w-full min-w-24 items-center gap-0.5',
-      'cursor-pointer rounded-md px-2',
+      'absolute inset-0 flex items-center gap-0.5',
+      'min-w-24 px-2',
+      'outline-none',
+      'cursor-pointer disabled:cursor-not-allowed',
       'pe-[calc(var(--trigger-gap)*var(--has-clear-trigger,0)+var(--trigger-gap)*var(--has-indicator,0))]',
-      'text-ink data-placeholder-shown:text-ink-dim',
-      field.faceState,
-      'data-invalid:outline-danger',
-      'data-invalid:outline-1',
-      'data-invalid:focus-visible:outline-2',
     ],
-    // 图标组浮层（chakra 同构）：absolute 脱离文档流（Trigger 参照物恒整框宽），
-    // 整体穿透，唯 X 恢复事件。Trigger 的 pe 由 `--has-*` 变量按图标实际存在与否
-    // 计算（`:not([hidden])` 守卫：zag 隐藏 X 时元素仍在 DOM，不判 hidden 会恒留位）。
-    indicatorGroup: 'pointer-events-none absolute inset-e-0 top-0 bottom-0 flex items-center gap-0.5 pe-2',
-    indicator: 'shrink-0 grow-0 text-neutral',
+    indicatorGroup: 'pointer-events-none absolute inset-e-0 top-0 bottom-0 flex items-center',
+    indicator: 'shrink-0 grow-0 pe-2 text-neutral not-data-[state=open]:data-invalid:text-danger',
     clearTrigger: [
-      // focusRing.pseudo.tight,
       field.trigger,
+      'z-1',
       'pointer-events-auto shrink-0 grow-0 rounded-full text-neutral hover:text-ink',
     ],
     // positioner 的 z-index 由 zag 以 inline 注入（`z-index: var(--z-index)`），recipe 不写
@@ -72,19 +69,25 @@ export const selectRecipe = tv({
     // rounded 只控触发框（trigger）；content/item 固定 md（见 listbox.ts 注）。
     /** 圆角，控制触发框边角的圆润程度。 */
     rounded: {
-      none: { trigger: 'rounded-none' },
-      xs: { trigger: 'rounded-xs' },
-      sm: { trigger: 'rounded-sm' },
-      md: { trigger: 'rounded-md' },
-      lg: { trigger: 'rounded-lg' },
-      xl: { trigger: 'rounded-xl' },
-      full: { trigger: 'rounded-full' },
+      none: { control: 'rounded-none' },
+      xs: { control: 'rounded-xs' },
+      sm: { control: 'rounded-sm' },
+      md: { control: 'rounded-md' },
+      lg: { control: 'rounded-lg' },
+      xl: { control: 'rounded-xl' },
+      full: { control: 'rounded-full' },
     },
     // 外观核走 input 盒子（缺省 outline，底 surface→canvas 一次性差，见 listbox.ts 注）。
     /** 样式变体，控制触发框的背景、边框与文字呈现。 */
     variant: {
-      outline: { trigger: field.box.outline },
-      subtle: { trigger: field.box.subtle },
+      outline: {
+        control: [field.box.outline, 'data-[state=open]:border-edge-hover'],
+        trigger: 'text-ink data-placeholder-shown:text-edge',
+      },
+      subtle: {
+        control: [field.box.subtle, 'data-[state=open]:bg-ui-hover'],
+        trigger: 'text-ink data-placeholder-shown:text-edge-hover',
+      },
     },
   },
 })
