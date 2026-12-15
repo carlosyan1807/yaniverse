@@ -1,0 +1,38 @@
+---
+title: Select
+description: 'A select component composed of sixteen parts — root, trigger, content, items and more.'
+---
+
+import ComponentApi from '#/components/api/component-api.astro'
+
+Options arrive as a collection: `Select.Item` takes the `item` object directly, so values, labels and grouping all live in the collection and the component just renders and handles interaction.
+
+```tsx
+import { Select } from '@yaniverse/react/components'
+
+<Select collection={fruits}>
+  <Select.Label>Fruit</Select.Label>
+  <Select.Control>
+    <Select.Trigger>
+      <Select.ValueText placeholder="Pick a fruit" />
+    </Select.Trigger>
+    <Select.IndicatorGroup>
+      <Select.ClearTrigger />
+      <Select.Indicator />
+    </Select.IndicatorGroup>
+  </Select.Control>
+  <Select.Content>
+    {fruits.items.map((item) => (
+      <Select.Item key={item.value} item={item}>
+        {item.label}
+      </Select.Item>
+    ))}
+  </Select.Content>
+</Select>
+```
+
+Compose only the parts you need: `ValueText` for the selected value, `ClearTrigger` only when clearing makes sense, and `ItemGroup` when the list is long enough to group.
+
+## API Reference
+
+<ComponentApi />

@@ -1,18 +1,135 @@
 ---
 /**
- * Starlight ThemeSelect 覆盖壳（构建期算好词条，React 芯接管交互）。
+ * Starlight ThemeSelect 覆盖件：结构复用官方 Select.astro，切换逻辑保留扩散圆。
  *
- * 官方 FOUC 防护（ThemeProvider 的 entry inline 脚本）不归本件管，
- * 首屏 data-theme 仍由官方落位；本件只接管切换控件本体。
- * 覆盖键自动接管桌面 header 与移动抽屉两处挂点。
+ * 为什么覆盖：官方 ThemeSelect.astro 的 onThemeChange 在 change 时同步写 data-theme，
+ * 扩散圆要求 startViewTransition 的 update 回调包住这次变更；从外部再挂监听器只能
+ * 事后响应、且注册顺序不可靠，因此只能覆盖组件。覆盖范围压到最小：
+ * - 模板只用官方 Select.astro（与 LanguageSelect 同一套 label / icon / caret 结构）；
+ * - 逻辑照官方同构（parseTheme / loadTheme / storeTheme / customElements.define），
+ *   唯一差异是把写 data-theme 包进 View Transition（动画在 global.css 的 theme-bloom）；
+ * - 初始值同步沿用官方 is:inline 脚本（避免 FOUC），外观统一在 global.css。
+ *
+ * base-select 定制与两个 select 的共享外观都在 global.css，本件不写样式。
  */
-import { ThemeSelect } from './theme-select.tsx'
+import { Icon } from '@astrojs/starlight/components'
+import Select from '@astrojs/starlight/components/Select.astro'
+
+const t = Astro.locals.t
 ---
 
-<ThemeSelect
-  client:load
-  accessibleLabel={Astro.locals.t('themeSelect.accessibleLabel')}
-  darkLabel={Astro.locals.t('themeSelect.dark')}
-  lightLabel={Astro.locals.t('themeSelect.light')}
-  autoLabel={Astro.locals.t('themeSelect.auto')}
-/>
+<starlight-theme-select>
+  <Select
+    label={t('themeSelect.accessibleLabel')}
+    options={[
+      { label: t('themeSelect.dark'), selected: false, value: 'dark' },
+      { label: t('themeSelect.light'), selected: false, value: 'light' },
+      { label: t('themeSelect.auto'), selected: true, value: 'auto' },
+    ]}
+    width="6.25em"
+  >
+    <Fragment slot="icon">
+      <Icon name="moon" class="sl-theme-icon-dark" />
+      <Icon name="sun" class="sl-theme-icon-light" />
+      <Icon name="laptop" class="sl-theme-icon-auto" />
+    </Fragment>
+  </Select>
+</starlight-theme-select>
+
+{/* 初始值同步：官方同款（Inlined to avoid FOUC），幂等，组件渲染两处也各输出一次。 */}
+<script
+  is:inline
+  set:html={`(() => {
+	const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+	if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+})();`}
+></script>
+
+<script>
+type Theme = 'auto' | 'dark' | 'light'
+
+const storageKey = 'starlight-theme'
+
+const parseTheme = (theme: unknown): Theme =>
+  theme === 'auto' || theme === 'dark' || theme === 'light' ? theme : 'auto'
+
+const loadTheme = (): Theme => parseTheme(typeof localStorage !== 'undefined' && localStorage.getItem(storageKey))
+
+function storeTheme(theme: Theme): void {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(storageKey, theme === 'light' || theme === 'dark' ? theme : '')
+  }
+}
+
+const getPreferredColorScheme = (): Theme => (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+
+const allSelects = (): NodeListOf<HTMLSelectElement> =>
+  document.querySelectorAll<HTMLSelectElement>('starlight-theme-select select')
+
+/** 直接同步主题状态（不带动画，供首挂载与降级路径使用）。 */
+function syncTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme === 'auto' ? getPreferredColorScheme() : theme
+  storeTheme(theme)
+  allSelects().forEach((select) => {
+    select.value = theme
+  })
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<unknown> }
+}
+
+/** 支持 View Transition 且未要求减少动效时，把主题变更包进 update 回调画扩散圆。 */
+function applyTheme(theme: Theme, point?: { x: number; y: number }): void {
+  const doc = document as ViewTransitionDocument
+  if (typeof doc.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    syncTheme(theme)
+    return
+  }
+  const root = document.documentElement
+  const prevX = root.style.getPropertyValue('--vt-x')
+  const prevY = root.style.getPropertyValue('--vt-y')
+  root.style.setProperty('--vt-x', `${point?.x ?? innerWidth / 2}px`)
+  root.style.setProperty('--vt-y', `${point?.y ?? innerHeight / 2}px`)
+  const transition = doc.startViewTransition(() => {
+    syncTheme(theme)
+  })
+  transition.finished.finally(() => {
+    if (prevX) root.style.setProperty('--vt-x', prevX)
+    else root.style.removeProperty('--vt-x')
+    if (prevY) root.style.setProperty('--vt-y', prevY)
+    else root.style.removeProperty('--vt-y')
+  })
+}
+
+// auto 档跟随系统色（圆心默认视口中心）。
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if (loadTheme() === 'auto') applyTheme('auto')
+})
+
+class StarlightThemeSelect extends HTMLElement {
+  constructor() {
+    super()
+    // 首挂载同步控件值与 data-theme（官方同款，无动画；首帧 data-theme 由 ThemeProvider 落位）。
+    syncTheme(loadTheme())
+    const select = this.querySelector('select')
+    if (!(select instanceof HTMLSelectElement)) return
+    // select 的 change 事件本身不带坐标，用前一次 pointerdown 的位置当扩散圆心。
+    select.addEventListener('pointerdown', (event) => {
+      if (event.clientX || event.clientY) select.dataset.vtOrigin = `${event.clientX},${event.clientY}`
+    })
+    select.addEventListener('change', (event) => {
+      if (!(event.currentTarget instanceof HTMLSelectElement)) return
+      const origin = select.dataset.vtOrigin?.split(',').map(Number) as [number, number] | undefined
+      const rect = select.getBoundingClientRect()
+      applyTheme(
+        parseTheme(event.currentTarget.value),
+        origin ? { x: origin[0], y: origin[1] } : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      )
+      delete select.dataset.vtOrigin
+    })
+  }
+}
+
+customElements.define('starlight-theme-select', StarlightThemeSelect)
+</script>

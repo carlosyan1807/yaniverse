@@ -55,6 +55,7 @@ const VariantPatch = z
  */
 export const OverridesSchema = z
   .object({
+    examples: z.record(z.string(), z.record(z.string(), z.string())).optional(),
     parts: z.record(z.string(), PartPatch).optional(),
     variants: z.record(z.string(), VariantPatch).optional(),
   })

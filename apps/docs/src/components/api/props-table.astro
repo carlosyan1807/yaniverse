@@ -2,68 +2,116 @@
 /**
  * 一个 part 的 props 表（构建期渲染，零客户端 JS）。
  *
- * mdx 里写 `<PropsTable part="Root" />`——组件名从路由 entry 的 id 推，
- * 数据来自 `react.json`（gen 提取）+ `overrides.<lang>.yaml`（人工覆写）的合并结果。
+ * 数据是 `component-api` → `part-api` 传下来的 `ComponentDocPart`（react.json + overrides
+ * 的合并结果）；本组件不解析路由、不加载 catalog，只把数据摊成单元格。
+ * 这里是「内容层」：决定每一格放什么（名字 + 标记、类型 code、默认值、描述 prose），
+ * 表格结构由 `#/components/ui/table.astro` 负责。
  *
- * 列固定四列：名字 / 类型 / 默认值 / 描述。
+ * 列固定三列：名字 / 默认值 / 类型+描述（同格上下堆叠）。
  *
- * 变体轴只出现在 `Root` 的表里（值域与默认值取自 recipe），并用 `variant` badge 标出来：
- * 别的 part 的类型面也继承了轴名，但语义上不生效，进表只会每个 part 重复一遍。
+ * 读者视角只有**一张 props 表**：变体轴也是 props（recipe 注入的「外观旋钮」），
+ * 与组件 props 一起按名字排序；轴行带 `isRecipeAxis` 标记，视觉怎么呈现由 name 单元格决定。
  *
- * `asChild` / `classNames` / `styles` 三项收进表尾折叠区——它们在每个组件上的语义
- * 完全相同，摊开只会把同一句话重复 N 遍。
+ * `asChild` / `classNames` / `styles` 等通用 prop 收进表尾折叠区——它们在每个组件上的
+ * 语义完全相同，摊开只会把同一句话重复 N 遍；名单在 `catalog/constants.ts` 维护。
  */
-import { loadComponentDoc } from '#/catalog/loaders.ts'
+import type { UtilityProp } from '#/catalog/constants.ts'
+import { isUtilityProp } from '#/catalog/constants.ts'
+import type { ComponentDocPart, ComponentVariantAxis } from '#/catalog/types.ts'
 
 import Table from '../ui/table.astro'
+import DefaultCell from './cells/default-cell.astro'
+import NameCell from './cells/name-cell.astro'
+import TypeDescCell from './cells/type-desc-cell.astro'
 
 interface Props {
-  /** part 名，即 `Component.Name` 的后半段：Root / Image / GroupCount */
-  part: string
+  /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
+  target: ComponentDocPart
+  /** 页面级变体轴：在 Root 上合成轴行，其余 part 不展示 */
+  variants: ComponentVariantAxis[]
 }
 
-const { part } = Astro.props
-const lang = Astro.locals.starlightRoute.lang
+const { target, variants } = Astro.props
 const t = Astro.locals.t
-const component = Astro.locals.starlightRoute.entry.id.split('/').at(-1) ?? ''
-const doc = loadComponentDoc(component, lang)
-const target = doc.parts.find((item) => item.name === part)
 
-if (!target) {
-  throw new Error(`[props-table] ${component} 没有 part「${part}」，可用：${doc.parts.map((p) => p.name).join(' / ')}`)
-}
+// 类型和描述同格，但表头是两个词条拼出来的：i18n 只提供名词，分隔符属于版面。
+const columns = [
+  { key: 'name', label: t('component.table.name'), width: '10rem' },
+  { key: 'default', label: t('component.table.default'), width: '8rem', nowrap: true },
+  {
+    key: 'typeDescription',
+    label: `${t('component.table.type')} / ${t('component.table.description')}`,
+  },
+]
 
-const columns = [{ key: 'name' }, { key: 'type', code: true }, { key: 'default', code: true }, { key: 'description' }]
+type Prop = (typeof target.props)[number]
 
-// 变体轴在语义上不是普通 prop（值域由 recipe 定、只在根上生效），用 badge 标出来，
-// 读者一眼能分出「调外观的旋钮」与「透传给元素/机器的参数」
-const axisNames = new Set(doc.variants.map((axis) => axis.axis))
+/** 变体轴只在承载 recipe 的 part（Root）上生效；别的 part 类型面也继承了轴名，但不生效。 */
+const axisRows =
+  target.name === 'Root'
+    ? variants.map((axis) => ({
+        sortName: axis.axis,
+        row: {
+          name: { Component: NameCell, props: { name: `\`${axis.axis}?\``, isRecipeAxis: true } },
+          // 轴默认值落盘是裸值；字符串字面量轴展示时补引号，boolean 轴保持代码文本
+          default: {
+            Component: DefaultCell,
+            props: {
+              value: axis.type.startsWith("'") && axis.defaultValue ? `'${axis.defaultValue}'` : axis.defaultValue,
+            },
+          },
+          typeDescription: {
+            Component: TypeDescCell,
+            props: { type: axis.type, description: axis.description },
+          },
+        },
+      }))
+    : []
 
-const toRow = (prop: (typeof target.props)[number]) => {
-  const isAxis = axisNames.has(prop.name)
-  // 轴行落盘的是裸值，展示时补引号；只对字符串字面量补（boolean 轴的 `true` 是代码文本）
-  const isStringLiteral = prop.type.startsWith("'")
-  return {
-    name: `\`${prop.name}${prop.optional ? '?' : ''}\``,
-    type: prop.type,
-    default: isAxis && isStringLiteral && prop.defaultValue ? `'${prop.defaultValue}'` : prop.defaultValue,
-    description: prop.description,
-    badge: isAxis ? ('variant' as const) : undefined,
-    since: prop.since,
-    deprecated: prop.deprecated,
-  }
-}
+const toPropRow = (prop: Prop) => ({
+  name: {
+    Component: NameCell,
+    props: {
+      name: `\`${prop.name}${prop.optional ? '?' : ''}\``,
+      since: prop.since,
+      deprecated: prop.deprecated,
+    },
+  },
+  default: { Component: DefaultCell, props: { value: prop.defaultValue } },
+  typeDescription: {
+    Component: TypeDescCell,
+    props: { type: prop.type, description: prop.description },
+  },
+})
 
-// 三项通用 prop 每个组件都有、语义完全相同，摊在每张表里只是把同一句话重复 N 遍。
-// 收进折叠区：要看的人点开就有，不看的版面干净。
-const UTILITY_PROPS = new Set(['asChild', 'classNames', 'styles'])
-const primaryRows = target.props.filter((prop) => !UTILITY_PROPS.has(prop.name)).map(toRow)
-const utilityRows = target.props.filter((prop) => UTILITY_PROPS.has(prop.name)).map(toRow)
+// 变体轴与组件 props 混排：读者扫表按名字找，不需要在「置顶枚举区」和「字母序区」之间跳。
+const primaryRows = [
+  ...axisRows,
+  ...target.props
+    .filter((prop) => !isUtilityProp(prop.name))
+    .map((prop) => ({ sortName: prop.name, row: toPropRow(prop) })),
+]
+  .sort((a, b) => a.sortName.localeCompare(b.sortName, 'en'))
+  .map((item) => item.row)
+
+// 通用 prop 的文案是横切面文案：gen 侧不落（见 `constants.ts`），默认取 i18n；
+// overrides 覆盖时合并值非空，优先展示覆盖值。
+const toUtilityRow = (prop: Prop & { name: UtilityProp }) => ({
+  ...toPropRow(prop),
+  typeDescription: {
+    Component: TypeDescCell,
+    props: { type: prop.type, description: prop.description || t(`component.props.${prop.name}`) },
+  },
+})
+
+// 常用组合/透传 props 收进折叠区：要看的人点开就有，不看的版面干净。
+const utilityRows = target.props
+  .filter((prop): prop is Prop & { name: UtilityProp } => isUtilityProp(prop.name))
+  .map(toUtilityRow)
 ---
 
 <Table
   columns={columns}
   rows={primaryRows}
-  collapsibleRows={utilityRows}
-  collapsibleLabel={t('component.props.utilities')}
+  collapsibleGroups={[{ label: t('component.props.utilities'), rows: utilityRows }]}
 />

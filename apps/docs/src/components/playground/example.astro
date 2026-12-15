@@ -2,8 +2,8 @@
 /**
  * 一条示例的完整呈现：舞台 + 操作条 + 源码区。
  *
- * 演示内容是调用方在 mdx 里挂入的 island（`client:only` / `client:visible`），
- * 外壳本身是服务端组件，零 hydration JS —— 只有内部 island 会下载 React。
+ * 演示内容是调用方在 mdx 里挂入的 React 组件；`Example` 加载器按 `mode`（默认 load）
+ * 注入 client 指令，先 SSR 再 hydrate。外壳本身是服务端组件，零 hydration JS。
  *
  * 舞台高度由内容决定（`Stage` 的 `min-h-48` 只是兜底），这里只给内边距。
  *
@@ -12,23 +12,54 @@
  * 不去改外壳的段间距。
  */
 import { Code } from '@astrojs/starlight/components'
+import type { PluginCollapsibleSectionsProps } from '@expressive-code/plugin-collapsible-sections'
+import type { PluginLineNumbersProps } from '@expressive-code/plugin-line-numbers'
 
 import { cn } from '@yaniverse/design/styling'
+import { isNotNil } from '@yaniverse/toolkit/predicate'
 
+import { loadComponentDoc } from '#/catalog/loaders.ts'
 import Stage from '#/components/playground/stage.astro'
+import { pageComponent } from '#/lib/api-sections.ts'
+import { localizeExampleSource } from '#/lib/examples/localize.ts'
+import { exampleSources } from '#/lib/examples/sources.ts'
+import type { ExampleMode, ExampleName } from '#/lib/examples/types.ts'
 
 type CodeProps = Parameters<typeof Code>[0]
 
-type Props = CodeProps & {
-  /** 演示内容：调用方挂入的 island（`client:only` / `client:visible`）。 */
+/**
+ * EC 插件提供的块级 props（`collapse` / `collapseStyle` / `showLineNumbers` 等）。
+ * Starlight 的 `CodeProps` 只覆盖基础字段，这些扩展在运行时经 `<Code>` 透传给
+ * Expressive Code；这里补进类型，让 mdx 之外的使用有提示。
+ */
+type ExpressiveCodeProps = Partial<PluginCollapsibleSectionsProps & PluginLineNumbersProps>
+
+type ExampleProps = Omit<CodeProps, 'code'> & {
+  /** 显式源码；与 `name` 同时给出时以它为准。 */
+  code?: string
+  /** 示例 id：由 MDX 示例加载器展开时保留，源码从 `lib/examples/sources.ts` 查。 */
+  name?: ExampleName
+  /** 演示岛的 hydration 模式；省略时加载器注入 `client:load`。 */
+  mode?: ExampleMode
+  /** 演示内容。 */
   children?: unknown
   /** 透传给 `Stage` 的类，用于内容对画布的特殊要求（`p-0`、`min-h-72`、`bg-surface-a`）。 */
   stageClass?: string
 }
 
-const { code, stageClass, ...rest } = Astro.props
+type Props = ExampleProps & ExpressiveCodeProps
+
+const { code, name, mode: _mode, stageClass, ...rest } = Astro.props
+const source = code ?? (name ? exampleSources[name] : undefined)
+const route = Astro.locals.starlightRoute
+const component = pageComponent(route)
+const example = name && component && name.startsWith(`${component}-`) ? name.slice(component.length + 1) : undefined
+const exampleTexts =
+  component && example ? (loadComponentDoc(component, route.lang).examples[example] ?? {}) : undefined
+const localizedSource =
+  source && exampleTexts && example ? localizeExampleSource(source, exampleTexts, name ?? example) : source
 const hasCodeSlot = Astro.slots.has('code')
-const shouldRenderCodeArea = !!code || hasCodeSlot
+const shouldRenderCodeArea = isNotNil(source) || hasCodeSlot
 ---
 
 <section class="not-content flex flex-col gap-2">
@@ -56,7 +87,14 @@ const shouldRenderCodeArea = !!code || hasCodeSlot
       data-example-code
       class="relative max-h-0 scrollbar-thin overflow-hidden rounded-lg border-0 border-seam transition-[max-height] data-expanded:max-h-min data-expanded:border">
       <slot name="code">
-        <Code class="**:[pre]:max-h-68 **:[pre]:overflow-y-auto **:[pre]:border-0" lang="tsx" code={code} {...rest} />
+        {isNotNil(localizedSource) && (
+          <Code
+            class="**:[pre]:max-h-68 **:[pre]:overflow-y-auto **:[pre]:border-0"
+            lang="tsx"
+            code={localizedSource}
+            {...rest}
+          />
+        )}
       </slot>
     </div>
   )}

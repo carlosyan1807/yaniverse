@@ -10,7 +10,7 @@
 
 import { pascalCase } from '@yaniverse/toolkit'
 
-import { displayName, readComment, typedocRoot } from './typedoc.ts'
+import { displayName, getTypedocRoot, readComment } from './typedoc.ts'
 
 /** 接口名 → part 名（ChipLabelProps → Label；ButtonProps → Root） */
 export function partName(iface: string, comp: string): string {
@@ -33,7 +33,7 @@ export interface PartComment {
 export function extractPartComment(comp: string, part: string): PartComment {
   const pascalComp = pascalCase(comp)
   const candidates = [`${pascalComp}${part}`, part === 'Root' ? pascalComp : part]
-  const module = typedocRoot.children.find((entry) => entry.name === comp)
+  const module = getTypedocRoot().children.find((entry) => entry.name === comp)
 
   for (const name of candidates) {
     const node = module?.children?.find((child) => child.name === name && child.kind !== 256)

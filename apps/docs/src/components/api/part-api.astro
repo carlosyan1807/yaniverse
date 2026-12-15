@@ -2,51 +2,32 @@
 /**
  * 一个 part 的 API 块：注释 + props 表 + data 属性表（构建期渲染，零客户端 JS）。
  *
- * 标题（`### Avatar.Root`）由 mdx 自己写，本组件不渲染任何 heading——
- * ToC 条目的顺序与措辞是编辑判断，而 `.astro` 里 push 的条目只能追加到页尾
- * （`injectChild` 按 depth 就近插入，但 `.astro` 执行时整棵树已建好）。
+ * 数据由 `component-api.astro` 传入（合并后的 `ComponentDocPart`）：本组件不解析路由、
+ * 不加载 catalog，只做编排；两张表同样只接收数据，视图与数据源彻底解耦。
  *
- * 三种用法：
- * - `<PartApi part="Root" />`           注释走默认：`overrides.<lang>.yaml` → `react.json`
- * - `<PartApi part="Root">自定义…</PartApi>`  子节点顶替整段注释
- * - `<PartApi part="Root" bare />`      只出两张表，不要注释
+ * 标题与 ToC 不在这里：`component-api.astro` 用 `<AnchorHeading>` 输出 `###`，
+ * `middlewares/component-api-toc.ts` 把同一批标题补进 ToC。本组件只负责标题下面的内容。
  */
-import { loadComponentDoc } from '#/catalog/loaders.ts'
+import type { ComponentDocPart, ComponentVariantAxis } from '#/catalog/types.ts'
 
 import Prose from '../ui/prose.astro'
 import DataAttrsTable from './data-attrs-table.astro'
 import PropsTable from './props-table.astro'
 
 interface Props {
-  /** 自定义注释：给了就用它顶替提取物里的 part 注释（mdx 原生 markdown 或 React 组件）。 */
-  children?: unknown
-  /** part 名，即 `Component.Name` 的后半段：Root / Image / GroupCount */
-  part: string
-  /** 只渲染两张表，跳过注释（适合用 mdx 原生 markdown 写注释的场景） */
-  bare?: boolean
+  /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
+  target: ComponentDocPart
+  /** 页面级变体轴：props 表在 Root 上把它们合成轴行 */
+  variants: ComponentVariantAxis[]
 }
 
-const { part, bare = false } = Astro.props
-const lang = Astro.locals.starlightRoute.lang
-const component = Astro.locals.starlightRoute.entry.id.split('/').at(-1) ?? ''
-const doc = loadComponentDoc(component, lang)
-const target = doc.parts.find((item) => item.name === part)
-
-if (!target) {
-  throw new Error(`[part-api] ${component} 没有 part「${part}」，可用：${doc.parts.map((p) => p.name).join(' / ')}`)
-}
-
-// 注释可能来自三处：mdx 子节点、overrides 覆盖、react.json 提取物。三处都空则不占位。
-// 元素 badge 不在这里输出：它由 Sätteri 插件挂到 `###` 标题行尾（part-element.astro）。
-const hasNote = Astro.slots.has('default') || target.description !== ''
+const { target, variants } = Astro.props
 ---
 
-{!bare && hasNote && (
+{target.description !== '' && (
   <div class="mb-4">
-    <slot>
-      <Prose class="text-ink-dim" text={target.description} />
-    </slot>
+    <Prose class="text-ink-dim" text={target.description} />
   </div>
 )}
-<PropsTable part={part} />
-<DataAttrsTable part={part} />
+<PropsTable target={target} variants={variants} />
+<DataAttrsTable target={target} />

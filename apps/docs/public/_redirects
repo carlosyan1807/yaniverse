@@ -1,0 +1,5 @@
+# Cloudflare Workers Static Assets 重定向规则。
+# 构建时复制到 dist 根；该文件本身不对外提供。
+# 根路径 → 默认语言（真正的 HTTP 301，替代 dist/index.html 的 meta refresh）。
+# Astro 侧的 redirects 配置仍保留：本地 dev / 非 CF 环境走它。
+/ /en/ 301

@@ -26,9 +26,9 @@
 /* @import "tailwindcss/preflight.css" layer(base); */
 /* @import "tailwindcss/theme.css" layer(theme); */
 /* @import "tailwindcss/utilities.css" layer(utilities); */
-/* design 全量：@theme token + custom variants + utilities（dist 聚合产物） */
+/* design 全量：@theme token + custom variants + utilities（dist 聚合产物；先 pnpm --filter @yaniverse/design build） */
 @import "../../../../packages/design/dist/styles/index.css";
-/* vite 插件生成的 palette 主题变量（data-appearance 双 selector） */
+/* vite 插件生成的 palette 主题变量（data-theme 双 selector） */
 @import "./design-theme.gen.css";
 
 /* class 扫描：react/design 源码树（recipe 类字面量在源码中） */
@@ -110,6 +110,10 @@ site-search > button {
     background-color: var(--sl-color-gray-7);
     color: var(--sl-color-text);
   }
+
+  &[data-open-modal] {
+    height: 36px;
+  }
 }
 
 @media (hover: hover) {
@@ -132,8 +136,7 @@ site-search > button {
 
 /*
  * shiki 片段配色（components/code.astro）：产物只带 --shiki-light/--shiki-dark
- * 两个变量，此处按主题档位选边。data-theme 三档中 auto 跟系统偏好，
- * 与站点其余主题机制同规则。
+ * 两个变量，此处按 data-theme（Starlight 仅写 light/dark）选边。
  */
 [data-shiki] span {
   color: var(--shiki-light);
@@ -141,12 +144,6 @@ site-search > button {
 
 :root[data-theme="dark"] [data-shiki] span {
   color: var(--shiki-dark);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="auto"] [data-shiki] span {
-    color: var(--shiki-dark);
-  }
 }
 
 .expressive-code pre {
@@ -199,9 +196,137 @@ site-search > button {
 }
 
 /*
- * 主题切换扩散圆：ThemeSelect 覆盖芯
- * （components/starlight/theme-select.tsx）走 View Transition API，
- * 点击坐标经 useViewTransition styleVars 写入 --vt-x/--vt-y 作圆心，
+ * header 的两个原生 select：主题（starlight-theme-select）与语言（starlight-lang-select）。
+ * 结构统一来自 Starlight 官方 Select.astro（label > .icon + select + .caret），两件内部
+ * 结构一致，所以按「一个组件」写：:is() 圈定两个宿主，其余规则全部嵌套其中。
+ *
+ * 渐进增强：Chrome 135+ / Safari 27 起支持 appearance: base-select，启用定制下拉面板与
+ * 选项样式（::picker(select)）；Firefox 等不支持时保持官方原生外观——原生 select 是
+ * replaced element，flex 与 text-align 都不作用于 UA 内部渲染，属平台限制，不能靠
+ * CSS 追平（若要求 Firefox 也居中，只能换成自定义组件）。
+ */
+:is(starlight-theme-select, starlight-lang-select) {
+  select {
+    cursor: pointer;
+    color: var(--color-ink-dim);
+
+    &:hover {
+      color: var(--color-ink);
+    }
+  }
+}
+
+@supports (appearance: base-select) {
+  :is(starlight-theme-select, starlight-lang-select) {
+    select {
+      appearance: base-select;
+      border-radius: 0.5rem;
+      /* 36px 只对可定制的 base-select 按钮生效；Firefox 原生 select 的高度必须由
+         padding + 行高自然决定（官方约 44.5px），强制 height 会让文本与绝对定位的
+         图标 / caret 垂直错位。 */
+      height: 36px;
+      /* Firefox 不支持 base-select：原生 select 是 replaced element，flex 只对
+         可定制的 base-select 按钮生效，因此布局放在 @supports 内（语义诚实）。 */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      /* 官方 label 内已有 .caret，隐藏 base-select 自动生成的箭头，避免双箭头。 */
+      &::picker-icon {
+        display: none;
+      }
+
+      &::picker(select) {
+        appearance: base-select;
+        border-radius: 0.5rem;
+        margin-top: 0.25rem;
+        padding: 0.25rem;
+        border: 1px solid var(--color-seam);
+        background-color: var(--color-surface);
+        color: var(--color-ink-dim);
+        box-shadow: var(--shadow-lg);
+
+        transition:
+          opacity 250ms ease,
+          transform 250ms ease;
+        transition-behavior: allow-discrete;
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      &:open {
+        outline: 1px solid var(--color-edge);
+      }
+    }
+
+    option {
+      display: flex;
+      justify-content: flex-start;
+      gap: 0.5rem;
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.375rem;
+      background-color: var(--color-surface);
+
+      &:not(:disabled) {
+        cursor: pointer;
+
+        &:hover {
+          background-color: var(--color-ui-hover);
+          color: var(--color-ink);
+        }
+      }
+
+      &::checkmark {
+        content: "";
+        display: inline-block;
+        margin-inline-start: auto;
+        order: 1;
+        width: 1em;
+        height: 1em;
+        --svg: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m5 12l5 5L20 7'%2F%3E%3C%2Fsvg%3E");
+        background-color: currentColor;
+        -webkit-mask-image: var(--svg);
+        mask-image: var(--svg);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+      }
+    }
+
+    @starting-style {
+      select::picker(select) {
+        opacity: 0;
+        /* picker 由 UA 自动决定向上/向下弹，CSS 拿不到方向，所以入场动画
+           必须方向中立：用中心缩放而不是 translateY（后者在向上弹时反向）。 */
+        transform: scale(0.9);
+      }
+    }
+  }
+}
+
+/* 主题三档图标显隐：官方 ThemeSelect 的 :has 规则移到全局（覆盖后组件内样式不生效）。 */
+starlight-theme-select {
+  &:has([value="dark"]:not(:checked)) .sl-theme-icon-dark,
+  &:has([value="light"]:not(:checked)) .sl-theme-icon-light,
+  &:has([value="auto"]:not(:checked)) .sl-theme-icon-auto {
+    display: none;
+  }
+}
+
+/*
+ * Chrome 的 base-select picker 打开时会做一次内部 scrollIntoView，滚动目标受
+ * scroll-padding-top 影响；Starlight 的 88px（为锚点跳转留出 fixed header 高度）
+ * 会让这次内部滚动把页面往回带一段（滚得越远带得越多）。picker 打开期间把
+ * scroll-padding-top 归零即可，关闭后自动恢复，不影响正常锚点跳转。
+ */
+:root:has(:is(starlight-theme-select, starlight-lang-select) select:open) {
+  scroll-padding-top: 0;
+}
+
+/*
+ * 主题切换扩散圆：ThemeSelect 覆盖件（components/starlight/theme-select.astro）的
+ * 模块脚本走 View Transition API，点击坐标经 --vt-x/--vt-y 写入作圆心，
  * new 快照以软边 mask 渐变（50px 羽化带）自圆心扩至全屏；
  * old 快照静止垫底。@property 注册使 --vt-radius 可参与动画。
  *
@@ -222,7 +347,7 @@ site-search > button {
   animation: theme-bloom 600ms ease-in forwards;
   mask-image: radial-gradient(
     circle at var(--vt-x) var(--vt-y),
-    black calc(var(--vt-radius) - 50px),
+    black calc(var(--vt-radius) - 80px),
     transparent var(--vt-radius)
   );
 }

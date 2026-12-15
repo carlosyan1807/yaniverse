@@ -1,0 +1,356 @@
+{
+  "component": "tabs",
+  "variants": [
+    {
+      "axis": "variant",
+      "type": "'line' | 'segment'",
+      "values": ["segment", "line"],
+      "defaultValue": "segment",
+      "description": "形态，控制滑块或线条指示器。"
+    },
+    {
+      "axis": "fit",
+      "type": "'content' | 'fill'",
+      "values": ["fill", "content"],
+      "defaultValue": "content",
+      "description": "触发器宽度分配，控制均分还是贴合内容。"
+    },
+    {
+      "axis": "indicatorFit",
+      "type": "'inset' | 'flush'",
+      "values": ["inset", "flush"],
+      "defaultValue": "inset",
+      "description": "指示器贴合方式，控制其与外框的相对尺寸。"
+    },
+    {
+      "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "尺寸，控制高度与字号。"
+    },
+    {
+      "axis": "rounded",
+      "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
+      "values": ["none", "sm", "md", "lg", "full"],
+      "defaultValue": "md",
+      "description": "圆角，控制列表、触发器与指示器的边角。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "activationMode",
+          "origin": "zag",
+          "type": "'manual' | 'automatic'",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The activation mode of the tabs. Can be `manual` or `automatic`\n- `manual`: Tabs are activated when clicked or press `enter` key.\n- `automatic`: Tabs are activated when receiving focus"
+        },
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "composite",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the tab is composite"
+        },
+        {
+          "name": "defaultValue",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The initial selected tab value when rendered.\nUse when you don't need to control the selected tab value."
+        },
+        {
+          "name": "deselectable",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the active tab can be deselected when clicking on it."
+        },
+        {
+          "name": "hideMode",
+          "origin": "ark",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "id",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "origin": "zag",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the tabs. Useful for composition."
+        },
+        {
+          "name": "lazyMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "loopFocus",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the keyboard navigation will loop from last tab to first, and vice versa."
+        },
+        {
+          "name": "navigate",
+          "origin": "zag",
+          "type": "(details: NavigateDetails) => void | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to navigate to the selected tab when clicking on it.\nUseful if tab triggers are anchor elements."
+        },
+        {
+          "name": "onFocusChange",
+          "origin": "zag",
+          "type": "(details: FocusChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Callback to be called when the focused tab changes"
+        },
+        {
+          "name": "onValueChange",
+          "origin": "zag",
+          "type": "(details: ValueChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Callback to be called when the selected/active tab changes"
+        },
+        {
+          "name": "orientation",
+          "origin": "zag",
+          "type": "'horizontal' | 'vertical'",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The orientation of the tabs. Can be `horizontal` or `vertical`\n- `horizontal`: only left and right arrow key navigation will work.\n- `vertical`: only up and down arrow key navigation will work."
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "translations",
+          "origin": "own",
+          "type": "Partial<TabsTranslations>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "unmountOnExit",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled selected tab value"
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "hideMode",
+          "origin": "ark",
+          "type": "HideMode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "lazyMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "unmountOnExit",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "origin": "ark",
+          "type": "UseTabsReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the tab"
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "element": "div",
+      "description": "内置滑块指示器。\n\n`asChild` 时不自动注入指示器，由调用方自行组合 `Tabs.Indicator`。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "indicator",
+          "origin": "own",
+          "type": "false | IndicatorProps",
+          "optional": true,
+          "defaultValue": "",
+          "description": "自定义指示器配置；`false` 关闭内置指示器。"
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the tab is disabled"
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "",
+          "description": "The value of the tab"
+        }
+      ]
+    }
+  ]
+}

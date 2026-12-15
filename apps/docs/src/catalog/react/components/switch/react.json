@@ -1,0 +1,216 @@
+{
+  "component": "switch",
+  "variants": [
+    {
+      "axis": "intent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "values": ["neutral", "primary", "info", "success", "warning", "danger"],
+      "defaultValue": "primary",
+      "description": "开关语义意图，控制选中态颜色。"
+    },
+    {
+      "axis": "size",
+      "type": "'md' | 'sm' | 'lg'",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "开关尺寸，控制轨道、滑块与文字大小。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "label",
+      "description": "自动注入隐藏原生输入，用于表单提交与可访问性。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "checked",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The controlled checked state of the switch"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the switch is disabled."
+        },
+        {
+          "name": "ids",
+          "origin": "zag",
+          "type": "ElementIds",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The ids of the elements in the switch. Useful for composition."
+        },
+        {
+          "name": "invalid",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "If `true`, the switch is marked as invalid."
+        },
+        {
+          "name": "label",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+        },
+        {
+          "name": "name",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The name of the input field in a switch\n(Useful for form submission)."
+        },
+        {
+          "name": "onCheckedChange",
+          "origin": "zag",
+          "type": "(details: CheckedChangeDetails) => void",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Function to call when the switch is clicked."
+        },
+        {
+          "name": "readOnly",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "Whether the switch is read-only"
+        },
+        {
+          "name": "required",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "If `true`, the switch input is marked as required,"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string | number",
+          "optional": true,
+          "defaultValue": "",
+          "description": "The value of switch input. Useful for form submission."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "label",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "ark",
+          "type": "UseSwitchReturn",
+          "optional": false,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Control",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Thumb",
+      "element": "span",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        }
+      ]
+    }
+  ]
+}

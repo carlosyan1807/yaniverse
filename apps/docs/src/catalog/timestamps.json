@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "pages": {
+    "en": "2026-12-08T20:01:04.000Z",
+    "en/getting-started/installation": "2026-12-08T20:01:04.000Z",
+    "en/react/components/avatar": "2026-12-15T11:16:29.348Z",
+    "en/react/components/button": "2026-12-15T08:45:57.933Z",
+    "en/react/components/chip": "2026-12-15T11:16:29.348Z",
+    "en/react/components/select": "2026-12-15T08:45:57.933Z",
+    "en/react/components/table": "2026-12-15T11:16:29.348Z",
+    "en/react/components/tabs": "2026-12-15T08:45:57.933Z",
+    "zh-cn": "2026-12-08T20:01:04.000Z",
+    "zh-cn/getting-started/installation": "2026-12-08T20:01:04.000Z",
+    "zh-cn/react/components/avatar": "2026-12-15T11:16:29.348Z",
+    "zh-cn/react/components/button": "2026-12-15T08:45:57.933Z",
+    "zh-cn/react/components/chip": "2026-12-15T11:16:29.348Z",
+    "zh-cn/react/components/select": "2026-12-15T08:45:57.933Z",
+    "zh-cn/react/components/table": "2026-12-15T11:16:29.348Z",
+    "zh-cn/react/components/tabs": "2026-12-15T11:16:29.348Z"
+  }
+}

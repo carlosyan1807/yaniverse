@@ -31,7 +31,6 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 12.21.0
           run_install: false
 
       - name: Setup Node.js
@@ -72,6 +71,11 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      # 文档站数据由源码提取，构建前重跑一次：线上数据永远跟源码一致，
+      # 仓库里的 react.json 只作为 diff/翻译待办信号（本地 gen 后提交）。
+      - name: Generate docs data
+        run: pnpm --filter @yaniverse/docs gen:docs
 
       - name: Build docs
         run: pnpm --filter @yaniverse/docs build

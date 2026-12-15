@@ -9,12 +9,16 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "pnpm check:docs && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "tsc --noEmit",
     "gen:docs": "typedoc && tsx scripts/generate-docs-data.ts && pnpm -w exec biome format --write apps/docs/src/catalog/",
-    "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts"
+    "gen:docs:local": "pnpm gen:docs && pnpm gen:timestamps",
+    "gen:timestamps": "tsx scripts/generate-timestamps.ts",
+    "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts",
+    "gen:examples": "tsx scripts/generate-examples.ts",
+    "check:docs": "tsx scripts/check-docs.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -40,7 +44,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "markdown-it": "^15.0.3",
     "shiki": "^4.6.1",
     "tailwindcss": "^4.3.5",
     "tsx": "catalog:tooling",

@@ -1,16 +1,21 @@
 {
   "app.copyright": "© 2026 Yaniverse.",
   "app.credit": "Built with {{astro}} & {{starlight}}",
-  "component.preview.showCode": "Show Code",
-  "component.preview.hideCode": "Hide Code",
+  "component.preview.showCode": "Show code",
+  "component.preview.hideCode": "Hide code",
   "component.table.name": "Name",
   "component.table.type": "Type",
   "component.table.default": "Default",
-  "component.table.noDefault": "No Default",
+  "component.table.noDefault": "No default",
   "component.table.description": "Description",
-  "component.table.attribute": "Data attribute",
-  "component.props.utilities": "Utility Props",
+  "component.table.recipeAxis": "Variant axis",
+  "component.table.attribute": "Data attributes",
+  "component.props.utilities": "Utility props",
   "component.stage.resizeLabel": "Resize panels",
-  "component.part.element.tooltip": "This part renders as <{{element}}> element.",
-  "component.part.element.none": "This part renders no DOM element."
+  "component.part.element.tooltip": "This part renders as a <{{element}}> element.",
+  "component.part.element.none": "This part renders no DOM element.",
+  "component.props.asChild": "Use the provided child element as the default rendered element, combining their `props` and behavior.",
+  "component.props.classNames": "An object keyed by child part names, overriding each child’s `className`.",
+  "component.props.styles": "An object keyed by child part names, overriding each child’s inline `style`.",
+  "expressiveCode.collapsedLines": "{lineCount} collapsed {lineCount;1=line;lines}"
 }

@@ -1,0 +1,67 @@
+---
+/**
+ * 组件 API 参考段：每个 part 的 `### 标题` + 注释 + 两张表（构建期渲染，零客户端 JS）。
+ *
+ * mdx 里只有一行 `<ComponentApi />`，内容全部来自 catalog（`react.json` + overrides）：
+ * - 标题与锚 id 走 `sectionsOf()`——与 ToC 中间件共用同一份数据，slug 不会两边各算一遍；
+ * - 标题用 Starlight 的 `<AnchorHeading>`，与 Markdown 标题同一套 wrapper / 锚链标记；
+ * - 标题下面是 `<PartApi>`（part 注释 + props 表 + data 属性表）。
+ *
+ * 为什么不在这里补 ToC：Starlight 的 `TwoColumnContent` 先渲染 right-sidebar（ToC）再渲染
+ * 正文，组件执行时 ToC 已经输出完了。补 ToC 与补 headings（锚点查重）都在
+ * `middlewares/component-api-toc.ts` 里做。
+ */
+import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro'
+
+import { loadComponentDoc } from '#/catalog/loaders.ts'
+import { API_SECTION_LEVEL, pageComponent, sectionsOf } from '#/lib/api-sections.ts'
+
+import PartApi from './part-api.astro'
+import PartElement from './part-element.astro'
+
+const route = Astro.locals.starlightRoute
+const t = Astro.locals.t
+const component = pageComponent(route)
+if (!component) {
+  throw new Error(`[component-api] 无法从路由 ${route.entry.id} 推导组件目录`)
+}
+const doc = loadComponentDoc(component, route.lang)
+const sections = sectionsOf(doc)
+const [first] = sections
+
+// 每个 section 对应的 part 数据在这里一次解析，向下传对象；视图不再自己加载 catalog。
+const items = sections.map((section) => {
+  const target = doc.parts.find((part) => part.name === section.part)
+  if (!target) {
+    throw new Error(`[component-api] ${component} 的 sections 与 parts 不一致：找不到「${section.part}」`)
+  }
+  return { section, target }
+})
+
+/** 元素标记的说明：挂在 h3 的 title 上，不经过 AnchorHeading 的 slot 文本 */
+function elementTitle(element: string | undefined): string | undefined {
+  if (!element) return undefined
+  return element === 'none' ? t('component.part.element.none') : t('component.part.element.tooltip', { element })
+}
+
+if (!first) {
+  throw new Error(`[component-api] catalog 里没有「${component}」的 parts，先跑 gen:docs`)
+}
+
+// 反向断言：ToC 中间件没跑（或没认出 API 段）时直接报错，不静默少一截目录/锚点查重。
+if (!route.headings.some((heading) => heading.slug === first.slug)) {
+  throw new Error(
+    `[component-api] ${route.entry.id} 的 API 段没有进 ToC——检查 routeMiddleware 是否注册了 component-api-toc`,
+  )
+}
+---
+
+{items.map(({ section, target }) => (
+  <>
+    <AnchorHeading level={API_SECTION_LEVEL} id={section.slug} title={elementTitle(section.element)}>
+      {section.title}
+      {section.element && <PartElement element={section.element} />}
+    </AnchorHeading>
+    <PartApi target={target} variants={doc.variants} />
+  </>
+))}

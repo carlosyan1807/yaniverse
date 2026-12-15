@@ -9,9 +9,14 @@
  * 提取物拿不到 zh 文案，覆写不知道源码里有什么。
  */
 
+/** prop 的声明来源：`own` = packages/react，其余为上游包。 */
+export type ComponentPropOrigin = 'own' | 'ark' | 'zag'
+
 /** 单个 prop 的提取事实（①层）。 */
 export interface ComponentProp {
   name: string
+  /** 声明来源（typedoc `sources[0].fileName`）：自有 / @ark-ui / @zag-js */
+  origin: ComponentPropOrigin
   /** 展示用类型串（`'sm' | 'md' | undefined` 这种） */
   type: string
   optional: boolean
@@ -28,6 +33,8 @@ export interface ComponentApiPart {
   name: string
   /** 渲染元素，来自源码 JSDoc 的 `@element`（`div` / `span` / `none` …）；未标注时缺省 */
   element?: string
+  /** 组件目录里的独立组件（不在 `Component` 的 Object.assign 装配体内，如 button 的 IconButton） */
+  standalone?: boolean
   /** part 级注释（组件 JSDoc；无独立 `.tsx` 的 part 取 registry 的 partComments）；空串表示源码没写 */
   description: string
   props: ComponentProp[]
@@ -36,6 +43,8 @@ export interface ComponentApiPart {
 /** recipe 变体轴（①层）。 */
 export interface ComponentVariantAxis {
   axis: string
+  /** 展示用类型串（typedoc 的轴静态类型：`boolean` / `'sm' | 'md'`） */
+  type: string
   values: string[]
   defaultValue: string
   description: string
@@ -44,7 +53,6 @@ export interface ComponentVariantAxis {
 /** react.json 的整体形态（①层）。 */
 export interface ComponentApi {
   component: string
-  form: 'custom' | 'ark'
   variants: ComponentVariantAxis[]
   parts: ComponentApiPart[]
 }
@@ -55,12 +63,18 @@ export interface ComponentDataAttr {
   description: string
 }
 
+/** 示例注解文案：示例名 → 示例内文案键 → 当前语言的文案。 */
+export type ComponentExampleTexts = Record<string, Record<string, string>>
+
 /**
  * 人工覆写（②层）。按 part 分段，逐字段浅覆盖。
  *
- * `name` / `axis` 不在可覆盖面内——它们是查找键，改了等于新增一条而不是覆盖一条。
+ * `name` / `axis` / variant 的 `type` 不在可覆盖面内——`name`/`axis` 是查找键，
+ * 改了等于新增一条而不是覆盖一条；`type` 来自 recipe 事实，不随文案覆写变化。
  */
 export interface ComponentOverrides {
+  /** 示例源码注释里 `{{key}}` 的文案；按示例名分组 */
+  examples?: ComponentExampleTexts
   parts?: Record<
     string,
     {
@@ -68,11 +82,11 @@ export interface ComponentOverrides {
       description?: string
       /** 整段提供：data 属性清单是人工创作的，没有「部分覆盖」的语义 */
       dataAttrs?: ComponentDataAttr[]
-      /** 逐字段覆盖：只写要改的键，其余沿用提取物 */
-      props?: Record<string, Partial<Omit<ComponentProp, 'name'>>>
+      /** 逐字段覆盖：只写要改的键，其余沿用提取物；来源是事实，不可覆盖 */
+      props?: Record<string, Partial<Omit<ComponentProp, 'name' | 'origin'>>>
     }
   >
-  variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis'>>>
+  variants?: Record<string, Partial<Omit<ComponentVariantAxis, 'axis' | 'type'>>>
 }
 
 /** 合并后的 part（③层）：提取事实 + 人工补的 data 属性。 */
@@ -83,7 +97,7 @@ export interface ComponentDocPart extends ComponentApiPart {
 /** 合并后的整页数据（③层）。 */
 export interface ComponentDoc {
   component: string
-  form: 'custom' | 'ark'
+  examples: ComponentExampleTexts
   variants: ComponentVariantAxis[]
   parts: ComponentDocPart[]
 }

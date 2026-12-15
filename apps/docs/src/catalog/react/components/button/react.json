@@ -1,0 +1,160 @@
+{
+  "component": "button",
+  "variants": [
+    {
+      "axis": "uppercase",
+      "type": "boolean",
+      "values": ["true", "false"],
+      "defaultValue": "true",
+      "description": "是否将文本转换为大写。"
+    },
+    {
+      "axis": "fullWidth",
+      "type": "boolean",
+      "values": ["true", "false"],
+      "defaultValue": "false",
+      "description": "是否占满父容器宽度。"
+    },
+    {
+      "axis": "intent",
+      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "values": ["neutral", "primary", "success", "warning", "danger", "info"],
+      "defaultValue": "primary",
+      "description": "语义意图，控制颜色方案与强调程度。"
+    },
+    {
+      "axis": "variant",
+      "type": "'subtle' | 'solid' | 'outline' | 'surface' | 'text' | 'ghost' | 'raised'",
+      "values": ["solid", "subtle", "surface", "outline", "ghost", "text", "raised"],
+      "defaultValue": "solid",
+      "description": "样式变体，控制背景、边框与文字呈现。"
+    },
+    {
+      "axis": "size",
+      "type": "'md' | 'xs' | 'sm' | 'lg'",
+      "values": ["xs", "sm", "md", "lg"],
+      "defaultValue": "md",
+      "description": "尺寸，控制高度、字号与内边距。"
+    },
+    {
+      "axis": "rounded",
+      "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
+      "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
+      "defaultValue": "md",
+      "description": "圆角，控制外框边角的圆润程度。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Root",
+      "element": "button",
+      "description": "支持前置/后置内容、加载态和可选涟漪效果；加载时保留可访问文本。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "isLoading",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "加载态。自动设置 `aria-busy` / `aria-disabled` 并强制 `disabled`；\n指示器占用 `loadingPosition` 位，其余内容保留。"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "前置内容（图标、徽标等）；自动隐藏于辅助技术。"
+        },
+        {
+          "name": "loadingIndicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<Spinner />`",
+          "description": "加载指示器；传 `null` 表示不显示指示器。"
+        },
+        {
+          "name": "loadingPosition",
+          "origin": "own",
+          "type": "'leading' | 'trailing'",
+          "optional": true,
+          "defaultValue": "'leading'",
+          "description": "加载指示器位置；指示器位原内容被替换，其余内容保留。"
+        },
+        {
+          "name": "ripple",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "是否启用涟漪效果；默认由按钮变体和全局配置决定。"
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "",
+          "description": "后置内容（图标、徽标等）；自动隐藏于辅助技术。"
+        }
+      ]
+    },
+    {
+      "name": "IconButton",
+      "element": "button",
+      "standalone": true,
+      "description": "方形、无内边距；行为与 Button 一致。不内置 Tooltip，\n请用 `Tooltip.Trigger asChild` 包裹本组件。",
+      "props": [
+        {
+          "name": "aria-label",
+          "origin": "own",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "",
+          "description": "图标按钮的可访问名。\n\nicon-only 按钮必须提供；`asChild` 时也可由命名宿主提供。\n两者都没有时，开发环境会提示。"
+        },
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": ""
+        },
+        {
+          "name": "isLoading",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "加载态。自动设置 `aria-busy` / `aria-disabled`，用指示器替换内容，\n并强制 `disabled`。"
+        },
+        {
+          "name": "loadingIndicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "`<Spinner />`",
+          "description": "加载指示器。"
+        },
+        {
+          "name": "ripple",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "",
+          "description": "是否启用涟漪效果；默认由按钮变体和全局配置决定。"
+        }
+      ]
+    }
+  ]
+}

@@ -64,27 +64,35 @@ const EXTRA_PREFIXES: Record<string, string[]> = {
   button: ['IconButton'],
 }
 
-const typedocJsonPath = path.resolve(import.meta.dirname, '../../.cache/typedoc.gen.json')
-if (!fs.existsSync(typedocJsonPath)) {
-  console.error('gen:docs 缺 .cache/typedoc.gen.json，先跑：pnpm --filter @yaniverse/docs exec typedoc')
-  process.exit(2)
+let typedocRootCache: { children: TdReflection[] } | undefined
+
+/**
+ * typedoc JSON 根（惰性；import 本模块不触发文件读取）。
+ * 只读一次、进程内缓存——gen 是单次批处理，重复解析 6MB JSON 没有收益。
+ */
+export function getTypedocRoot(): { children: TdReflection[] } {
+  if (typedocRootCache) return typedocRootCache
+  const file = path.resolve(import.meta.dirname, '../../.cache/typedoc.gen.json')
+  if (!fs.existsSync(file)) {
+    throw new Error('gen:docs 缺 .cache/typedoc.gen.json，先跑：pnpm --filter @yaniverse/docs exec typedoc')
+  }
+  typedocRootCache = JSON.parse(fs.readFileSync(file, 'utf-8')) as { children: TdReflection[] }
+  return typedocRootCache
 }
 
-export const typedocRoot = JSON.parse(fs.readFileSync(typedocJsonPath, 'utf-8')) as { children: TdReflection[] }
-
 /** typedoc.json entries → 组件清单（路径 …/components/ui/<name>/index.ts） */
-export const typedocComponents: string[] = (() => {
+export function getTypedocComponents(): string[] {
   const config = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../typedoc.json'), 'utf-8')) as {
     entryPoints: string[]
   }
   return config.entryPoints
     .map((entry) => entry.match(/components\/ui\/([^/]+)\/index\.ts$/)?.[1])
     .filter((name): name is string => Boolean(name))
-})()
+}
 
 /** 模块内按名字找接口（kind 256 = Interface；typedoc 多 entry 分组：模块名 = 组件名） */
 export function findInterface(modName: string, name: string): TdReflection {
-  const mod = typedocRoot.children.find((m) => m.name === modName)
+  const mod = getTypedocRoot().children.find((m) => m.name === modName)
   const hit = mod?.children?.find((c) => c.name === name && c.kind === 256)
   if (!hit) throw new Error(`gen:docs typedoc JSON 模块 ${modName} 未找到接口 ${name}`)
   return hit
@@ -96,7 +104,7 @@ export function findInterface(modName: string, name: string): TdReflection {
  * （`<Comp>Props` 在 `<Comp>RootProps` 同在时视为 root 的导出别名，不重复收）。
  */
 export function collectInterfaces(modName: string, comp: string): string[] {
-  const mod = typedocRoot.children.find((m) => m.name === modName)
+  const mod = getTypedocRoot().children.find((m) => m.name === modName)
   if (!mod) throw new Error(`gen:docs typedoc JSON 未找到模块 ${modName}`)
   // 接口名是 PascalCase，模块名是组件目录名——目录名可能是 kebab-case（item-content），
   // 必须转成全大写分词再拼，否则拼出 `Item-content` 对不上任何接口

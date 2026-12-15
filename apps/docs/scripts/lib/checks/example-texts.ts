@@ -1,0 +1,90 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
+
+import { parse as parseYaml } from 'yaml'
+
+import type { ComponentOverrides } from '#/catalog/types.ts'
+import { CATALOG_COMPONENTS_DIR, EXAMPLE_EXTENSION, EXAMPLES_DIR } from '#/lib/examples/constants.ts'
+import { exampleTextKeys } from '#/lib/examples/localize.ts'
+import { EXAMPLE_ROOTS, scanExamples } from '#/lib/examples/scan.ts'
+import { LOCALES } from '#/lib/locales.ts'
+
+import type { DocsCheck } from './types.ts'
+
+const DOCS_ROOT = resolve(import.meta.dirname, '../../..')
+const REPO_ROOT = resolve(DOCS_ROOT, '../..')
+const COMPONENTS_DIR = resolve(DOCS_ROOT, 'src', CATALOG_COMPONENTS_DIR)
+
+/** 读一个 overrides 文件里的 examples 字典；文件或字典不存在返回空。 */
+function readExamples(file: string): Record<string, Record<string, unknown>> {
+  if (!existsSync(file)) return {}
+  const parsed = (parseYaml(readFileSync(file, 'utf-8')) ?? {}) as ComponentOverrides
+  return (parsed.examples ?? {}) as Record<string, Record<string, unknown>>
+}
+
+function reportPath(file: string): string {
+  return relative(REPO_ROOT, file).split('\\').join('/')
+}
+
+export const exampleTextsCheck = {
+  name: 'example texts',
+  run() {
+    const errors: string[] = []
+    const entries = scanExamples()
+    const roots = new Map<string, string>(EXAMPLE_ROOTS.map((root) => [root.framework, root.directory]))
+    const examplesByComponent = new Map<string, Set<string>>()
+
+    for (const entry of entries) {
+      const examples = examplesByComponent.get(entry.component) ?? new Set<string>()
+      examples.add(entry.example)
+      examplesByComponent.set(entry.component, examples)
+
+      const root = roots.get(entry.framework)
+      if (!root) {
+        errors.push(`示例「${entry.name}」的 framework「${entry.framework}」没有对应扫描根`)
+        continue
+      }
+      const sourceFile = resolve(root, entry.component, EXAMPLES_DIR, `${entry.example}${EXAMPLE_EXTENSION}`)
+      const source = readFileSync(sourceFile, 'utf-8')
+      const keys = new Set(exampleTextKeys(source))
+      const sourceLabel = reportPath(sourceFile)
+
+      for (const locale of Object.values(LOCALES)) {
+        const overrideFile = resolve(COMPONENTS_DIR, entry.component, `overrides.${locale.lang}.yaml`)
+        const texts = readExamples(overrideFile)[entry.example] ?? {}
+        for (const key of keys) {
+          const value = texts[key]
+          if (typeof value !== 'string' || value.trim() === '') {
+            errors.push(
+              `${sourceLabel}: 示例「${entry.name}」的注解键「${key}」在 ${reportPath(overrideFile)} 中缺少文案`,
+            )
+          }
+        }
+        for (const key of Object.keys(texts)) {
+          if (!keys.has(key)) {
+            errors.push(`${reportPath(overrideFile)}: examples.${entry.example}.${key} 未被 ${sourceLabel} 引用`)
+          }
+        }
+      }
+    }
+
+    const components = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+    for (const component of components) {
+      const knownExamples = examplesByComponent.get(component) ?? new Set<string>()
+      for (const locale of Object.values(LOCALES)) {
+        const overrideFile = resolve(COMPONENTS_DIR, component, `overrides.${locale.lang}.yaml`)
+        const examples = readExamples(overrideFile)
+        for (const example of Object.keys(examples)) {
+          if (!knownExamples.has(example)) {
+            errors.push(`${reportPath(overrideFile)}: examples.${example} 不是组件「${component}」的示例`)
+          }
+        }
+      }
+    }
+
+    if (errors.length > 0) throw new Error([...new Set(errors)].join('\n'))
+  },
+} satisfies DocsCheck

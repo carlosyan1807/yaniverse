@@ -10,7 +10,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**/*.{ts,tsx,json,jsonc,css,yaml,yml,astro}", "!**/pnpm-lock.yaml"],
+    "includes": ["**/*.{ts,tsx,json,jsonc,css,yaml,yml,astro,mjs}", "!**/pnpm-lock.yaml"],
     "maxSize": 1048576
   },
   "html": {
