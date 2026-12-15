@@ -18,7 +18,7 @@ export function StorySection(props: StorySectionProps) {
   // items-start：子元素自然宽左对齐——flex item 会被 block 化（inline-flex→flex），
   // 缺省 stretch 会把触发器（如 Menu.Trigger）拉成全宽，进而带偏浮层箭头定位。
   return (
-    <section className={cn('flex flex-col items-start gap-4', className)} {...restProps}>
+    <section className={cn('flex min-w-80 flex-col items-start gap-4', className)} {...restProps}>
       {title || description ? (
         <div className="flex flex-col gap-1">
           {title ? <h3 className="text-sm font-medium text-ink">{title}</h3> : null}
@@ -37,25 +37,6 @@ export function StoryRow(props: StoryRowProps) {
 
   return (
     <div className={cn('flex flex-wrap items-start gap-8', className)} {...restProps}>
-      {children}
-    </div>
-  )
-}
-
-type GridProps = {
-  columns?: number
-}
-
-export type StoryGridProps = ComponentProps<'div'> & GridProps
-
-export function StoryGrid(props: StoryGridProps) {
-  const { columns = 2, children, className, style, ...restProps } = props
-
-  return (
-    <div
-      className={cn('grid items-start gap-6', className)}
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, max-content))`, ...style }}
-      {...restProps}>
       {children}
     </div>
   )

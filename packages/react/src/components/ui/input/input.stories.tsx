@@ -1,72 +1,45 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Fragment, useState } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 
-import { inputRecipe } from '@yaniverse/design/recipes'
+import { IconSearch, Input } from '#/components/index.ts'
+import preview from '#/stories/config/preview.ts'
 
-import { IconSearch, IconUser, Input, InputGroup } from '#/components/index.ts'
-import { StoryGrid, StorySection } from '#/stories/components/index.ts'
-import { getKeys } from '#/stories/utils.ts'
+import BasicExample from './examples/basic.tsx'
+import ClearableExample from './examples/clearable.tsx'
+import CompositeExample from './examples/composite.tsx'
+import ControlledExample from './examples/controlled.tsx'
+import CopyableExample from './examples/copyable.tsx'
+import InGroupExample from './examples/in-group.tsx'
+import RoundedExample from './examples/rounded.tsx'
+import SizesExample from './examples/sizes.tsx'
+import StatesExample from './examples/states.tsx'
+import TranslationsExample from './examples/translations.tsx'
+import VariantsExample from './examples/variants.tsx'
+import WithDecorationsExample from './examples/with-decorations.tsx'
 
-const variantOptions = getKeys(inputRecipe.variants.variant)
-const roundedOptions = getKeys(inputRecipe.variants.rounded)
-const sizeOptions = getKeys(inputRecipe.variants.size)
-
-const meta = {
+const meta = preview.meta({
   component: Input,
   args: { placeholder: '请输入…' },
-  parameters: { layout: 'centered' },
-} satisfies Meta<typeof Input>
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default = {
-  name: '基础用法',
+export const Basic = meta.story({
+  render: BasicExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const input = canvas.getByRole('textbox')
     await userEvent.type(input, 'hello')
     await expect(input).toHaveValue('hello')
   },
-} satisfies Story
+})
 
-export const Sizes = {
-  name: '尺寸',
-  render: (args) => (
-    <StorySection description="size 全档" className="w-64">
-      {sizeOptions.map((size) => (
-        <Input key={size} {...args} size={size} placeholder={`size: ${String(size)}`} />
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
+export const Sizes = meta.story({ render: SizesExample })
 
-export const Variants = {
-  name: '变体',
-  render: (args) => (
-    <StorySection description="variant 全档" className="w-64">
-      {variantOptions.map((variant) => (
-        <Input key={variant} {...args} variant={variant} placeholder={`variant: ${String(variant)}`} />
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
+export const Variants = meta.story({ render: VariantsExample })
 
-export const Rounded = {
-  name: '圆角',
-  render: (args) => (
-    <StorySection description="rounded 全档" className="w-64">
-      {roundedOptions.map((rounded) => (
-        <Input key={rounded} {...args} rounded={rounded} placeholder={`rounded: ${String(rounded)}`} />
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
+export const Rounded = meta.story({ render: RoundedExample })
 
-export const WithDecorations = {
-  name: '前后装饰',
+export const WithDecorations = meta.story({
   args: { copyable: true, clearable: true, leading: <IconSearch />, trailing: <span>⌘K</span>, placeholder: '搜索…' },
+  render: WithDecorationsExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // type-first（初始无值：clear 触发器不渲染，copy 空值禁）→ 输入后半套触发器联动
@@ -76,73 +49,10 @@ export const WithDecorations = {
     await expect(canvas.getByRole('button', { name: '清除' })).toBeEnabled()
     await expect(canvas.getByRole('button', { name: '复制' })).toBeEnabled()
   },
-} satisfies Story
+})
 
-export const InGroup = {
-  name: '在 InputGroup 中使用',
-  render: (args) => (
-    <StoryGrid className="col-2">
-      <StorySection description="文本 addon 前后缀（域名 / 金额），组内 invalid 染色走 host 反查">
-        <InputGroup>
-          <InputGroup.Addon>
-            <span>https://</span>
-          </InputGroup.Addon>
-          <Input {...args} placeholder="yoursite" />
-          <InputGroup.Addon align="inline-end">
-            <span>.com</span>
-          </InputGroup.Addon>
-        </InputGroup>
-        <InputGroup>
-          <InputGroup.Addon>
-            <span>$</span>
-          </InputGroup.Addon>
-          <Input {...args} invalid placeholder="0.00" />
-          <InputGroup.Addon align="inline-end">
-            <span>CNY</span>
-          </InputGroup.Addon>
-        </InputGroup>
-      </StorySection>
-      <StorySection description="触发器并组（clear/copy 与 icon addon 同框）+ 禁用组">
-        <InputGroup>
-          <InputGroup.Addon>
-            <IconSearch />
-          </InputGroup.Addon>
-          <Input {...args} defaultValue="yaniverse" clearable copyable placeholder="搜索内容" />
-        </InputGroup>
-        <InputGroup>
-          <InputGroup.Addon>
-            <span>https://</span>
-          </InputGroup.Addon>
-          <Input {...args} disabled placeholder="已停用域" />
-          <InputGroup.Addon align="inline-end">
-            <span>.com</span>
-          </InputGroup.Addon>
-        </InputGroup>
-      </StorySection>
-      <StorySection description="block-start 说明位（组内上下 append，多轴 addon）">
-        <InputGroup>
-          <InputGroup.Addon align="block-start">
-            <span>账号 ID（系统生成）</span>
-          </InputGroup.Addon>
-          <Input {...args} readOnly defaultValue="usr_9f27ac41" copyable placeholder="只读回显" />
-        </InputGroup>
-        <InputGroup>
-          <InputGroup.Addon align="block-start">
-            <span>访问令牌</span>
-          </InputGroup.Addon>
-          <Input {...args} copyable placeholder="暂无令牌" />
-        </InputGroup>
-      </StorySection>
-      <StorySection description="组内误传 label 时静默不入渲染树（组内 label 语义归外层）" className="w-64">
-        <InputGroup>
-          <InputGroup.Addon>
-            <IconUser />
-          </InputGroup.Addon>
-          <Input label="组内让位" placeholder="无标签行" {...args} />
-        </InputGroup>
-      </StorySection>
-    </StoryGrid>
-  ),
+export const InGroup = meta.story({
+  render: InGroupExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // 结构：addon 文本位持框在 group root 内（.com 取首个 inline-end 实例）
@@ -164,11 +74,11 @@ export const InGroup = {
     // 组内 label 让位断言
     await expect(canvas.queryByText('组内让位')).toBeNull()
   },
-} satisfies Story
+})
 
-export const Clearable = {
-  name: '可清空',
+export const Clearable = meta.story({
   args: { clearable: true, defaultValue: 'yaniverse', className: 'w-64' },
+  render: ClearableExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // 有值 → 触发器在；点击 → 值清空 + 触发器收起（无值不渲染）
@@ -178,20 +88,11 @@ export const Clearable = {
     await expect(input).toHaveValue('')
     await expect(canvas.queryByRole('button', { name: '清除' })).toBeNull()
   },
-} satisfies Story
+})
 
-export const Controlled = {
-  name: '受控',
+export const Controlled = meta.story({
   args: { clearable: true },
-  render: (args) => {
-    const [value, setValue] = useState('ABC')
-    return (
-      <StorySection description="受控值 + 输出">
-        <Input {...args} value={value} onChange={(event) => setValue(event.currentTarget.value)} />
-        <p className="text-sm text-ink-dim">当前值：{value}</p>
-      </StorySection>
-    )
-  },
+  render: ControlledExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // 输入事件 → setState → 值链同步（受控协议链；段落投影与 value 同源断言取元素面）
@@ -200,22 +101,11 @@ export const Controlled = {
     await userEvent.type(input, 'xyz')
     await expect(input).toHaveValue('ABCxyz')
   },
-} satisfies Story
+})
 
-export const Copyable = {
-  name: '可复制',
+export const Copyable = meta.story({
   args: { copyable: true, defaultValue: 'yaniverse' },
-  render: (args) => (
-    <StorySection description="复制到剪贴板" className="w-64">
-      <Input {...args} />
-      <Input.Root className="w-64">
-        <Input.Control>
-          <Input.Input defaultValue="yaniverse" />
-          <Input.CopyTrigger>{(isCopied) => <span>{isCopied ? '✔️' : '📄'}</span>}</Input.CopyTrigger>
-        </Input.Control>
-      </Input.Root>
-    </StorySection>
-  ),
+  render: CopyableExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // 值非空 → 触发器可用（click 断言跳过：clipboard 权限依环境，行为由 onCopy 调用方接）
@@ -224,46 +114,20 @@ export const Copyable = {
     await expect(copyButtons[0]?.disabled).toBe(false)
     await expect(copyButtons[1]?.disabled).toBe(false)
   },
-} satisfies Story
+})
 
-export const States = {
-  name: '状态：禁用/无效/只读/必填',
-  render: (args) => (
-    <StoryGrid className="col-2">
-      <StorySection description="disabled / invalid / readOnly / required" className="w-64">
-        {variantOptions.map((variant) => (
-          <Fragment key={variant}>
-            <Input {...args} variant={variant} disabled placeholder={`禁用 variant:${variant}`} />
-            <Input {...args} variant={variant} invalid placeholder={`无效 variant:${variant}`} />
-            <Input {...args} variant={variant} readOnly defaultValue="只读值" placeholder={`只读 variant:${variant}`} />
-            <Input {...args} variant={variant} required label={`必填 variant:${variant}`} />
-          </Fragment>
-        ))}
-      </StorySection>
-      <StorySection description="readOnly 禁清空（改值）不禁复制（读行为）" className="w-64">
-        <Input {...args} readOnly defaultValue="yaniverse" copyable clearable />
-      </StorySection>
-    </StoryGrid>
-  ),
+export const States = meta.story({
+  render: StatesExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByRole('textbox', { name: '必填 variant:outline' })).toBeRequired()
     const requiredLabel = canvas.getByText('必填 variant:outline')
     await expect(requiredLabel).toHaveAttribute('data-required', '')
   },
-} satisfies Story
+})
 
-export const Composite = {
-  name: '复合形态',
-  render: () => (
-    <Input.Root className="w-64" size="md">
-      <Input.Control>
-        <Input.Input placeholder="用户名" />
-        <Input.ClearTrigger />
-        <Input.CopyTrigger />
-      </Input.Control>
-    </Input.Root>
-  ),
+export const Composite = meta.story({
+  render: CompositeExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const input = canvas.getByRole('textbox')
@@ -271,23 +135,14 @@ export const Composite = {
     await expect(canvas.getByRole('button', { name: '清除' })).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: '复制' })).toBeInTheDocument()
   },
-} satisfies Story
+})
 
-export const Translations = {
-  name: '自定义文案',
-  render: () => (
-    <Input
-      className="w-72"
-      defaultValue="示例内容"
-      clearable
-      copyable
-      translations={{ clearTrigger: '清空内容', copyTrigger: '复制到剪贴板' }}
-    />
-  ),
+export const Translations = meta.story({
+  render: TranslationsExample,
   play: async ({ canvasElement }) => {
     const clear = within(canvasElement).getByRole('button', { name: '清空内容' })
     const copy = within(canvasElement).getByRole('button', { name: '复制到剪贴板' })
     await expect(clear).toBeInTheDocument()
     await expect(copy).toBeInTheDocument()
   },
-} satisfies Story
+})

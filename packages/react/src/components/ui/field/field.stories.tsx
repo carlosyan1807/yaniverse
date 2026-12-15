@@ -1,48 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
 
 import { Field } from '#/components/index.ts'
-import { StorySection } from '#/stories/components/index.ts'
+import preview from '#/stories/config/preview.ts'
 
-const meta = {
+import BasicExample from './examples/basic.tsx'
+import HorizontalExample from './examples/horizontal.tsx'
+
+const meta = preview.meta({
   component: Field,
-  parameters: { layout: 'centered' },
-} satisfies Meta<typeof Field>
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default = {
-  name: '基础用法',
-  render: (args) => (
-    <Field
-      {...args}
-      className="w-64"
-      label={
-        <>
-          邮箱
-          <Field.RequiredIndicator>*</Field.RequiredIndicator>
-        </>
-      }
-      hint="我们不会公开你的邮箱"
-      error="邮箱格式不正确">
-      <Field.Input placeholder="you@example.com" />
-    </Field>
-  ),
-} satisfies Story
-
-export const Horizontal = {
-  name: '横版（recipe 根自闭环）',
-  render: (args) => (
-    <StorySection description="横版两例：有 label / 无标签也钉第二列（控件一律第二列）" className="w-96">
-      <Field {...args} orientation="horizontal" label="邮箱" hint="我们不会公开你的邮箱" error="邮箱格式不正确">
-        <Field.Input placeholder="you@example.com" />
-      </Field>
-      <Field {...args} orientation="horizontal">
-        <Field.Input placeholder="无标签也钉第二列" aria-label="无标签输入" />
-      </Field>
-    </StorySection>
-  ),
+export const Basic = meta.story({ render: BasicExample })
+export const Horizontal = meta.story({
+  render: HorizontalExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // 横版定位收进 recipe 根：有无 label，控件一律第二列
@@ -60,4 +30,4 @@ export const Horizontal = {
       }
     }
   },
-} satisfies Story
+})

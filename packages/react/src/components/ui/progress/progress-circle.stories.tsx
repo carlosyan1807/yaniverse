@@ -1,37 +1,29 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
 
 import { progressRecipe } from '@yaniverse/design/recipes'
 
 import { Progress } from '#/components/index.ts'
-import { StoryRow, StorySection } from '#/stories/components/index.ts'
+import preview from '#/stories/config/preview.ts'
 import { getKeys } from '#/stories/utils.ts'
+
+import CircleBasicExample from './examples/circle-basic.tsx'
+import CircleIndeterminateExample from './examples/circle-indeterminate.tsx'
+import CircleIntentsExample from './examples/circle-intents.tsx'
+import CircleMinMaxExample from './examples/circle-min-max.tsx'
+import CircleSizesExample from './examples/circle-sizes.tsx'
+import CircleWithLabelExample from './examples/circle-with-label.tsx'
 
 const intentOptions = getKeys(progressRecipe.variants.intent)
 const sizeOptions = getKeys(progressRecipe.variants.size)
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Ui/Progress/Circular',
   component: Progress,
-  render: (args) => (
-    <Progress {...args}>
-      <Progress.CircleContainer>
-        <Progress.Circle>
-          <Progress.CircleTrack />
-          <Progress.CircleRange />
-        </Progress.Circle>
-        <Progress.ValueText />
-      </Progress.CircleContainer>
-    </Progress>
-  ),
-} satisfies Meta<typeof Progress>
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default = {
-  name: '基础用法',
+export const Basic = meta.story({
   args: { value: 42 },
+  render: CircleBasicExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // zag 把 progressbarProps 铺在 Track/Circle 主件上（connect 实证），role 元素即 circle 自身——经画布域断言
@@ -39,61 +31,24 @@ export const Default = {
     await expect(circles.length).toBe(1)
     await expect(canvas.queryByText('42%')).not.toBeNull()
   },
-} satisfies Story
-
-export const Sizes = {
-  name: '尺寸矩阵',
-  render: (args) => (
-    <StorySection description="size 全档（环直径档，行内底对齐）">
-      <StoryRow className="items-end">
-        {sizeOptions.map((size) => (
-          <Progress key={size} {...args} size={size} value={60}>
-            <Progress.CircleContainer>
-              <Progress.Circle>
-                <Progress.CircleTrack />
-                <Progress.CircleRange />
-              </Progress.Circle>
-              <Progress.ValueText />
-            </Progress.CircleContainer>
-          </Progress>
-        ))}
-      </StoryRow>
-    </StorySection>
-  ),
+})
+export const Sizes = meta.story({
+  render: CircleSizesExample,
   play: async ({ canvasElement }) => {
     const circles = canvasElement.querySelectorAll('[data-scope="progress"][data-part="circle"]')
     await expect(circles.length).toBe(sizeOptions.length)
   },
-} satisfies Story
-
-export const Intents = {
-  name: '意图',
-  render: (args) => (
-    <StorySection description="intent 全档（环形语义色）">
-      <StoryRow className="items-end">
-        {intentOptions.map((intent) => (
-          <Progress key={intent} {...args} intent={intent} value={60}>
-            <Progress.CircleContainer>
-              <Progress.Circle>
-                <Progress.CircleTrack />
-                <Progress.CircleRange />
-              </Progress.Circle>
-              <Progress.ValueText />
-            </Progress.CircleContainer>
-          </Progress>
-        ))}
-      </StoryRow>
-    </StorySection>
-  ),
+})
+export const Intents = meta.story({
+  render: CircleIntentsExample,
   play: async ({ canvasElement }) => {
     const ranges = canvasElement.querySelectorAll('[data-scope="progress"][data-part="circle-range"]')
     await expect(ranges.length).toBe(intentOptions.length)
   },
-} satisfies Story
-
-export const MinMax = {
-  name: '上下限',
+})
+export const MinMax = meta.story({
   args: { max: 30, min: 10, value: 20 },
+  render: CircleMinMaxExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const root = canvas.getByRole('progressbar')
@@ -101,11 +56,10 @@ export const MinMax = {
     await expect(root).toHaveAttribute('aria-valuemax', '30')
     await expect(root).toHaveAttribute('aria-valuenow', '20')
   },
-} satisfies Story
-
-export const Indeterminate = {
-  name: '不确定态',
+})
+export const Indeterminate = meta.story({
   args: { value: null },
+  render: CircleIndeterminateExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const root = canvas.getByRole('progressbar')
@@ -113,20 +67,5 @@ export const Indeterminate = {
     const range = root.querySelector('[data-scope="progress"][data-part="circle-range"]')
     await expect(range).not.toBeNull()
   },
-} satisfies Story
-
-export const WithLabel = {
-  name: '带标签',
-  render: (args) => (
-    <Progress {...args} value={72}>
-      <Progress.Label>上传进度</Progress.Label>
-      <Progress.CircleContainer>
-        <Progress.Circle>
-          <Progress.CircleTrack />
-          <Progress.CircleRange />
-        </Progress.Circle>
-        <Progress.ValueText />
-      </Progress.CircleContainer>
-    </Progress>
-  ),
-} satisfies Story
+})
+export const WithLabel = meta.story({ render: CircleWithLabelExample })

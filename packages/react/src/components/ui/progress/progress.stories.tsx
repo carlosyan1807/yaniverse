@@ -1,116 +1,36 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState } from 'react'
 import { expect, fireEvent, within } from 'storybook/test'
 
 import { progressRecipe } from '@yaniverse/design/recipes'
 
 import { Progress } from '#/components/index.ts'
-import { StorySection } from '#/stories/components/index.ts'
+import preview from '#/stories/config/preview.ts'
 import { getKeys } from '#/stories/utils.ts'
 
-const intentOptions = getKeys(progressRecipe.variants.intent)
-const sizeOptions = getKeys(progressRecipe.variants.size)
-const roundedOptions = getKeys(progressRecipe.variants.rounded)
-// tv 对 string key 混 false key 推导出 "static" | "animate" | "false"（字符串），直通即可
-const stripedOptions = getKeys(progressRecipe.variants.striped)
+import LinearBasicExample from './examples/linear-basic.tsx'
+import LinearIndeterminateExample from './examples/linear-indeterminate.tsx'
+import LinearIntentsExample from './examples/linear-intents.tsx'
+import LinearOnValueChangeExample from './examples/linear-on-value-change.tsx'
+import LinearRoundedExample from './examples/linear-rounded.tsx'
+import LinearSizesExample from './examples/linear-sizes.tsx'
+import LinearStripedExample from './examples/linear-striped.tsx'
+import LinearWithValueTextExample from './examples/linear-with-value-text.tsx'
+import LinearWithViewExample from './examples/linear-with-view.tsx'
 
-const meta = {
+const intentOptions = getKeys(progressRecipe.variants.intent)
+
+const meta = preview.meta({
   title: 'Components/Ui/Progress/Linear',
   component: Progress,
-  render: (args) => (
-    <Progress {...args}>
-      <Progress.Track>
-        <Progress.Range />
-      </Progress.Track>
-    </Progress>
-  ),
-} satisfies Meta<typeof Progress>
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default = {
-  name: '基础用法',
-  args: { value: 40 },
-} satisfies Story
-
-export const Intents = {
-  name: '意图',
-  render: (args) => (
-    <StorySection description="intent 全档（条形语义色）">
-      {intentOptions.map((intent) => (
-        <Progress key={intent} {...args} intent={intent} value={60}>
-          <Progress.Label>{intent}</Progress.Label>
-          <Progress.Track>
-            <Progress.Range />
-          </Progress.Track>
-        </Progress>
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
-export const Sizes = {
-  name: '尺寸矩阵',
-  render: (args) => (
-    <StorySection description="size 全档（轨道高度档）">
-      {sizeOptions.map((size) => (
-        <Progress key={size} {...args} size={size} value={60}>
-          <Progress.Label>{size}</Progress.Label>
-          <Progress.Track>
-            <Progress.Range />
-          </Progress.Track>
-        </Progress>
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
-
-export const Rounded = {
-  name: '圆角矩阵',
-  render: (args) => (
-    <StorySection description="rounded 全档">
-      {roundedOptions.map((rounded) => (
-        <Progress key={rounded} {...args} rounded={rounded} value={60}>
-          <Progress.Track>
-            <Progress.Range />
-          </Progress.Track>
-        </Progress>
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
-
-export const Striped = {
-  name: '条纹',
-  render: (args) => (
-    <StorySection description="striped static / animate / false（布尔 key 由字符串归一）">
-      {stripedOptions.map((striped) => (
-        <Progress key={String(striped)} {...args} striped={striped} value={60}>
-          <Progress.Label>{String(striped)}</Progress.Label>
-          <Progress.Track>
-            <Progress.Range />
-          </Progress.Track>
-        </Progress>
-      ))}
-    </StorySection>
-  ),
-} satisfies Story
-
-export const Indeterminate = {
-  name: '不确定态',
+export const Basic = meta.story({ args: { value: 40 }, render: LinearBasicExample })
+export const Intents = meta.story({ render: LinearIntentsExample })
+export const Sizes = meta.story({ render: LinearSizesExample })
+export const Rounded = meta.story({ render: LinearRoundedExample })
+export const Striped = meta.story({ render: LinearStripedExample })
+export const Indeterminate = meta.story({
   args: { value: null },
-  render: (args) => (
-    <StorySection description="value=null 不确定态 × intent">
-      {intentOptions.map((intent) => (
-        <Progress key={intent} {...args} defaultValue={null} intent={intent}>
-          <Progress.Label>{intent}</Progress.Label>
-          <Progress.Track>
-            <Progress.Range />
-          </Progress.Track>
-        </Progress>
-      ))}
-    </StorySection>
-  ),
+  render: LinearIndeterminateExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // zag progressbarProps 落 Track（connect 实证），意图矩阵 6 实例——全量断言（存量 getByRole 单取误用修正）
@@ -120,67 +40,12 @@ export const Indeterminate = {
       await expect(bar).toHaveAttribute('data-state', 'indeterminate')
     }
   },
-} satisfies Story
-
-export const WithValueText = {
-  name: '带数值文本',
-  render: (args) => (
-    <Progress {...args} value={72}>
-      <Progress.Label>上传进度</Progress.Label>
-      <Progress.ValueText />
-      <Progress.Track>
-        <Progress.Range />
-      </Progress.Track>
-    </Progress>
-  ),
-} satisfies Story
-
-export const WithView = {
-  name: '带视图切换',
-  render: (args) => (
-    <Progress {...args} value={45}>
-      <Progress.Label>下载中</Progress.Label>
-      <Progress.View state="loading" />
-      <Progress.Track>
-        <Progress.Range />
-      </Progress.Track>
-    </Progress>
-  ),
-} satisfies Story
-
-function OnValueChangeDemo(props: { value?: number | null | undefined }) {
-  const [v, setV] = useState(props.value ?? 0)
-
-  return (
-    <StorySection description="滑块拖动 → onValueChange 回写（play 断言 aria-valuenow 跟随）">
-      <input
-        aria-label="进度值"
-        max={100}
-        min={0}
-        type="range"
-        value={v}
-        onChange={(e) => {
-          const next = Number.parseInt(e.currentTarget.value, 10)
-          if (!Number.isNaN(next)) setV(next)
-        }}
-      />
-      <Progress
-        onValueChange={(details) => {
-          if (typeof details.value === 'number') setV(details.value)
-        }}
-        value={v}>
-        <Progress.Track>
-          <Progress.Range />
-        </Progress.Track>
-      </Progress>
-    </StorySection>
-  )
-}
-
-export const OnValueChange = {
-  name: '值变化监听',
+})
+export const WithValueText = meta.story({ render: LinearWithValueTextExample })
+export const WithView = meta.story({ render: LinearWithViewExample })
+export const OnValueChange = meta.story({
   args: { value: 0 },
-  render: ({ value }) => <OnValueChangeDemo value={value} />,
+  render: LinearOnValueChangeExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const root = canvas.getByRole('progressbar')
@@ -196,4 +61,4 @@ export const OnValueChange = {
     await new Promise((resolve) => setTimeout(resolve, 0))
     await expect(root).toHaveAttribute('aria-valuenow', '80')
   },
-} satisfies Story
+})

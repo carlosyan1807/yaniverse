@@ -42,7 +42,7 @@ function check(file: string, shouldHave: boolean): void {
 for (const file of walk(uiRoot)) {
   const path = relative(uiRoot, file)
   const isSkeleton = path === 'skeleton' || path.startsWith(`skeleton${sep}`)
-  const isTest = path.includes('__tests__') || /\.(stories|test)\.tsx$/.test(path)
+  const isTest = path.includes('__tests__') || path.includes(`examples${sep}`) || /\.(stories|test)\.tsx$/.test(path)
 
   if (isSkeleton) {
     check(file, false)

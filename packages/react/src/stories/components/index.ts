@@ -1,6 +1,6 @@
+export { DocsContainer } from './docs-container.tsx'
+export { StoryGrid, type StoryGridProps } from './story-grid.tsx'
 export {
-  StoryGrid,
-  type StoryGridProps,
   StoryRow,
   type StoryRowProps,
   StorySection,
