@@ -7,10 +7,10 @@ export type ChipVariantProps = VariantProps<typeof chipRecipe>
 export type ChipParts = RecipeParts<typeof chipRecipe>
 
 export const chipRecipe = tv({
-  defaultVariants: { variant: 'solid', rounded: 'full', intent: 'primary', size: 'md' },
+  defaultVariants: { variant: 'subtle', rounded: 'md', intent: 'neutral', size: 'md' },
   slots: {
-    root: 'inline-flex w-fit shrink-0 items-center justify-between gap-0.5 whitespace-nowrap',
-    label: '',
+    root: 'inline-flex w-fit shrink-0 items-center justify-between gap-0.5 font-medium whitespace-nowrap',
+    label: 'select-none',
     closeTrigger: [
       'shrink-0 cursor-pointer rounded-full text-ink-dim-a transition-colors select-none hover:text-ink-a disabled:cursor-not-allowed',
       focusRing.pseudo.tight,
@@ -37,9 +37,9 @@ export const chipRecipe = tv({
     },
     /** 尺寸，控制高度、字号与内边距。 */
     size: {
-      sm: { root: 'h-6 px-1 text-xs', label: 'px-1' },
-      md: { root: 'h-7 px-1.5 text-sm', label: 'px-1.5' },
-      lg: { root: 'h-8 px-2 text-base', label: 'px-2' },
+      sm: { root: 'px-1.5 py-0.5 text-xs', label: 'px-1' },
+      md: { root: 'px-2 py-0.5 text-sm', label: 'px-1.5' },
+      lg: { root: 'px-2.5 py-1 text-sm', label: 'px-2' },
     },
     /** 圆角，控制标签边角的圆润程度。 */
     rounded: {

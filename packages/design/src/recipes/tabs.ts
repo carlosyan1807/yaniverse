@@ -9,12 +9,12 @@ export type TabsParts = RecipeParts<typeof tabsRecipe>
 export const tabsRecipe = tv({
   defaultVariants: { variant: 'segment', size: 'md', rounded: 'md', fit: 'content', indicatorFit: 'inset' },
   slots: {
-    root: 'group/tabs flex gap-2 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:flex-row',
+    root: 'flex w-full gap-2 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:flex-row',
     // isolate：装饰层走 -z-1 垫底，需就地形成层叠上下文，否则负层会穿到祖先背景之下
     list: 'relative isolate flex w-full shrink-0 items-center transition-[padding,width,height] data-[orientation=vertical]:flex-col',
     indicator: 'pointer-events-none -z-1',
     trigger: [
-      'relative inline-flex items-center justify-center',
+      'relative inline-flex items-center justify-center gap-0.5',
       'cursor-pointer px-3 whitespace-nowrap',
       'transition-[color,width,height,flex-basis,padding] data-selected:text-ink',
       'data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full data-[orientation=vertical]:py-1.5',
@@ -22,7 +22,7 @@ export const tabsRecipe = tv({
       'disabled:dimmed',
     ],
     content: [
-      'w-full grow overflow-hidden',
+      'w-full grow overflow-hidden p-3',
       // '[--slide-distance:2em]',
       // 'data-[orientation=horizontal]:data-[state=open]:slide-in-from-right',
       // 'data-[orientation=horizontal]:data-[state=open]:fade-in',
@@ -38,7 +38,7 @@ export const tabsRecipe = tv({
       segment: {
         list: 'bg-ui p-1',
         indicator: 'h-(--height) w-(--width) rounded bg-canvas shadow dark:bg-edge',
-        trigger: 'text-ink-dim hover:text-ink',
+        trigger: 'text-ink-dim not-disabled:hover:text-ink',
       },
       line: {
         list: [
@@ -47,7 +47,7 @@ export const tabsRecipe = tv({
         ],
         indicator:
           'bg-primary data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--width) data-[orientation=vertical]:left-0 data-[orientation=vertical]:h-(--height) data-[orientation=vertical]:w-0.5',
-        trigger: 'text-ink-dim hover:text-ink data-selected:text-ink',
+        trigger: 'text-ink-dim not-disabled:hover:text-ink data-selected:text-ink',
       },
     },
     /** 触发器宽度分配，控制均分还是贴合内容。 */
