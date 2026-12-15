@@ -1,4 +1,4 @@
-import { isInteger } from '../predicate/is-integer.ts'
+import { isPositiveInteger } from '../predicate/is-positive-integer.ts'
 
 /**
  * 生成下一个安全正整数，越过 `Number.MAX_SAFE_INTEGER` 时回到 `0`。
@@ -16,7 +16,7 @@ import { isInteger } from '../predicate/is-integer.ts'
  * nextSafeInt(Number.MAX_SAFE_INTEGER) // 0
  */
 export function nextSafeInt(current = 0): number {
-  if (!isInteger(current) || current < 0) {
+  if (!isPositiveInteger(current, true)) {
     throw new Error(
       `[nextSafeInt] 参数无效：current 必须是非负整数，收到 ${String(current)}（类型：${typeof current}）`,
     )
