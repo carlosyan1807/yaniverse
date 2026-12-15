@@ -52,5 +52,15 @@ export default defineEcConfig({
       foreground: 'var(--sl-color-gray-4)',
       highlightForeground: 'var(--sl-color-text)',
     },
+    codeblocks: {
+      popoverBackground: 'var(--color-ui)',
+      popoverForeground: 'var(--color-ink)',
+      popoverBorder: 'var(--color-seam)',
+    },
+    codeblocksAnnotations: {
+      markerBackground: 'var(--color-info-seam)',
+      markerHoverBackground: 'var(--color-info-edge)',
+      markerForeground: 'var(--color-info-ink)',
+    },
   },
 })
