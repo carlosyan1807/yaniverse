@@ -1,6 +1,6 @@
 ---
 /**
- * 默认值单元格：有值走行内 code；无值显示横线（「没有默认值」是有意义的信息）。
+ * 默认值单元格：有值走行内 code；缺省显示横线（「没有默认值」是有意义的信息）。
  *
  * 由 table.astro 以动态组件方式渲染。
  */
@@ -8,15 +8,15 @@ import Icon from '../../icons/icon.astro'
 import Code from '../../ui/code.astro'
 
 interface Props {
-  /** 默认值文本；空串表示没有默认值 */
-  value: string
+  /** 默认值源码文本；缺省表示没有默认值 */
+  value?: string
 }
 
 const { value } = Astro.props
 const t = Astro.locals.t
 ---
 
-{value === '' ? (
+{value === undefined ? (
   <span class="text-(--sl-color-gray-4)" title={t('component.table.noDefault')}>
     <Icon name="tabler:minus" />
   </span>

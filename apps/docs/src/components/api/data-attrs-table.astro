@@ -11,6 +11,7 @@ import type { ComponentDocPart } from '#/catalog/types.ts'
 
 import Prose from '../ui/prose.astro'
 import Table from '../ui/table.astro'
+import NameCell from './cells/name-cell.astro'
 
 interface Props {
   /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
@@ -26,7 +27,7 @@ const columns = [
 ]
 
 const rows = target.dataAttrs.map((attr) => ({
-  attribute: { Component: Prose, props: { text: `\`${attr.attr}\`` } },
+  attribute: { Component: NameCell, props: { name: attr.attr } },
   description: { Component: Prose, props: { text: attr.description, class: 'text-ink-dim' } },
 }))
 ---

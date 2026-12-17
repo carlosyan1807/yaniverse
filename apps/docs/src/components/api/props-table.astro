@@ -52,14 +52,8 @@ const axisRows =
     ? variants.map((axis) => ({
         sortName: axis.axis,
         row: {
-          name: { Component: NameCell, props: { name: `\`${axis.axis}?\``, isRecipeAxis: true } },
-          // 轴默认值落盘是裸值；字符串字面量轴展示时补引号，boolean 轴保持代码文本
-          default: {
-            Component: DefaultCell,
-            props: {
-              value: axis.type.startsWith("'") && axis.defaultValue ? `'${axis.defaultValue}'` : axis.defaultValue,
-            },
-          },
+          name: { Component: NameCell, props: { name: axis.axis, optional: true, isRecipeAxis: true } },
+          default: { Component: DefaultCell, props: { value: axis.defaultValue } },
           typeDescription: {
             Component: TypeDescCell,
             props: { type: axis.type, description: axis.description },
@@ -72,7 +66,8 @@ const toPropRow = (prop: Prop) => ({
   name: {
     Component: NameCell,
     props: {
-      name: `\`${prop.name}${prop.optional ? '?' : ''}\``,
+      name: prop.name,
+      optional: prop.optional,
       since: prop.since,
       deprecated: prop.deprecated,
     },

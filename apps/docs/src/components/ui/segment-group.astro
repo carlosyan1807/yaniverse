@@ -52,7 +52,7 @@ interface OwnProps extends SegmentGroupVariantProps, Pick<RadioGroupProps, 'orie
   name?: string
   options: Option[]
   /** 初始选中值；不传则无选中。 */
-  defaultValue?: string
+  defaultValue?: string | undefined
 }
 
 type Props = OwnProps &

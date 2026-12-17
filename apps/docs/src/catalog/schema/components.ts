@@ -17,10 +17,10 @@ const PropPatch = z
   .object({
     type: z.string().optional(),
     optional: z.boolean().optional(),
-    defaultValue: z.string().optional(),
+    defaultValue: z.string().min(1).optional(),
     description: z.string().optional(),
-    since: z.string().optional(),
-    deprecated: z.string().optional(),
+    since: z.string().min(1).optional(),
+    deprecated: z.string().min(1).optional(),
   })
   .strict()
 
@@ -42,7 +42,7 @@ const PartPatch = z
 const VariantPatch = z
   .object({
     values: z.array(z.string()).optional(),
-    defaultValue: z.string().optional(),
+    defaultValue: z.string().min(1).optional(),
     description: z.string().optional(),
   })
   .strict()

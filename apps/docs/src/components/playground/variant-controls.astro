@@ -33,12 +33,69 @@ function literalUnion(type: string): string[] {
   return [...type.matchAll(/'((?:[^'\\]|\\.)*)'/g)].flatMap((match) => (match[1] ? [match[1]] : []))
 }
 
+/**
+ * 轴默认值源码字面量 → SegmentGroup 的 option key。
+ *
+ * `react.json` 里轴默认值统一是源码文本（`'md'` / `true` / `300`）；字符串去引号并还原
+ * 转义，布尔和数字原样作为 option key，与 `options[].value`（字符串）对齐。模板插值无法
+ * 静态还原成固定 option key，直接报错而不是静默不选中。
+ */
+function parseDefaultLiteral(code: string, where: string): string {
+  const trimmed = code.trim()
+  const quote = trimmed.at(0)
+
+  if (trimmed.length >= 2 && (quote === "'" || quote === '"' || quote === '`') && trimmed.endsWith(quote)) {
+    if (quote === '`' && trimmed.includes('${')) {
+      throw new Error(`[variant-controls] ${where} 的默认值不支持模板插值：${code}`)
+    }
+
+    return trimmed
+      .slice(1, -1)
+      .replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)/g, (_, seq: string) => {
+        switch (seq) {
+          case 'n':
+            return '\n'
+          case 'r':
+            return '\r'
+          case 't':
+            return '\t'
+          case 'b':
+            return '\b'
+          case 'f':
+            return '\f'
+          case 'v':
+            return '\v'
+          case '0':
+            return '\0'
+          case '\\':
+            return '\\'
+          case "'":
+            return "'"
+          case '"':
+            return '"'
+          case '`':
+            return '`'
+          default:
+            if (seq.startsWith('u{')) {
+              return String.fromCodePoint(Number.parseInt(seq.slice(2, -1), 16))
+            }
+            if (seq.startsWith('u') || seq.startsWith('x')) {
+              return String.fromCharCode(Number.parseInt(seq.slice(1), 16))
+            }
+            return `\\${seq}`
+        }
+      })
+  }
+
+  return trimmed
+}
+
 interface ExtraAxis {
   /** demo 根组件（`Root`）上的 prop 名；不在 Root 的 props 里会直接抛错 */
   prop: string
   /** 候选值；省略时从 prop 类型的字面量联合推导，推不出来则必填 */
   values?: string[]
-  /** 初始值。机器默认值提取不到（`react.json` 里一律空串），必须写清 */
+  /** 初始值（option key 原文）。机器默认值不在 recipe 轴里，提取不到，必须写清 */
   defaultValue: string
 }
 
@@ -83,10 +140,18 @@ const resolvedExtra = extra.map((axis) => {
   return { axis: axis.prop, values, defaultValue: axis.defaultValue }
 })
 
-const axes = [
-  ...doc.variants.map((axis) => ({ axis: axis.axis, values: axis.values, defaultValue: axis.defaultValue })),
-  ...resolvedExtra,
-]
+const recipeAxes = doc.variants.map((axis) => {
+  const defaultValue =
+    axis.defaultValue === undefined ? undefined : parseDefaultLiteral(axis.defaultValue, `${component}.${axis.axis}`)
+  if (defaultValue !== undefined && !axis.values.includes(defaultValue)) {
+    throw new Error(
+      `[variant-controls] ${component}.${axis.axis} 的默认值「${axis.defaultValue}」不在候选值（${axis.values.join(', ')}）里`,
+    )
+  }
+  return { axis: axis.axis, values: axis.values, defaultValue }
+})
+
+const axes = [...recipeAxes, ...resolvedExtra]
 ---
 
 <div data-astro-variant-controls data-astro-component={component} class="not-content flex w-full flex-col gap-4">
