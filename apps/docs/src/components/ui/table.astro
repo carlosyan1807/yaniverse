@@ -9,9 +9,12 @@
  * 折叠按组切 tbody：每个组先输出只含 toggle 行的 `<tbody>`，紧跟一个 `hidden` 的组
  * `<tbody>`。这样每组展开内容都紧挨自己的 toggle，且 toggle 的 `aria-controls` 有
  * 明确的唯一目标；支持任意多个折叠组（不预先合并成一张大表，列宽仍由整张表统一算）。
+ *
+ * 外观约定：横向溢出由外层 `overflow-x-auto` 容器兜底；单元格边框/内边距、表头字色等
+ * 仍沿用 Starlight `.sl-markdown-content` 内容区的表格规则（当前所有使用点都在内容区内）。
+ * 若离开内容区复用，需要由使用方自带对应视觉样式。
  */
 import { cn } from '@yaniverse/design/styling'
-import { isNotNil } from '@yaniverse/toolkit'
 
 import { uid } from '#/lib/uid.ts'
 
@@ -43,75 +46,82 @@ const hasRows = rows.length > 0 || groups.length > 0
 ---
 
 {hasRows && (
-  <table class={cn('table w-full border-collapse text-sm', tableClass)}>
-    {columns.some((column) => isNotNil(column.width)) && (
-      <colgroup>
-        {columns.map((column) => (
-          <col style={column.width ? `width: ${column.width}` : undefined} />
-        ))}
-      </colgroup>
-    )}
-    <thead>
-      <tr>
-        {columns.map((column) => (
-          <th
-            scope="col"
-            class={cn('text-xs tracking-wider text-neutral', column.nowrap && 'text-nowrap', thClass, column.thClass)}>
-            {column.label}
-          </th>
-        ))}
-      </tr>
-    </thead>
+  <div class="overflow-x-auto">
+    <table class={cn('table w-full border-collapse text-sm', tableClass)}>
+      {columns.some((column) => Boolean(column.width)) && (
+        <colgroup>
+          {columns.map((column) => (
+            <col style={column.width ? `width: ${column.width}` : undefined} />
+          ))}
+        </colgroup>
+      )}
+      <thead>
+        <tr>
+          {columns.map((column) => (
+            <th
+              scope="col"
+              class={cn(
+                'text-xs tracking-wider text-neutral',
+                column.nowrap && 'text-nowrap',
+                thClass,
+                column.thClass,
+              )}>
+              {column.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
 
-    {rows.length > 0 && (
-      <tbody>
-        {rows.map((row, index) => (
-          <TableRow columns={columns} row={row} class={rowClass?.(row, index)} tdClass={tdClass} />
-        ))}
-      </tbody>
-    )}
-
-    {groups.map((group) => (
-      <>
-        <tbody data-group-toggle>
-          <tr>
-            <td class="py-0" colspan={columns.length}>
-              <button
-                type="button"
-                class:list={[
-                  'group cursor-pointer ',
-                  'flex items-center gap-1',
-                  'w-full h-9 text-left',
-                  'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
-                ]}
-                data-row-toggle-btn
-                aria-controls={group.id}
-                aria-expanded="false">
-                <svg
-                  class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true">
-                  <path d="m9 18 6-6-6-6"></path>
-                </svg>
-                <span>{group.label}</span>
-                <span>({group.rows.length})</span>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-        <tbody id={group.id} data-group-body hidden class="hidden">
-          {group.rows.map((row, index) => (
+      {rows.length > 0 && (
+        <tbody>
+          {rows.map((row, index) => (
             <TableRow columns={columns} row={row} class={rowClass?.(row, index)} tdClass={tdClass} />
           ))}
         </tbody>
-      </>
-    ))}
-  </table>
+      )}
+
+      {groups.map((group) => (
+        <>
+          <tbody data-group-toggle>
+            <tr>
+              <td class="py-0" colspan={columns.length}>
+                <button
+                  type="button"
+                  class:list={[
+                    'group cursor-pointer ',
+                    'flex items-center gap-1',
+                    'w-full h-9 text-left',
+                    'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
+                  ]}
+                  data-row-toggle-btn
+                  aria-controls={group.id}
+                  aria-expanded="false">
+                  <svg
+                    class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                  <span>{group.label}</span>
+                  <span>({group.rows.length})</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tbody id={group.id} data-group-body hidden class="hidden">
+            {group.rows.map((row, index) => (
+              <TableRow columns={columns} row={row} class={rowClass?.(row, index)} tdClass={tdClass} />
+            ))}
+          </tbody>
+        </>
+      ))}
+    </table>
+  </div>
 )}
 
 <script>
