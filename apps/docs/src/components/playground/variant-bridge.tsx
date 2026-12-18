@@ -1,15 +1,37 @@
-import type { ComponentType } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import type { ComponentType, LazyExoticComponent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
-/** 组件名 → 变体舞台组件（catalog/react/components/<组件>/examples/variants.tsx 的默认导出） */
-const DEMO_MODULES = import.meta.glob('/src/catalog/react/components/*/examples/variants.tsx', {
-  eager: true,
-  import: 'default',
-}) as Record<string, ComponentType<Record<string, string>>>
+type DemoComponent = ComponentType<Record<string, string>>
+type DemoModule = { default: DemoComponent }
+
+/** 组件名 → 变体舞台组件的动态加载器（catalog/react/components/<组件>/examples/variants.tsx 的默认导出）。 */
+const DEMO_LOADERS = import.meta.glob<DemoModule>('/src/catalog/react/components/*/examples/variants.tsx')
+const lazyDemos = new Map<string, LazyExoticComponent<DemoComponent>>()
+
+function getDemo(component: string): LazyExoticComponent<DemoComponent> {
+  const cached = lazyDemos.get(component)
+  if (cached) return cached
+
+  const loader = DEMO_LOADERS[`/src/catalog/react/components/${component}/examples/variants.tsx`]
+  if (!loader) {
+    throw new Error(`[variant-bridge] 缺少 catalog/react/components/${component}/examples/variants.tsx`)
+  }
+
+  const Demo = lazy(loader)
+  lazyDemos.set(component, Demo)
+  return Demo
+}
+
+function isSameState(a: Record<string, string>, b: Record<string, string>): boolean {
+  const keys = Object.keys(a)
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key])
+}
 
 interface VariantBridgeProps {
   /** 组件名，与 catalog/react/components/<组件>/ 的目录名一致 */
   component: string
+  /** 服务端按合并后的轴默认值算出的初值，保证 SSR 首帧与控件选中值一致 */
+  initialState: Record<string, string>
 }
 
 /**
@@ -25,12 +47,13 @@ interface VariantBridgeProps {
  *   - 这里用 `closest('[data-docs-variant-controls]')` 锁定本实例容器，避免同页
  *     多个 playground 串台。
  *
- * 初始值从 DOM 读：SegmentGroup 把 `defaultValue` 渲染成 `<input checked>`，
- * 所以首帧不需要任何额外通道。
+ * 首帧初值由服务端从合并后的轴默认值算好，经 `initialState` 传入，SSR 直接以正确
+ * 轴值渲染；挂载后仍从 DOM collect 一次以兼容浏览器恢复选中态，值相同则不重渲染。
+ * 示例模块按组件动态 import，由 Vite 拆成独立 chunk，避免每页下载全部 demo。
  */
-export function VariantBridge({ component }: VariantBridgeProps) {
+export function VariantBridge({ component, initialState }: VariantBridgeProps) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const [state, setState] = useState<Record<string, string>>({})
+  const [state, setState] = useState<Record<string, string>>(initialState)
 
   useEffect(() => {
     const host = hostRef.current
@@ -52,7 +75,10 @@ export function VariantBridge({ component }: VariantBridgeProps) {
       return next
     }
 
-    setState(collect())
+    setState((prev) => {
+      const next = collect()
+      return isSameState(prev, next) ? prev : next
+    })
 
     const onChange = (event: Event) => {
       const detail = (event as CustomEvent<string | null>).detail
@@ -67,17 +93,16 @@ export function VariantBridge({ component }: VariantBridgeProps) {
     return () => container.removeEventListener('segment-group:change', onChange)
   }, [])
 
-  const Demo = DEMO_MODULES[`/src/catalog/react/components/${component}/examples/variants.tsx`]
-  if (!Demo) {
-    throw new Error(`[variant-bridge] 缺少 catalog/react/components/${component}/examples/variants.tsx`)
-  }
+  const Demo = getDemo(component)
 
   return (
     // `contents`：本层只是 `hostRef` 的锚点与 `closest()` 的起点，不参与布局。
     // 若写成 `flex items-center justify-center`，它会成为 Stage 的 flex item 并
     // shrink-to-fit（实测 202px vs stage 717px），示例再也撑不满画布。
     <div ref={hostRef} className="contents">
-      <Demo {...state} />
+      <Suspense fallback={null}>
+        <Demo {...state} />
+      </Suspense>
     </div>
   )
 }
