@@ -41,6 +41,10 @@ export default defineConfig({
         // 显式写 themes 会让 Starlight 的 UI 色开关默认关闭（Night Owl 自带背景/边框色）；
         // 显式打开，保持与不写 themes 时一致的站点 UI 配色。
         useStarlightUiThemeColors: true,
+        defaultProps: {
+          wrap: true,
+          hangingIndent: 2,
+        },
       },
       // locale 清单在 src/lib/locales.ts 单源维护：Starlight 配置、i18n 文件与检查脚本共用。
       locales: LOCALES,
