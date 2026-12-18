@@ -1,6 +1,6 @@
 ---
 /**
- * 一条示例的完整呈现：舞台 + 操作条 + 源码区。
+ * 一条示例的完整呈现：舞台 + 源码预览区。
  *
  * 演示内容是调用方在 mdx 里挂入的 React 组件；`Example` 加载器按 `mode`（默认 load）
  * 注入 client 指令，先 SSR 再 hydrate。外壳本身是服务端组件，零 hydration JS。
@@ -10,8 +10,13 @@
  * 内边距与高度是两件事：`class` 落在外层 `section`，`stageClass` 透传给 `Stage`。
  * 组件的特殊构图（撑满宽度的 tabs、需要更高的头像组）通过 `stageClass` 调整画布，
  * 不去改外壳的段间距。
+ *
+ * 舞台与源码区拼成同一张卡片：舞台去掉下边框与底部圆角，源码区补下圆角。
+ * 源码默认只露 `PREVIEW_LINES` 行并叠渐隐遮罩，按钮固定在代码区下方；
+ * 展开后由 `pre` 自己受 `max-h` 约束并滚动，沿用 Expressive Code 的主题滚动条。
+ * 源码不超过预览行数时不显示按钮与遮罩。
  */
-import { Code } from '@astrojs/starlight/components'
+import { Code, Icon } from '@astrojs/starlight/components'
 import type { PluginCollapsibleSectionsProps } from '@expressive-code/plugin-collapsible-sections'
 import type { PluginLineNumbersProps } from '@expressive-code/plugin-line-numbers'
 
@@ -49,6 +54,8 @@ type ExampleProps = Omit<CodeProps, 'code'> & {
 
 type Props = ExampleProps & ExpressiveCodeProps
 
+const PREVIEW_LINES = 4
+
 const { code, name, mode: _mode, stageClass, ...rest } = Astro.props
 const source = code ?? (name ? exampleSources[name] : undefined)
 const route = Astro.locals.starlightRoute
@@ -60,42 +67,45 @@ const localizedSource =
   source && exampleTexts && example ? localizeExampleSource(source, exampleTexts, name ?? example) : source
 const hasCodeSlot = Astro.slots.has('code')
 const shouldRenderCodeArea = isNotNil(source) || hasCodeSlot
+const hasToggle =
+  shouldRenderCodeArea && (hasCodeSlot || (localizedSource?.trimEnd().split('\n').length ?? 0) > PREVIEW_LINES)
+const t = Astro.locals.t
 ---
 
-<section class="not-content flex flex-col gap-2">
-  <Stage class={cn('px-4 py-6', stageClass)}>
+<section class="not-content flex flex-col">
+  <Stage attached={shouldRenderCodeArea} class={cn('px-4 py-6', stageClass)}>
     <slot />
   </Stage>
-
-  <div data-example-actions class="flex items-center justify-center gap-2 empty:hidden">
-    {shouldRenderCodeArea && (
-      <button
-        type="button"
-        data-example-code-toggle
-        class="group ink-dim h-8 cursor-pointer rounded-md border border-edge bg-ui px-2 text-sm hover:bg-ui-hover hover:text-ink active:bg-ui-active"
-        aria-expanded="false"
-        data-state="collapsed">
-        <span class="hidden group-data-[state=expanded]:inline">{Astro.locals.t('component.preview.hideCode')}</span>
-        <span class="hidden group-data-[state=collapsed]:inline">{Astro.locals.t('component.preview.showCode')}</span>
-      </button>
-    )}
-    <slot name="actions" />
-  </div>
 
   {shouldRenderCodeArea && (
     <div
       data-example-code
-      class="relative max-h-0 scrollbar-thin overflow-hidden rounded-lg border-0 border-seam transition-[max-height] data-expanded:max-h-min data-expanded:border">
-      <slot name="code">
-        {isNotNil(localizedSource) && (
-          <Code
-            class="**:[pre]:max-h-68 **:[pre]:overflow-y-auto **:[pre]:border-0"
-            lang="tsx"
-            code={localizedSource}
-            {...rest}
+      data-state="collapsed"
+      style={`--example-code-preview-lines: ${PREVIEW_LINES}`}
+      class="group/code relative overflow-hidden rounded-b-lg border border-seam bg-(--ec-codeBg)">
+      <div data-example-code-body class="relative">
+        <slot name="code">{isNotNil(localizedSource) && <Code lang="tsx" code={localizedSource} {...rest} />}</slot>
+        {hasToggle && (
+          <div
+            data-example-code-fade
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-(--ec-codeBg) to-transparent opacity-100 transition-opacity group-data-[state=expanded]/code:opacity-0"
           />
         )}
-      </slot>
+      </div>
+      {hasToggle && (
+        <div data-example-code-bar class="flex items-center justify-center p-2">
+          <button
+            type="button"
+            data-example-code-toggle
+            class="flex h-8 cursor-pointer items-center gap-0.5 rounded-md bg-ui px-2 text-sm text-ink-dim hover:bg-ui-hover hover:text-ink active:bg-ui-active"
+            aria-expanded="false">
+            <span class="group-data-[state=expanded]/code:hidden">{t('component.preview.showCode')}</span>
+            <span class="hidden group-data-[state=expanded]/code:inline">{t('component.preview.hideCode')}</span>
+            <Icon name="down-caret" class="transition-transform group-data-[state=expanded]/code:rotate-180" />
+          </button>
+        </div>
+      )}
     </div>
   )}
 </section>
@@ -103,19 +113,13 @@ const shouldRenderCodeArea = isNotNil(source) || hasCodeSlot
 <script>
 document.querySelectorAll('[data-example-code-toggle]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    // 按钮与代码区同在 `Example` 的 `<section>` 里，`closest` 直接按实例定位，
-    // 不需要给容器一个页内唯一 id（多实例因此天然隔离）
-    const codeEl = btn.closest('section')?.querySelector('[data-example-code]')
-    if (!codeEl) return
+    // 按钮在代码区内部，`closest` 直接按实例定位，不需要给容器分配页内唯一 id
+    const codeEl = btn.closest('[data-example-code]')
+    if (!(codeEl instanceof HTMLElement)) return
 
-    const nextState = btn.getAttribute('data-state') !== 'expanded'
-    btn.setAttribute('aria-expanded', String(nextState))
-    btn.setAttribute('data-state', nextState ? 'expanded' : 'collapsed')
-    if (nextState) {
-      codeEl.setAttribute('data-expanded', '')
-    } else {
-      codeEl.removeAttribute('data-expanded')
-    }
+    const expanded = codeEl.dataset.state !== 'expanded'
+    codeEl.dataset.state = expanded ? 'expanded' : 'collapsed'
+    btn.setAttribute('aria-expanded', String(expanded))
   })
 })
 </script>

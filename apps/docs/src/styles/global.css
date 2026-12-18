@@ -240,6 +240,56 @@ site-search > button {
 }
 
 /*
+ * Example 专属的代码预览交互：收起态只露 4 行（高度按 EC 行高与上下 padding 算），
+ * 叠渐隐；展开态放开到固定高度，由 pre 自己滚动，继续走上方的全局 EC 滚动条。
+ * 卡片外层边框/圆角/底色由 Example wrapper 与全局 EC 皮肤统管，这里只清掉 pre 自身
+ * 的边框/圆角并接管高度过渡。
+ */
+[data-example-code] {
+  .expressive-code pre {
+    max-height: calc(
+      var(--ec-codeFontSize) *
+      var(--ec-codeLineHt) *
+      var(--example-code-preview-lines, 4) +
+      var(--ec-codePadBlk) *
+      2
+    );
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    transition-property: max-height;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+
+    &:hover,
+    &:focus-within {
+      transition-duration: var(--default-transition-duration), 0.15s;
+      transition-delay: 0s, 0s;
+    }
+  }
+
+  &[data-state="collapsed"] .expressive-code pre .ec-section.collapsible-start {
+    pointer-events: none;
+  }
+
+  &[data-state="expanded"] .expressive-code pre {
+    max-height: 32rem;
+    overflow: auto;
+  }
+
+  /*
+   * 折叠区展开后，长代码滚动时把折叠头钉在 pre 顶部，随时可以收回。
+   * sticky 不能加在 `.ec-section` 上：它还包含 `.content-lines`，会把整块内容一起钉住；
+   * `details` 只包 summary 这一行，才是正确的 sticky 单元。
+   */
+  &[data-state="expanded"] .expressive-code pre .ec-section.collapsible-start > details[open] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+/*
  * 导航毛玻璃：Starlight 的 header 是 fixed 定位（.page > .header），
  * nav 底走 --sl-color-bg-nav 半透通道，叠 backdrop-filter 让滚动内容
  * 透出磨砂质感；hairline 边随 gray 轴（mauve 色阶）自动同色。
