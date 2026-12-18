@@ -27,6 +27,7 @@ export const collections = {
         'component.part.element.tooltip': z.string().optional(),
         'component.part.element.none': z.string().optional(),
         'expressiveCode.collapsedLines': z.string().optional(),
+        'expressiveCode.collapseLines': z.string().optional(),
       }),
     }),
   }),
