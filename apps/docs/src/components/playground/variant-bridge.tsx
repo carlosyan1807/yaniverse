@@ -20,9 +20,9 @@ interface VariantBridgeProps {
  * 只做「读 DOM → 传 props」的薄 island。
  *
  * 通信走 DOM 约定，不走全局 store：
- *   - 每个轴由 `<div data-astro-axis="variant">` 包住一个 `.astro` SegmentGroup；
+ *   - 每个轴由带 `data-docs-variant-axis="variant"` 的 `.astro` SegmentGroup 承载；
  *   - SegmentGroup 值变化时在 root 上派发冒泡的 `segment-group:change`；
- *   - 这里用 `closest('[data-astro-variant-controls]')` 锁定本实例容器，避免同页
+ *   - 这里用 `closest('[data-docs-variant-controls]')` 锁定本实例容器，避免同页
  *     多个 playground 串台。
  *
  * 初始值从 DOM 读：SegmentGroup 把 `defaultValue` 渲染成 `<input checked>`，
@@ -34,18 +34,18 @@ export function VariantBridge({ component }: VariantBridgeProps) {
 
   useEffect(() => {
     const host = hostRef.current
-    const container = host?.closest<HTMLElement>('[data-astro-variant-controls]')
+    const container = host?.closest<HTMLElement>('[data-docs-variant-controls]')
     if (!container) return
 
     const readAxis = (value: string): string | undefined => {
-      const checked = container.querySelector<HTMLInputElement>(`[data-astro-axis="${value}"] input:checked`)
+      const checked = container.querySelector<HTMLInputElement>(`[data-docs-variant-axis="${value}"] input:checked`)
       return checked?.value
     }
 
     const collect = () => {
       const next: Record<string, string> = {}
-      for (const node of container.querySelectorAll<HTMLElement>('[data-astro-axis]')) {
-        const axis = node.dataset.astroAxis
+      for (const node of container.querySelectorAll<HTMLElement>('[data-docs-variant-axis]')) {
+        const axis = node.dataset.docsVariantAxis
         const value = axis ? readAxis(axis) : undefined
         if (axis && value) next[axis] = value
       }
@@ -57,7 +57,8 @@ export function VariantBridge({ component }: VariantBridgeProps) {
     const onChange = (event: Event) => {
       const detail = (event as CustomEvent<string | null>).detail
       if (typeof detail !== 'string') return
-      const axis = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-astro-axis]')?.dataset.astroAxis
+      const axis = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-docs-variant-axis]')?.dataset
+        .docsVariantAxis
       if (!axis) return
       setState((prev) => ({ ...prev, [axis]: detail }))
     }

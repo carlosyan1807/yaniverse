@@ -6,51 +6,62 @@
  * `--left` / `--top` / `--width` / `--height` 四个 CSS 变量，并按 `orientation`
  * 决定接 `left` 还是 `top`）；`segmentGroupRecipe` 管外观。
  *
- * ## 三种 data 属性，边界不要混
+ * ## data 属性边界，不要混
  *
- * - `data-astro-*`：**配置投影**。服务端写死，`<script>` 读一次当 machine 的初始
- *   props。它不是状态，只是「frontmatter 里的值怎么让 script 看见」的载体。
- *   用 `astro-` 命名空间是因为 `data-` 是公共面，zag 任何版本都可能占用新名字。
- *   后缀照抄 zag 的 prop 名：`defaultValue` 有 `default` 语，`orientation` 没有。
+ * - `data-docs-*`：**docs 站自己的胶水属性**。`data-docs-segment-group` 是脚本入口，
+ *   `data-docs-segment-group-orientation` 是**配置投影**。服务端写死，`<script>` 读一次
+ *   当 machine 的初始 props；它不是状态。用 `docs-` 命名空间避开机器公共面以及
+ *   Zag v2 的 `data-<comp>-<part>` 命名空间。
  * - `data-scope` / `data-part` / `data-state` / `data-hover` / `data-focus` 等：
  *   **machine 状态**，全部由 `spreadProps` 在客户端挂载，模板里一个都不写。
  * - `list` 上的 `data-orientation`：**纯 CSS 开关**。recipe 的
  *   `data-[orientation=horizontal]:h-9` 只认元素自身的属性，服务端不写首屏就没有
- *   正确高度。它不被脚本读取（脚本读 root 上的 `data-astro-orientation`）。
+ *   正确高度。它不被脚本读取（脚本读 root 上的 `data-docs-segment-group-orientation`）。
  *
  * 初始选中值走原生表单语义（`<input checked>`），不占 data 通道。
  *
- * ## 为什么必须留一个 class 钩子
+ * ## 为什么必须留一个静态 data 钩子
  *
  * `<script>` 是模块级、全局执行一次的，拿不到 frontmatter 作用域，也不知道自己
  * 从哪个实例里出来。`define:vars` 能传值但不能 `import`（zag 用不了）。所以只留
- * `js-segment-group` 作为入口，内部层级靠写死的结构定位——这是我们自己的
+ * `data-docs-segment-group` 作为入口，内部层级靠写死的结构定位——这是我们自己的
  * ClosedComponent，不是用户组合的原子件。
  *
  * 值变化时在 root 上派发 `segment-group:change`，`detail` 是当前值。
  *
  * `class` 与 recipe 的类冲突交给 `cn` 消解（同组后者胜出），调用方因此可以覆盖
  * recipe 的任意外观类。
+ *
+ * `label` 存在时渲染在 root 内、list 之前，并由脚本接入 `getLabelProps()`；
+ * 结构为 root > (label span +) list > (indicator, item label*)。脚本靠首尾子元素
+ * 定位，显隐 label 不需要额外 data 标记。
  */
 
 import type { Props as RadioGroupProps } from '@zag-js/radio-group'
 import type { HTMLAttributes } from 'astro/types'
 
-import type { SegmentGroupVariantProps } from '@yaniverse/design/recipes'
+import type { SegmentGroupParts, SegmentGroupVariantProps } from '@yaniverse/design/recipes'
 import { segmentGroupRecipe } from '@yaniverse/design/recipes'
 import { cn } from '@yaniverse/design/styling'
 
 import { uid } from '#/lib/uid.ts'
+
+import type { WithPartClassNames } from './types.ts'
 
 interface Option {
   label: string
   value: string
 }
 
-interface OwnProps extends SegmentGroupVariantProps, Pick<RadioGroupProps, 'orientation'> {
+interface OwnProps
+  extends SegmentGroupVariantProps,
+    Pick<RadioGroupProps, 'orientation'>,
+    WithPartClassNames<Exclude<SegmentGroupParts, 'itemControl'>> {
   /** radio group 的 name，不传则自动生成（仅用于表单分组与 ARIA 关联）。 */
   name?: string
   options: Option[]
+  /** 可选标签文案；提供时渲染在 list 前，并由机器接入 root 的 aria-labelledby。 */
+  label?: string
   /** 初始选中值；不传则无选中。 */
   defaultValue?: string | undefined
 }
@@ -63,12 +74,14 @@ type Props = OwnProps &
 const {
   name,
   options = [],
+  label,
   defaultValue,
   intent,
   size,
   rounded,
   orientation = 'horizontal',
   class: className,
+  classNames,
   ...rest
 } = Astro.props
 
@@ -76,11 +89,17 @@ const groupName = name ?? uid('segment-group')
 const recipe = segmentGroupRecipe({ intent, size, rounded })
 ---
 
-<div {...rest} class={cn(recipe.root(), 'js-segment-group', className)} data-astro-orientation={orientation}>
-  <div class={recipe.list()} data-orientation={orientation}>
-    <div class={recipe.indicator()}></div>
+<div
+  {...rest}
+  class={cn(recipe.root(), classNames?.root, className)}
+  data-docs-segment-group
+  data-docs-segment-group-orientation={orientation}
+>
+  {label !== undefined && <span class={cn(recipe.label(), classNames?.label)}>{label}</span>}
+  <div class={cn(recipe.list(), classNames?.list)} data-orientation={orientation}>
+    <div class={cn(recipe.indicator(), classNames?.indicator)}></div>
     {options.map((option) => (
-      <label class={recipe.item()}>
+      <label class={cn(recipe.item(), classNames?.item)}>
         <input
           type="radio"
           name={groupName}
@@ -88,7 +107,7 @@ const recipe = segmentGroupRecipe({ intent, size, rounded })
           checked={defaultValue === option.value}
           class="sr-only"
         />
-        <span class={recipe.itemText()}>{option.label}</span>
+        <span class={cn(recipe.itemText(), classNames?.itemText)}>{option.label}</span>
       </label>
     ))}
   </div>
@@ -98,9 +117,10 @@ const recipe = segmentGroupRecipe({ intent, size, rounded })
 import { connect, machine } from '@zag-js/radio-group'
 import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla'
 
-for (const root of document.querySelectorAll<HTMLElement>('.js-segment-group')) {
-  // 结构固定：root > list > (indicator, label*(input + span))
-  const list = root.firstElementChild as HTMLElement | null
+for (const root of document.querySelectorAll<HTMLElement>('[data-docs-segment-group]')) {
+  // 结构固定：root >（可选 label span +）list > (indicator, label*(input + span))
+  const list = root.lastElementChild as HTMLElement | null
+  const labelEl = root.childElementCount > 1 ? (root.firstElementChild as HTMLElement | null) : null
   const indicator = list?.firstElementChild as HTMLElement | null
   const items = Array.from(root.querySelectorAll<HTMLElement>('label'))
   if (!list || !indicator || items.length === 0) continue
@@ -115,7 +135,7 @@ for (const root of document.querySelectorAll<HTMLElement>('.js-segment-group')) 
     id: firstInput.name,
     name: firstInput.name,
     // zag 的 machine 默认 orientation 是 vertical，不显式给会走 top 分支、indicator 不动
-    orientation: root.dataset.astroOrientation === 'vertical' ? 'vertical' : 'horizontal',
+    orientation: root.dataset.docsSegmentGroupOrientation === 'vertical' ? 'vertical' : 'horizontal',
     // 初始值走原生表单语义：服务端把 `<input checked>` 渲染好，这里读回来
     defaultValue: inputs.find((input) => input.checked)?.value,
     onValueChange: (details) => {
@@ -137,6 +157,7 @@ for (const root of document.querySelectorAll<HTMLElement>('.js-segment-group')) 
   const render = () => {
     const api = connect(service.service, normalizeProps)
     spreadProps(root, api.getRootProps())
+    if (labelEl) spreadProps(labelEl, api.getLabelProps())
     spreadProps(indicator, api.getIndicatorProps())
 
     for (const item of items) {

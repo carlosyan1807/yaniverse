@@ -154,21 +154,20 @@ const recipeAxes = doc.variants.map((axis) => {
 const axes = [...recipeAxes, ...resolvedExtra]
 ---
 
-<div data-astro-variant-controls data-astro-component={component} class="not-content flex w-full flex-col gap-4">
+<div data-docs-variant-controls class="not-content flex w-full flex-col gap-4">
   <div class="grid grid-cols-[auto_1fr] gap-3 overflow-hidden">
+    {/* 不传 `name`：由 SegmentGroup 用 `uid` 兜底。写死 `variant-<组件>-<轴>`
+        会让同页两个同组件实例落进同一个 radio 组，点一个把另一个的选中抢走。 */}
     {axes.map((axis) => (
-      <Fragment>
-        <span class="text-end">{axis.axis}</span>
-        <div data-astro-axis={axis.axis}>
-          {/* 不传 `name`：由 SegmentGroup 用 `uid` 兜底。写死 `variant-<组件>-<轴>`
-              会让同页两个同组件实例落进同一个 radio 组，点一个把另一个的选中抢走。 */}
-          <SegmentGroup
-            options={axis.values.map((value) => ({ label: value, value }))}
-            defaultValue={axis.defaultValue}
-            size="sm"
-          />
-        </div>
-      </Fragment>
+      <SegmentGroup
+        data-docs-variant-axis={axis.axis}
+        label={axis.axis}
+        classNames={{ label: 'justify-end px-0', list: 'justify-self-start' }}
+        class="col-span-2 grid grid-cols-subgrid"
+        options={axis.values.map((value) => ({ label: value, value }))}
+        defaultValue={axis.defaultValue}
+        size="sm"
+      />
     ))}
   </div>
 
