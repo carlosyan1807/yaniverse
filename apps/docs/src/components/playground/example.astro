@@ -13,7 +13,9 @@
  *
  * 舞台与源码区拼成同一张卡片：舞台去掉下边框与底部圆角，源码区补下圆角。
  * 源码默认只露 `PREVIEW_LINES` 行并叠渐隐遮罩，按钮固定在代码区下方；
- * 展开后由 `pre` 自己受 `max-h` 约束并滚动，沿用 Expressive Code 的主题滚动条。
+ * 折叠态对代码内容 `pre` 加 `inert`（copy button 是它的兄弟节点，仍可交互；
+ * 按钮 `aria-controls` 仍指向代码区），展开后由 `pre` 自己受
+ * `max-h` 约束并滚动，沿用 Expressive Code 的主题滚动条。
  * 源码不超过预览行数时不显示按钮与遮罩。
  */
 import { Code, Icon } from '@astrojs/starlight/components'
@@ -26,6 +28,7 @@ import { isNotNil } from '@yaniverse/toolkit/predicate'
 import Stage from '#/components/playground/stage.astro'
 import { resolveExampleSource } from '#/lib/examples/page-source.ts'
 import type { ExampleMode, ExampleName } from '#/lib/examples/types.ts'
+import { uid } from '#/lib/uid.ts'
 
 type CodeProps = Parameters<typeof Code>[0]
 
@@ -62,10 +65,12 @@ const localizedSource = resolveExampleSource({ code, name, route })
 const hasCodeSlot = Astro.slots.has('code')
 const shouldRenderCodeArea = isNotNil(localizedSource) || hasCodeSlot
 const hasToggle = hasCodeSlot || (localizedSource?.trimEnd().split('\n').length ?? 0) > PREVIEW_LINES
+const codeBodyId = hasToggle ? uid('example-code') : undefined
 ---
 
 <section class="not-content flex flex-col">
   <Stage attached={shouldRenderCodeArea} class={cn('px-4 py-6', stageClass)}>
+    {/* 加载器把 MDX 里的 Example 展开为带 ExampleDemo 子节点的外壳，演示组件经默认 slot 进入舞台。 */}
     <slot />
   </Stage>
 
@@ -75,13 +80,13 @@ const hasToggle = hasCodeSlot || (localizedSource?.trimEnd().split('\n').length 
       data-state="collapsed"
       style={`--example-code-preview-lines: ${PREVIEW_LINES}`}
       class="group/code relative overflow-hidden rounded-b-lg border border-seam bg-(--ec-codeBg)">
-      <div data-example-code-body class="relative">
+      <div data-example-code-body id={codeBodyId} class="relative">
         <slot name="code">{isNotNil(localizedSource) && <Code lang="tsx" code={localizedSource} {...rest} />}</slot>
         {hasToggle && (
           <div
             data-example-code-fade
             aria-hidden="true"
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-(--ec-codeBg) to-transparent opacity-100 transition-opacity group-data-[state=expanded]/code:opacity-0"
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-(--ec-codeBg) to-transparent opacity-100 transition-opacity duration-150 group-data-[state=expanded]/code:opacity-0"
           />
         )}
       </div>
@@ -91,7 +96,8 @@ const hasToggle = hasCodeSlot || (localizedSource?.trimEnd().split('\n').length 
             type="button"
             data-example-code-toggle
             class="flex h-8 cursor-pointer items-center gap-0.5 rounded-md bg-ui px-2 text-sm text-ink-dim hover:bg-ui-hover hover:text-ink active:bg-ui-active"
-            aria-expanded="false">
+            aria-expanded="false"
+            aria-controls={codeBodyId}>
             <span class="group-data-[state=expanded]/code:hidden">{t('component.preview.showCode')}</span>
             <span class="hidden group-data-[state=expanded]/code:inline">{t('component.preview.hideCode')}</span>
             <Icon name="down-caret" class="transition-transform group-data-[state=expanded]/code:rotate-180" />
@@ -103,15 +109,21 @@ const hasToggle = hasCodeSlot || (localizedSource?.trimEnd().split('\n').length 
 </section>
 
 <script>
-document.querySelectorAll('[data-example-code-toggle]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    // 按钮在代码区内部，`closest` 直接按实例定位，不需要给容器分配页内唯一 id
-    const codeEl = btn.closest('[data-example-code]')
-    if (!(codeEl instanceof HTMLElement)) return
+// 按钮在代码区内部，`closest` 直接按实例定位，不需要给容器分配页内唯一 id
+document.querySelectorAll<HTMLElement>('[data-example-code-toggle]').forEach((btn) => {
+  const codeEl = btn.closest<HTMLElement>('[data-example-code]')
+  if (!codeEl) return
 
-    const expanded = codeEl.dataset.state !== 'expanded'
+  const pre = codeEl.querySelector<HTMLElement>('[data-example-code-body] .expressive-code pre')
+  const setExpanded = (expanded: boolean) => {
     codeEl.dataset.state = expanded ? 'expanded' : 'collapsed'
     btn.setAttribute('aria-expanded', String(expanded))
+    if (pre) pre.inert = !expanded
+  }
+
+  setExpanded(false)
+  btn.addEventListener('click', () => {
+    setExpanded(codeEl.dataset.state !== 'expanded')
   })
 })
 </script>
