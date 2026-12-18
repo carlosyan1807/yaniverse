@@ -121,9 +121,22 @@ const lang = Astro.locals.starlightRoute.lang
 const doc = loadComponentDoc(component, lang)
 const rootPart = doc.parts.find((part) => part.name === 'Root')
 
-// extra 是手写的，写错 prop 名不会有人报错——这里对着合并结果核一遍，
-// 顺便把 prop 的类型取出来供下面的字面量联合解析用。
+// extra 是手写的：这里对着合并结果校验轴名（不与 recipe 轴或其他 extra 重复）、
+// prop 存在、默认值落在候选值内，并把 prop 的类型取出来供字面量联合解析用。
+const recipeAxisNames = new Set(doc.variants.map((axis) => axis.axis))
+const extraAxisNames = new Set<string>()
 const resolvedExtra = extra.map((axis) => {
+  if (recipeAxisNames.has(axis.prop)) {
+    throw new Error(
+      `[variant-controls] ${component} 的 extra「${axis.prop}」与 recipe 轴重名；` +
+        `recipe 轴已由 variants 提供，不需要在 extra 重复声明`,
+    )
+  }
+  if (extraAxisNames.has(axis.prop)) {
+    throw new Error(`[variant-controls] ${component} 的 extra 重复声明了「${axis.prop}」`)
+  }
+  extraAxisNames.add(axis.prop)
+
   const prop = rootPart?.props.find((item) => item.name === axis.prop)
   if (!prop) {
     throw new Error(
@@ -135,6 +148,11 @@ const resolvedExtra = extra.map((axis) => {
   if (values.length === 0) {
     throw new Error(
       `[variant-controls] ${component}.${axis.prop} 的类型是「${prop.type}」，不是字面量联合，请显式给 values`,
+    )
+  }
+  if (!values.includes(axis.defaultValue)) {
+    throw new Error(
+      `[variant-controls] ${component}.${axis.prop} 的默认值「${axis.defaultValue}」不在候选值（${values.join(', ')}）里`,
     )
   }
   return { axis: axis.prop, values, defaultValue: axis.defaultValue }
