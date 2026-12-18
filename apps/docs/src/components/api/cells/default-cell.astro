@@ -18,7 +18,7 @@ const t = Astro.locals.t
 
 {value === undefined ? (
   <span class="text-(--sl-color-gray-4)" title={t('component.table.noDefault')}>
-    <Icon name="tabler:minus" />
+    <Icon name="tabler:minus" label={t('component.table.noDefault')} />
   </span>
 ) : (
   <Code code={value} />

@@ -23,6 +23,7 @@ interface Props {
 
 const { name, optional = false, isRecipeAxis = false, since, deprecated } = Astro.props
 const t = Astro.locals.t
+const recipeAxisLabel = t('component.table.recipeAxis')
 const displayName = `${name}${optional ? '?' : ''}`
 const hasSince = Boolean(since)
 const hasDeprecated = Boolean(deprecated)
@@ -33,14 +34,16 @@ const hasDeprecated = Boolean(deprecated)
   {(isRecipeAxis || hasSince || hasDeprecated) && (
     <span class="inline-flex gap-1 align-middle whitespace-nowrap">
       {isRecipeAxis && (
-        <span class="inline-flex items-center align-middle text-neutral" title={t('component.table.recipeAxis')}>
+        <span class="inline-flex items-center align-middle text-neutral" title={recipeAxisLabel}>
           <StarlightIcon name="information" />
+          <span class="sr-only">{recipeAxisLabel}</span>
         </span>
       )}
       {since && <Badge text={since} variant="default" size="small" />}
       {deprecated && (
         <span title={deprecated}>
           <Badge text="deprecated" variant="danger" size="small" />
+          <span class="sr-only">: {deprecated}</span>
         </span>
       )}
     </span>
