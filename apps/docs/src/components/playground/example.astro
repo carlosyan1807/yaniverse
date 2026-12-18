@@ -23,28 +23,29 @@ import type { PluginLineNumbersProps } from '@expressive-code/plugin-line-number
 import { cn } from '@yaniverse/design/styling'
 import { isNotNil } from '@yaniverse/toolkit/predicate'
 
-import { loadComponentDoc } from '#/catalog/loaders.ts'
 import Stage from '#/components/playground/stage.astro'
-import { pageComponent } from '#/lib/api-sections.ts'
-import { localizeExampleSource } from '#/lib/examples/localize.ts'
-import { exampleSources } from '#/lib/examples/sources.ts'
+import { resolveExampleSource } from '#/lib/examples/page-source.ts'
 import type { ExampleMode, ExampleName } from '#/lib/examples/types.ts'
 
 type CodeProps = Parameters<typeof Code>[0]
 
 /**
  * EC 插件提供的块级 props（`collapse` / `collapseStyle` / `showLineNumbers` 等）。
- * Starlight 的 `CodeProps` 只覆盖基础字段，这些扩展在运行时经 `<Code>` 透传给
- * Expressive Code；这里补进类型，让 mdx 之外的使用有提示。
+ * 这些扩展在运行时经 `<Code>` 透传给 Expressive Code；这里通过可选属性的接口并入类型，
+ * 让 mdx 之外的使用有提示。
  */
-type ExpressiveCodeProps = Partial<PluginCollapsibleSectionsProps & PluginLineNumbersProps>
-
-type ExampleProps = Omit<CodeProps, 'code'> & {
+interface Props
+  extends Omit<CodeProps, 'code' | keyof PluginCollapsibleSectionsProps | keyof PluginLineNumbersProps>,
+    Partial<PluginCollapsibleSectionsProps>,
+    Partial<PluginLineNumbersProps> {
   /** 显式源码；与 `name` 同时给出时以它为准。 */
   code?: string
   /** 示例 id：由 MDX 示例加载器展开时保留，源码从 `lib/examples/sources.ts` 查。 */
   name?: ExampleName
-  /** 演示岛的 hydration 模式；省略时加载器注入 `client:load`。 */
+  /**
+   * 演示岛的 hydration 模式；由 MDX 示例加载器在编译期消费并移除，不进入运行时。
+   * 保留在 Props 里仅供 MDX 作者侧类型约束；省略时加载器注入 `client:load`。
+   */
   mode?: ExampleMode
   /** 演示内容。 */
   children?: unknown
@@ -52,24 +53,15 @@ type ExampleProps = Omit<CodeProps, 'code'> & {
   stageClass?: string
 }
 
-type Props = ExampleProps & ExpressiveCodeProps
-
 const PREVIEW_LINES = 4
 
+// `mode` 由 example-loader 在编译期消费并移除；这里从 rest 剔除，避免旧写法把它透传给 Code。
 const { code, name, mode: _mode, stageClass, ...rest } = Astro.props
-const source = code ?? (name ? exampleSources[name] : undefined)
-const route = Astro.locals.starlightRoute
-const component = pageComponent(route)
-const example = name && component && name.startsWith(`${component}-`) ? name.slice(component.length + 1) : undefined
-const exampleTexts =
-  component && example ? (loadComponentDoc(component, route.lang).examples[example] ?? {}) : undefined
-const localizedSource =
-  source && exampleTexts && example ? localizeExampleSource(source, exampleTexts, name ?? example) : source
+const { starlightRoute: route, t } = Astro.locals
+const localizedSource = resolveExampleSource({ code, name, route })
 const hasCodeSlot = Astro.slots.has('code')
-const shouldRenderCodeArea = isNotNil(source) || hasCodeSlot
-const hasToggle =
-  shouldRenderCodeArea && (hasCodeSlot || (localizedSource?.trimEnd().split('\n').length ?? 0) > PREVIEW_LINES)
-const t = Astro.locals.t
+const shouldRenderCodeArea = isNotNil(localizedSource) || hasCodeSlot
+const hasToggle = hasCodeSlot || (localizedSource?.trimEnd().split('\n').length ?? 0) > PREVIEW_LINES
 ---
 
 <section class="not-content flex flex-col">
