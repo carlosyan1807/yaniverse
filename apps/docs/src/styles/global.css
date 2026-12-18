@@ -173,15 +173,17 @@ site-search > button {
     &::-webkit-scrollbar-thumb {
       border-width: 2px;
     }
+
+    /* Firefox 没有 ::-webkit-scrollbar，EC 未做适配，这里用标准属性补细滚动条 */
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ec-sbThumbCol) transparent;
+    }
   }
 
   /* copy button 皮肤对所有 EC 代码块生效。 */
   .copy button {
     border-radius: 100%;
-
-    &:not(:hover, :focus-visible) {
-      opacity: 0.45;
-    }
 
     &::before,
     & div {
@@ -231,14 +233,6 @@ site-search > button {
   }
 }
 
-/* Firefox 没有 ::-webkit-scrollbar，EC 未做适配，这里用标准属性补细滚动条 */
-@supports not selector(::-webkit-scrollbar) {
-  .expressive-code pre {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ec-sbThumbCol) transparent;
-  }
-}
-
 /*
  * Example 专属的代码预览交互：收起态只露 4 行（高度按 EC 行高与上下 padding 算），
  * 叠渐隐；展开态放开到固定高度，由 pre 自己滚动，继续走上方的全局 EC 滚动条。
@@ -266,10 +260,6 @@ site-search > button {
       transition-duration: var(--default-transition-duration), 0.15s;
       transition-delay: 0s, 0s;
     }
-  }
-
-  &[data-state="collapsed"] .expressive-code pre .ec-section.collapsible-start {
-    pointer-events: none;
   }
 
   &[data-state="expanded"] .expressive-code pre {
