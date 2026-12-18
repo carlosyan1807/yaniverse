@@ -13,7 +13,13 @@ export interface TableColumn {
   tdClass?: string
 }
 
-/** 组件单元格：`Component` 由 table 渲染，`class` 附加到所在 td。 */
+/**
+ * 组件单元格：`Component` 必须是可渲染的组件函数（`table-row` 运行时守卫校验），
+ * `class` 附加到所在 td。
+ *
+ * 行数据是「列键 → 单元格」的通用袋，无法在类型层把 `props` 与各组件自身的入参
+ * 形状关联；不为 docs 内部表格引入泛型列定义，组件声明错误在构建渲染时直接报错。
+ */
 export interface TableComponentCell {
   Component: unknown
   props?: Record<string, unknown>
