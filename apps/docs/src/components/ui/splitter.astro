@@ -9,12 +9,16 @@
  * 分工与 `segment-group.astro` 一致：zag 管拖拽、键盘、ARIA 与面板尺寸（它给 panel
  * 写 `flex-grow` 百分比），我们管外观（`splitterRecipe` 的五个槽位）。
  *
- * 配置投影统一用 `data-astro-*`（`data-` 是机器与管理属性的公共面，zag v1/v2 都可能
- * 占用）。`default-` 前缀只给 zag 本身带 `default` 语的 prop：`defaultSize` 是非受控
- * 初值；`orientation` 不是默认值语义，直接 `data-astro-<prop>`。
+ * 胶水属性统一用 `data-docs-*`（`data-` 公共面留给机器，也避开 Zag v2 的
+ * `data-<comp>-<part>` 命名空间）。`data-docs-splitter` 是脚本入口与内部节点标记，
+ * `data-docs-splitter-default-size` / `data-docs-splitter-orientation` 是配置投影；
+ * `default-` 前缀只给 zag 本身带 `default` 语的 `defaultSize` 初值，`orientation`
+ * 不是默认值语义。
  *
  * `label` 不走 data 通道：它是静态的无障碍名称，直接写进模板的 `aria-label` 即可。
  * machine 返回的 `ResizeTriggerProps` 里没有这个键，`spreadProps` 的 diff 不会碰它。
+ *
+ * 尺寸变化时在 root 上派发 `splitter:resize`，`detail` 是当前各面板尺寸（`number[]`）。
  *
  * `<script>` 里必须先 `render()` 再 `start()`：machine 启动时要靠
  * `[data-scope][data-part="root"]` 找回 rootEl 才能把百分比换算成像素，属性晚一步
@@ -26,11 +30,13 @@
 import type { Props as SplitterProps } from '@zag-js/splitter'
 import type { HTMLAttributes } from 'astro/types'
 
-import type { SplitterVariantProps } from '@yaniverse/design/recipes'
+import type { SplitterParts, SplitterVariantProps } from '@yaniverse/design/recipes'
 import { splitterRecipe } from '@yaniverse/design/recipes'
 import { cn } from '@yaniverse/design/styling'
 
-interface OwnProps extends SplitterVariantProps, Pick<SplitterProps, 'orientation'> {
+import type { WithPartClassNames } from './types.ts'
+
+interface OwnProps extends SplitterVariantProps, Pick<SplitterProps, 'orientation'>, WithPartClassNames<SplitterParts> {
   /** 两个面板的初始占比，和为 100。默认 [97, 3]——预览区尽可能大，右侧只留一条装饰带。 */
   defaultSize?: [number, number]
   /** 分隔条的可访问名称。 */
@@ -49,6 +55,7 @@ const {
   variant,
   intent,
   class: className,
+  classNames,
   ...rest
 } = Astro.props
 const recipe = splitterRecipe({ variant, intent })
@@ -56,34 +63,42 @@ const recipe = splitterRecipe({ variant, intent })
 
 <div
   {...rest}
-  class={cn(recipe.root(), 'js-splitter', className)}
-  data-astro-default-size={JSON.stringify(defaultSize)}
-  data-astro-orientation={orientation}
+  class={cn(recipe.root(), classNames?.root, className)}
+  data-docs-splitter
+  data-docs-splitter-default-size={JSON.stringify(defaultSize)}
+  data-docs-splitter-orientation={orientation}
 >
-  <div data-astro-panel="preview" class={recipe.panel()}><slot name="preview" /></div>
+  <div data-docs-splitter-panel="preview" class={cn(recipe.panel(), classNames?.panel)}><slot name="preview" /></div>
   {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: `role="separator"` 与
       `aria-orientation` / `aria-valuenow` 一组属性由 zag 在客户端 `spreadProps` 时补上；
       这里只补名称，服务端才有无障碍文本（无 JS 时本组件本就不可拖拽）。 */}
-  <div data-astro-resize-trigger aria-label={label} class={recipe.resizeTrigger()}>
-    <div class={recipe.resizeTriggerSeparator()}></div>
-    <div data-astro-indicator class={recipe.resizeTriggerIndicator()}></div>
+  <div
+    data-docs-splitter-resize-trigger
+    aria-label={label}
+    class={cn(recipe.resizeTrigger(), classNames?.resizeTrigger)}
+  >
+    <div class={cn(recipe.resizeTriggerSeparator(), classNames?.resizeTriggerSeparator)}></div>
+    <div
+      data-docs-splitter-indicator
+      class={cn(recipe.resizeTriggerIndicator(), classNames?.resizeTriggerIndicator)}
+    ></div>
   </div>
-  <div data-astro-panel="aside" class={recipe.panel()}><slot name="aside" /></div>
+  <div data-docs-splitter-panel="aside" class={cn(recipe.panel(), classNames?.panel)}></div>
 </div>
 
 <script>
 import { connect, machine } from '@zag-js/splitter'
 import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla'
 
-for (const root of document.querySelectorAll<HTMLElement>('.js-splitter')) {
-  const preview = root.querySelector<HTMLElement>('[data-astro-panel="preview"]')
-  const aside = root.querySelector<HTMLElement>('[data-astro-panel="aside"]')
-  const trigger = root.querySelector<HTMLElement>('[data-astro-resize-trigger]')
-  const indicator = root.querySelector<HTMLElement>('[data-astro-indicator]')
+for (const root of document.querySelectorAll<HTMLElement>('[data-docs-splitter]')) {
+  const preview = root.querySelector<HTMLElement>('[data-docs-splitter-panel="preview"]')
+  const aside = root.querySelector<HTMLElement>('[data-docs-splitter-panel="aside"]')
+  const trigger = root.querySelector<HTMLElement>('[data-docs-splitter-resize-trigger]')
+  const indicator = root.querySelector<HTMLElement>('[data-docs-splitter-indicator]')
   if (!preview || !aside || !trigger || !indicator) continue
 
-  const defaultSize = JSON.parse(root.dataset.astroDefaultSize ?? '[97,3]') as [number, number]
-  const orientation = (root.dataset.astroOrientation ?? 'horizontal') as 'horizontal' | 'vertical'
+  const defaultSize = JSON.parse(root.dataset.docsSplitterDefaultSize ?? '[97,3]') as [number, number]
+  const orientation = (root.dataset.docsSplitterOrientation ?? 'horizontal') as 'horizontal' | 'vertical'
 
   const service = new VanillaMachine(machine, {
     orientation,

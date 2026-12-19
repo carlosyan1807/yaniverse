@@ -75,14 +75,9 @@ function syncTheme(theme: Theme): void {
   })
 }
 
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => { finished: Promise<unknown> }
-}
-
 /** 支持 View Transition 且未要求减少动效时，把主题变更包进 update 回调画扩散圆。 */
 function applyTheme(theme: Theme, point?: { x: number; y: number }): void {
-  const doc = document as ViewTransitionDocument
-  if (typeof doc.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (typeof document.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     syncTheme(theme)
     return
   }
@@ -91,7 +86,7 @@ function applyTheme(theme: Theme, point?: { x: number; y: number }): void {
   const prevY = root.style.getPropertyValue('--vt-y')
   root.style.setProperty('--vt-x', `${point?.x ?? innerWidth / 2}px`)
   root.style.setProperty('--vt-y', `${point?.y ?? innerHeight / 2}px`)
-  const transition = doc.startViewTransition(() => {
+  const transition = document.startViewTransition(() => {
     syncTheme(theme)
   })
   transition.finished.finally(() => {

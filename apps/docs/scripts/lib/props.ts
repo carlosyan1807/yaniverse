@@ -39,7 +39,7 @@ export function extractProps(modName: string, interfaceName: string): ComponentP
       origin: originOf(source),
       type: typeToString(prop.type),
       optional: prop.flags?.isOptional ?? false,
-      defaultValue,
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
       // 通用 prop（asChild/classNames/styles）的文案是横切面文案，不落组件数据：
       // 渲染层默认取 i18n 通用文案，overrides 覆盖时才有值。
       description: isUtilityProp(prop.name) ? '' : description,

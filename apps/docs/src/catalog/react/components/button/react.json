@@ -19,28 +19,28 @@
       "axis": "intent",
       "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "success", "warning", "danger", "info"],
-      "defaultValue": "primary",
+      "defaultValue": "'primary'",
       "description": "语义意图，控制颜色方案与强调程度。"
     },
     {
       "axis": "variant",
       "type": "'subtle' | 'solid' | 'outline' | 'surface' | 'text' | 'ghost' | 'raised'",
       "values": ["solid", "subtle", "surface", "outline", "ghost", "text", "raised"],
-      "defaultValue": "solid",
+      "defaultValue": "'solid'",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "size",
       "type": "'md' | 'xs' | 'sm' | 'lg'",
       "values": ["xs", "sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "尺寸，控制高度、字号与内边距。"
     },
     {
       "axis": "rounded",
       "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "圆角，控制外框边角的圆润程度。"
     }
   ],
@@ -55,7 +55,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -71,7 +70,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置内容（图标、徽标等）；自动隐藏于辅助技术。"
         },
         {
@@ -79,7 +77,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<Spinner />`",
+          "defaultValue": "<Spinner />",
           "description": "加载指示器；传 `null` 表示不显示指示器。"
         },
         {
@@ -95,7 +93,6 @@
           "origin": "own",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "是否启用涟漪效果；默认由按钮变体和全局配置决定。"
         },
         {
@@ -103,7 +100,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "后置内容（图标、徽标等）；自动隐藏于辅助技术。"
         }
       ]
@@ -119,7 +115,6 @@
           "origin": "own",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "图标按钮的可访问名。\n\nicon-only 按钮必须提供；`asChild` 时也可由命名宿主提供。\n两者都没有时，开发环境会提示。"
         },
         {
@@ -127,7 +122,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -143,7 +137,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<Spinner />`",
+          "defaultValue": "<Spinner />",
           "description": "加载指示器。"
         },
         {
@@ -151,7 +145,6 @@
           "origin": "own",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "是否启用涟漪效果；默认由按钮变体和全局配置决定。"
         }
       ]

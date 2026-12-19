@@ -109,7 +109,7 @@ for (const comp of getTypedocComponents()) {
       {
         slots?: Record<string, unknown>
         variants?: Record<string, Record<string, unknown>>
-        defaultVariants?: Record<string, string>
+        defaultVariants?: Record<string, unknown>
       }
     >
   )[recipeName]
@@ -130,6 +130,12 @@ for (const comp of getTypedocComponents()) {
   for (const axis of variants) {
     axis.type =
       axisTypes[axis.axis] ?? (axis.values.length > 0 ? axis.values.map((value) => `'${value}'`).join(' | ') : '')
+    // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
+    if (axis.type === 'boolean') {
+      for (const value of ['true', 'false']) {
+        if (!axis.values.includes(value)) axis.values.push(value)
+      }
+    }
   }
 
   const parts: ComponentApiPart[] = interfaces.map((iface) => {

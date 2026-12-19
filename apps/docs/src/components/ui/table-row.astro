@@ -6,9 +6,9 @@
  * 避免 table.astro 里出现两份 map。结构上只输出 `<tr>`，必须放在 `<tbody>` 内。
  */
 import { cn } from '@yaniverse/design/styling'
-import { isObject, isString } from '@yaniverse/toolkit'
+import { isFunction, isObject, isString } from '@yaniverse/toolkit'
 
-import type { TableCell, TableColumn, TableComponentCell, TableRow as TableRowData } from './table.types.ts'
+import type { TableCell, TableColumn, TableComponentCell, TableRow as TableRowData } from './types.ts'
 
 interface Props {
   columns: TableColumn[]
@@ -22,12 +22,15 @@ interface Props {
 const { columns, row, class: rowClass, tdClass } = Astro.props
 
 const isComponentCell = (cell: TableCell | undefined): cell is TableComponentCell =>
-  isObject(cell) && 'Component' in cell
+  isObject(cell) && 'Component' in cell && isFunction(cell.Component)
 ---
 
 <tr class={rowClass}>
   {columns.map((column) => {
     const cell = row[column.key]
+    if (isObject(cell) && 'Component' in cell && !isFunction(cell.Component)) {
+      throw new Error(`[table-row] 列「${column.key}」的组件单元格缺少可调用的 Component`)
+    }
     const componentCell = isComponentCell(cell) ? cell : undefined
     const Component = componentCell?.Component as ((props: Record<string, unknown>) => unknown) | undefined
 

@@ -3,7 +3,7 @@
  *
  * 直跑：pnpm --filter @yaniverse/docs gen:icons
  * 链路：design extractIconRecords（iconify 提取）→ 写盘；
- * docs 只持自己的清单与产物头，渲染由 icons/ 下的两个渲染器各自负责。
+ * docs 只持自己的清单与产物头，渲染由 icons/icon.astro 负责。
  *
  * 产物是纯数据（零框架依赖），`.astro` 与 React island 共用同一份 `iconBodies`。
  */
@@ -19,16 +19,7 @@ import { extractIconRecords } from '../../../packages/design/scripts/extract-ico
 
 /** 文档站 UI 挂件图标全名（iconify prefix:name；IntelliSense 可直接预览） */
 const DOCS_ICON_NAMES = [
-  // ========== 表格 ==========
   'tabler:minus', // 空值占位（props 表无默认值时显示横线）
-
-  // ========== 语言选择器 ==========
-  'tabler:language', // LanguageSelect 触发器「文/A」
-
-  // ========== 主题选择器 ==========
-  'tabler:sun', // ThemeSelect 亮色档
-  'tabler:moon', // ThemeSelect 暗色档
-  'tabler:device-laptop', // ThemeSelect auto 档（跟随系统）
 ] as const
 
 // ============================================================
@@ -39,7 +30,7 @@ const HEADER = `/**
  * docs 站内置图标数据（构建期生成，请勿手动编辑）
  *
  * 生成：pnpm --filter @yaniverse/docs gen:icons（来源：design 提取库 + DOCS_ICON_NAMES）
- * 定位：文档站 UI 挂件图标的原始 SVG 数据，供 icons/icon.astro 与 icons/icon.tsx 两个渲染器共用。
+ * 定位：文档站 UI 挂件图标的原始 SVG 数据，供 icons/icon.astro 渲染。
  */
 `
 

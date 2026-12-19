@@ -32,17 +32,20 @@ import Splitter from '#/components/ui/splitter.astro'
 interface Props {
   /** 切成「预览区 + 占位区」两栏，可拖拽。占位区露出斜纹网格。 */
   splitter?: boolean
+  /** 底部与下方代码区拼接：去掉下边框与底部圆角，保持同一张卡片。 */
+  attached?: boolean
   class?: string
 }
 
-const { splitter = false, class: className } = Astro.props
+const { splitter = false, attached = false, class: className } = Astro.props
 const t = Astro.locals.t
 ---
 
 <div
   data-stage
   class={cn(
-    'not-content relative isolate flex items-center justify-center overflow-hidden rounded-lg border border-seam',
+    'not-content relative isolate flex items-center justify-center overflow-hidden border border-seam',
+    attached ? 'rounded-t-lg border-b-0' : 'rounded-lg',
     splitter ? 'h-48' : 'min-h-48 bg-canvas',
     className,
   )}

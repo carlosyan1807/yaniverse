@@ -5,13 +5,13 @@
       "axis": "intent",
       "type": "'neutral' | 'danger'",
       "values": ["neutral", "danger"],
-      "defaultValue": "neutral",
+      "defaultValue": "'neutral'",
       "description": "颜色意图，控制菜单表面、边框与文字颜色。"
     },
     {
       "axis": "border",
       "type": "boolean",
-      "values": ["true"],
+      "values": ["true", "false"],
       "defaultValue": "true",
       "description": "是否显示菜单内容边框。"
     },
@@ -19,14 +19,14 @@
       "axis": "itemInset",
       "type": "'inset' | 'flush'",
       "values": ["inset", "flush"],
-      "defaultValue": "inset",
+      "defaultValue": "'inset'",
       "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
     },
     {
       "axis": "size",
       "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "菜单尺寸，控制字号与行内边距。"
     }
   ],
@@ -41,7 +41,6 @@
           "origin": "zag",
           "type": "Point | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The positioning point for the menu. Can be set by the context menu trigger or the button trigger."
         },
         {
@@ -49,7 +48,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The accessibility label for the menu"
         },
         {
@@ -57,7 +55,6 @@
           "origin": "ark",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -65,7 +62,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -73,7 +69,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to close the menu when an option is selected"
         },
         {
@@ -81,7 +76,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu is a composed with other composite widgets like a combobox or tabs"
         },
         {
@@ -89,7 +83,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
         },
         {
@@ -97,7 +90,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial open state of the menu when rendered.\nUse when you don't need to control the open state of the menu."
         },
         {
@@ -105,7 +97,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial trigger value when rendered.\nUse when you don't need to control the trigger value."
         },
         {
@@ -113,7 +104,6 @@
           "origin": "zag",
           "type": "() => MaybeElement",
           "optional": true,
-          "defaultValue": "",
           "description": "The element to focus when the menu closes.\nReturn `null` to use the default (the trigger, or the element focused before a context menu opened)."
         },
         {
@@ -121,7 +111,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -129,7 +118,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled highlighted value of the menu item."
         },
         {
@@ -137,7 +125,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The unique identifier of the machine."
         },
         {
@@ -145,7 +132,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the menu. Useful for composition."
         },
         {
@@ -153,7 +139,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to synchronize the present change immediately or defer it to the next frame"
         },
         {
@@ -161,7 +146,6 @@
           "origin": "zag",
           "type": "() => false | MaybeElement",
           "optional": true,
-          "defaultValue": "",
           "description": "The element to focus when the menu opens.\nReturn `false` to skip moving focus, or `null` to use the default."
         },
         {
@@ -169,7 +153,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -177,7 +160,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to loop the keyboard navigation."
         },
         {
@@ -185,7 +167,6 @@
           "origin": "zag",
           "type": "(details: NavigateDetails) => void | null",
           "optional": true,
-          "defaultValue": "",
           "description": "Function to navigate to the selected item if it's an anchor element"
         },
         {
@@ -193,7 +174,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the open state"
         },
         {
@@ -201,7 +181,6 @@
           "origin": "zag",
           "type": "(event: KeyboardEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the escape key is pressed"
         },
         {
@@ -209,7 +188,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the closed state"
         },
         {
@@ -217,7 +195,6 @@
           "origin": "zag",
           "type": "(event: FocusOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the focus is moved outside the component"
         },
         {
@@ -225,7 +202,6 @@
           "origin": "zag",
           "type": "(details: HighlightChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the highlighted menu item changes."
         },
         {
@@ -233,7 +209,6 @@
           "origin": "zag",
           "type": "(event: InteractOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when an interaction happens outside the component"
         },
         {
@@ -241,7 +216,6 @@
           "origin": "zag",
           "type": "(details: OpenChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the menu opens or closes"
         },
         {
@@ -249,7 +223,6 @@
           "origin": "zag",
           "type": "(event: PointerDownOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the pointer is pressed down outside the component"
         },
         {
@@ -257,7 +230,6 @@
           "origin": "zag",
           "type": "(event: LayerDismissEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when this layer is closed due to a parent layer being closed"
         },
         {
@@ -265,7 +237,6 @@
           "origin": "zag",
           "type": "(details: SelectionDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when a menu item is selected."
         },
         {
@@ -273,7 +244,6 @@
           "origin": "zag",
           "type": "(details: TriggerValueChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the trigger value changes."
         },
         {
@@ -281,7 +251,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled open state of the menu"
         },
         {
@@ -289,7 +258,6 @@
           "origin": "zag",
           "type": "PositioningOptions",
           "optional": true,
-          "defaultValue": "",
           "description": "The options used to dynamically position the menu"
         },
         {
@@ -297,7 +265,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the node is present (controlled by the user)"
         },
         {
@@ -305,7 +272,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to allow the initial presence animation."
         },
         {
@@ -313,7 +279,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -321,7 +286,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled trigger value"
         },
         {
@@ -329,7 +293,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the pressing printable characters should trigger typeahead navigation"
         },
         {
@@ -337,7 +300,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         }
       ]
@@ -352,7 +314,6 @@
           "origin": "ark",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -360,7 +321,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -368,7 +328,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -376,7 +335,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to synchronize the present change immediately or defer it to the next frame"
         },
         {
@@ -384,7 +342,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -392,7 +349,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the open state"
         },
         {
@@ -400,7 +356,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the closed state"
         },
         {
@@ -408,7 +363,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the node is present (controlled by the user)"
         },
         {
@@ -416,7 +370,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to allow the initial presence animation."
         },
         {
@@ -424,7 +377,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -432,7 +384,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         },
         {
@@ -440,7 +391,6 @@
           "origin": "ark",
           "type": "UseMenuReturn",
           "optional": false,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -455,7 +405,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -470,7 +419,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -493,7 +441,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": false,
-          "defaultValue": "",
           "description": "Whether the option is checked"
         },
         {
@@ -501,7 +448,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
         },
         {
@@ -509,7 +455,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -517,7 +462,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu should be closed when the option is selected."
         },
         {
@@ -525,7 +469,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "描述文本，渲染在标题下方。"
         },
         {
@@ -533,7 +476,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu item is disabled"
         },
         {
@@ -541,7 +483,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<IconCheck />`",
+          "defaultValue": "<IconCheck />",
           "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
         },
         {
@@ -549,7 +491,7 @@
           "origin": "own",
           "type": "'start' | 'end'",
           "optional": true,
-          "defaultValue": "`'start'`",
+          "defaultValue": "'start'",
           "description": "选中指示所在边道。"
         },
         {
@@ -557,7 +499,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
         },
         {
@@ -565,7 +506,6 @@
           "origin": "zag",
           "type": "(checked: boolean) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the option state is changed"
         },
         {
@@ -573,7 +513,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -581,7 +520,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
         },
         {
@@ -589,7 +527,6 @@
           "origin": "zag",
           "type": "string",
           "optional": false,
-          "defaultValue": "",
           "description": "The value of the option"
         },
         {
@@ -597,7 +534,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
         }
       ]
@@ -612,7 +548,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -620,7 +555,6 @@
           "origin": "own",
           "type": "PortalProps",
           "optional": true,
-          "defaultValue": "",
           "description": "透传给 Portal 的配置。"
         },
         {
@@ -628,7 +562,6 @@
           "origin": "own",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "是否显示箭头；缺省读取 `menu.showArrow`。"
         }
       ]
@@ -643,7 +576,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -651,7 +583,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The value that identifies this specific trigger"
         }
       ]
@@ -666,7 +597,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -689,7 +619,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
         },
         {
@@ -697,7 +626,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -705,7 +633,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu should be closed when the option is selected."
         },
         {
@@ -713,7 +640,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "描述文本，渲染在标题下方。"
         },
         {
@@ -721,7 +647,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu item is disabled"
         },
         {
@@ -729,7 +654,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
         },
         {
@@ -737,7 +661,6 @@
           "origin": "ark",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "The function to call when the item is selected"
         },
         {
@@ -745,7 +668,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -753,7 +675,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
         },
         {
@@ -761,7 +682,6 @@
           "origin": "zag",
           "type": "string",
           "optional": false,
-          "defaultValue": "",
           "description": "The unique value of the menu item option."
         },
         {
@@ -769,7 +689,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
         }
       ]
@@ -784,7 +703,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -799,7 +717,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -814,7 +731,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -829,7 +745,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -852,7 +767,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
         },
         {
@@ -860,7 +774,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -868,7 +781,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu should be closed when the option is selected."
         },
         {
@@ -876,7 +788,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "描述文本，渲染在标题下方。"
         },
         {
@@ -884,7 +795,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the menu item is disabled"
         },
         {
@@ -892,7 +802,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<IconCheck />`",
+          "defaultValue": "<IconCheck />",
           "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
         },
         {
@@ -900,7 +810,7 @@
           "origin": "own",
           "type": "'start' | 'end'",
           "optional": true,
-          "defaultValue": "`'start'`",
+          "defaultValue": "'start'",
           "description": "选中指示所在边道。"
         },
         {
@@ -908,7 +818,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
         },
         {
@@ -916,7 +825,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -924,7 +832,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
         },
         {
@@ -932,7 +839,6 @@
           "origin": "zag",
           "type": "string",
           "optional": false,
-          "defaultValue": "",
           "description": "The value of the option"
         },
         {
@@ -940,7 +846,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
         }
       ]
@@ -955,7 +860,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -963,7 +867,6 @@
           "origin": "ark",
           "type": "(e: ValueChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -971,7 +874,6 @@
           "origin": "ark",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -986,7 +888,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -1001,7 +902,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -1009,7 +909,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The value that identifies this specific trigger"
         }
       ]
@@ -1032,7 +931,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
         },
         {
@@ -1040,7 +938,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -1048,7 +945,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "描述文本，渲染在标题下方。"
         },
         {
@@ -1056,7 +952,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<IconChevronRight />`",
+          "defaultValue": "<IconChevronRight />",
           "description": "子菜单指示元素，替换整个尾部指示内容。"
         },
         {
@@ -1064,7 +960,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
         },
         {
@@ -1072,7 +967,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -1080,7 +974,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
         }
       ]

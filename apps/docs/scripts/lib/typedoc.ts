@@ -152,10 +152,21 @@ export async function assignOrderedInterfaces(comp: string, interfaces: string[]
   return ordered
 }
 
-/** @defaultValue 内容剥 code fence（typedoc 自动包 ```ts … ``` 三反引号壳） */
-function stripCodeFence(text: string): string {
-  const fence = text.match(/^```[a-z]*\n([\s\S]*?)\n```$/)
-  return (fence?.[1] ?? text).trim()
+/**
+ * @defaultValue 内容规范化为源码文本。
+ *
+ * 剥两类包裹：typedoc 自动包的三反引号 code fence，以及 JSDoc 作者写的整段行内反引号
+ * （`` `<Spinner />` `` 在 IDE 提示里有代码高亮；展示层直接交给 Code，不需要 markdown 包裹）。
+ */
+function normalizeDefaultValue(text: string): string | undefined {
+  let value = text.trim()
+  if (value === '') return undefined
+  const fence = value.match(/^```[a-z]*\n([\s\S]*?)\n```$/)
+  if (fence) value = fence[1]?.trim() ?? ''
+  else if (value.length >= 2 && value.startsWith('`') && value.endsWith('`')) {
+    value = value.slice(1, -1).trim()
+  }
+  return value === '' ? undefined : value
 }
 
 /**
@@ -175,11 +186,12 @@ export function readComment(ref: TdReflection): {
   description: string
   deprecated: string | undefined
   since: string | undefined
-  default: string
+  default: string | undefined
   element: string | undefined
 } {
   const comment = pickComment(ref)
-  if (!comment) return { description: '', deprecated: undefined, since: undefined, default: '', element: undefined }
+  if (!comment)
+    return { description: '', deprecated: undefined, since: undefined, default: undefined, element: undefined }
   const description = (comment.summary ?? [])
     .map((part) => part.text)
     .join('')
@@ -202,7 +214,7 @@ export function readComment(ref: TdReflection): {
     description,
     deprecated: tagText('@deprecated'),
     since: tagText('@since'),
-    default: stripCodeFence(defaultText),
+    default: normalizeDefaultValue(defaultText),
     element: tagText('@element'),
   }
 }

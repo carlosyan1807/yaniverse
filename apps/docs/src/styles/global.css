@@ -97,6 +97,7 @@
   --sl-color-purple-high: var(--color-primary-ink);
 
   --sl-main-pad: 0;
+  --ec-codeBg: var(--sl-color-gray-6);
 }
 
 .sl-link-button.primary {
@@ -146,40 +147,135 @@ site-search > button {
   color: var(--shiki-dark);
 }
 
-.expressive-code pre {
-  background-color: var(--sl-color-gray-7);
+/*
+ * Expressive Code 全局皮肤：所有 EC 代码块（独立 MDX、Example 槽位、bash 等）共用。
+ * 官方主题/插件变量优先放 ec.config.mjs 的 styleOverrides；这里只覆盖结构性 DOM
+ * （底色/边框、copy button、滚动条、折叠区状态）。Example 专属的 4 行预览交互
+ * 在下方 [data-example-code] 段，不混入全局皮肤。
+ */
+.expressive-code {
+  pre {
+    background-color: var(--ec-codeBg);
+    border: 1px solid var(--sl-color-gray-5);
+
+    /*
+     * 代码块滚动条窄化：Expressive Code 只配了 thumb 的颜色与圆角，槽宽留默认 15px。
+     * 只能用 ::-webkit-scrollbar 调宽——一旦设了 scrollbar-width / scrollbar-color，
+     * 浏览器会切到标准滚动条路径并禁用全部伪元素规则，EC 的样式会整块失效。
+     * thumb 用 border + background-clip 收窄视觉宽度，槽宽改动时必须同步减 border，
+     * 否则 8px 槽减去 4px×2 后视觉宽度归零。
+     */
+    &::-webkit-scrollbar {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-width: 2px;
+    }
+
+    /* Firefox 没有 ::-webkit-scrollbar，EC 未做适配，这里用标准属性补细滚动条 */
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ec-sbThumbCol) transparent;
+    }
+  }
+
+  /* copy button 皮肤对所有 EC 代码块生效。 */
+  .copy button {
+    border-radius: 100%;
+
+    &::before,
+    & div {
+      border-radius: inherit;
+    }
+
+    &::before {
+      border: none;
+    }
+
+    &::after {
+      background-color: var(--color-ink-dim);
+      margin: 0.5rem;
+    }
+
+    & div {
+      background-color: var(--color-neutral-hover);
+    }
+  }
+
+  .ec-section {
+    /*
+     * 折叠区图标修复：Expressive Code 用 `.collapse` 标记「收起」图标，
+     * 与 Tailwind 的 `.collapse` 工具类（visibility: collapse）撞名。
+     * EC 的规则只设 display，没设 visibility，于是图标被工具类隐掉——
+     * devtools 里改颜色无效，因为元素本身不可见。
+     */
+    summary .collapse {
+      visibility: visible;
+    }
+
+    /* 「收起」提示由 ec.config.mjs 的插件插入真实文本节点，仅展开态显示。 */
+    summary .ec-collapse-label {
+      display: none;
+    }
+
+    &:is(.collapsible-start, .collapsible-end) {
+      summary:hover {
+        background-color: var(--color-ui-active);
+      }
+
+      details[open] summary .ec-collapse-label {
+        display: inline;
+        margin-left: 1em;
+      }
+    }
+  }
 }
 
 /*
- * 折叠区图标修复：Expressive Code 用 `.collapse` 标记「收起」图标，
- * 与 Tailwind 的 `.collapse` 工具类（visibility: collapse）撞名。
- * EC 的规则只设 display，没设 visibility，于是图标被工具类隐掉——
- * devtools 里改颜色无效，因为元素本身不可见。
+ * Example 专属的代码预览交互：收起态只露 4 行（高度按 EC 行高与上下 padding 算），
+ * 叠渐隐；展开态放开到固定高度，由 pre 自己滚动，继续走上方的全局 EC 滚动条。
+ * 卡片外层边框/圆角/底色由 Example wrapper 与全局 EC 皮肤统管，这里只清掉 pre 自身
+ * 的边框/圆角并接管高度过渡。
  */
-.expressive-code .ec-section summary .collapse {
-  visibility: visible;
-}
-/*
- * 代码块滚动条窄化：Expressive Code 只配了 thumb 的颜色与圆角，槽宽留默认 15px。
- * 只能用 ::-webkit-scrollbar 调宽——一旦设了 scrollbar-width / scrollbar-color，
- * 浏览器会切到标准滚动条路径并禁用全部伪元素规则，EC 的样式会整块失效。
- * thumb 用 border + background-clip 收窄视觉宽度，槽宽改动时必须同步减 border，
- * 否则 8px 槽减去 4px×2 后视觉宽度归零。
- */
-.expressive-code pre::-webkit-scrollbar {
-  width: 0.5rem;
-  height: 0.5rem;
-}
-
-.expressive-code pre::-webkit-scrollbar-thumb {
-  border-width: 2px;
-}
-
-/* Firefox 没有 ::-webkit-scrollbar，EC 未做适配，这里用标准属性补细滚动条 */
-@supports not selector(::-webkit-scrollbar) {
+[data-example-code] {
   .expressive-code pre {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ec-sbThumbCol) transparent;
+    max-height: calc(
+      var(--ec-codeFontSize) *
+      var(--ec-codeLineHt) *
+      var(--example-code-preview-lines, 4) +
+      var(--ec-codePadBlk) *
+      2
+    );
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    transition-property: max-height;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+
+    &:hover,
+    &:focus-within {
+      transition-duration: var(--default-transition-duration), 0.15s;
+      transition-delay: 0s, 0s;
+    }
+  }
+
+  &[data-state="expanded"] .expressive-code pre {
+    max-height: 32rem;
+    overflow: auto;
+  }
+
+  /*
+   * 折叠区展开后，长代码滚动时把折叠头钉在 pre 顶部，随时可以收回。
+   * sticky 不能加在 `.ec-section` 上：它还包含 `.content-lines`，会把整块内容一起钉住；
+   * `details` 只包 summary 这一行，才是正确的 sticky 单元。
+   */
+  &[data-state="expanded"] .expressive-code pre .ec-section.collapsible-start > details[open] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 }
 

@@ -5,14 +5,14 @@
       "axis": "intent",
       "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
-      "defaultValue": "primary",
+      "defaultValue": "'primary'",
       "description": "开关语义意图，控制选中态颜色。"
     },
     {
       "axis": "size",
       "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "开关尺寸，控制轨道、滑块与文字大小。"
     }
   ],
@@ -27,7 +27,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -35,7 +34,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled checked state of the switch"
         },
         {
@@ -43,7 +41,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -51,7 +48,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the switch is disabled."
         },
         {
@@ -59,7 +55,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the switch. Useful for composition."
         },
         {
@@ -67,7 +62,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "If `true`, the switch is marked as invalid."
         },
         {
@@ -75,7 +69,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "Specifies the localized strings that identifies the accessibility elements and their states"
         },
         {
@@ -83,7 +76,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The name of the input field in a switch\n(Useful for form submission)."
         },
         {
@@ -91,7 +83,6 @@
           "origin": "zag",
           "type": "(details: CheckedChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function to call when the switch is clicked."
         },
         {
@@ -99,7 +90,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the switch is read-only"
         },
         {
@@ -107,7 +97,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "If `true`, the switch input is marked as required,"
         },
         {
@@ -115,7 +104,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -123,7 +111,6 @@
           "origin": "zag",
           "type": "string | number",
           "optional": true,
-          "defaultValue": "",
           "description": "The value of switch input. Useful for form submission."
         }
       ]
@@ -138,7 +125,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -146,7 +132,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -154,7 +139,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -162,7 +146,6 @@
           "origin": "ark",
           "type": "UseSwitchReturn",
           "optional": false,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -177,7 +160,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -192,7 +174,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -207,7 +188,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]

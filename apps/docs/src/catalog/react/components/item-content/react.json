@@ -5,14 +5,14 @@
       "axis": "size",
       "type": "'md' | 'sm' | 'lg' | 'inherit'",
       "values": ["sm", "md", "lg", "inherit"],
-      "defaultValue": "inherit",
+      "defaultValue": "'inherit'",
       "description": "字号层级，控制标题与描述的相对字号。"
     },
     {
       "axis": "only",
       "type": "'none' | 'leading' | 'trailing' | 'before' | 'after'",
       "values": ["none", "before", "leading", "trailing", "after"],
-      "defaultValue": "none",
+      "defaultValue": "'none'",
       "description": "紧凑态，控制只保留哪一条边道。"
     }
   ],
@@ -27,7 +27,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -35,7 +34,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -43,7 +41,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -58,7 +55,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -73,7 +69,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -88,7 +83,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -103,7 +97,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -118,7 +111,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -133,7 +125,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -148,7 +139,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -163,7 +153,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
