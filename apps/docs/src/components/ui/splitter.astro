@@ -18,6 +18,8 @@
  * `label` 不走 data 通道：它是静态的无障碍名称，直接写进模板的 `aria-label` 即可。
  * machine 返回的 `ResizeTriggerProps` 里没有这个键，`spreadProps` 的 diff 不会碰它。
  *
+ * 尺寸变化时在 root 上派发 `splitter:resize`，`detail` 是当前各面板尺寸（`number[]`）。
+ *
  * `<script>` 里必须先 `render()` 再 `start()`：machine 启动时要靠
  * `[data-scope][data-part="root"]` 找回 rootEl 才能把百分比换算成像素，属性晚一步
  * 挂上就换算出空数组，随后 resize 一路抛 `Previous size not found`。
@@ -81,7 +83,7 @@ const recipe = splitterRecipe({ variant, intent })
       class={cn(recipe.resizeTriggerIndicator(), classNames?.resizeTriggerIndicator)}
     ></div>
   </div>
-  <div data-docs-splitter-panel="aside" class={cn(recipe.panel(), classNames?.panel)}><slot name="aside" /></div>
+  <div data-docs-splitter-panel="aside" class={cn(recipe.panel(), classNames?.panel)}></div>
 </div>
 
 <script>
