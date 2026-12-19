@@ -30,19 +30,25 @@ const sections = sectionsOf(doc)
 const [first] = sections
 
 // 每个 section 对应的 part 数据在这里一次解析，向下传对象；视图不再自己加载 catalog。
+/** 元素标记的说明：鼠标提示挂 title，读屏描述挂 aria-describedby */
+function elementTitle(element: string | undefined): string | undefined {
+  if (!element) return undefined
+  return element === 'none' ? t('component.part.element.none') : t('component.part.element.tooltip', { element })
+}
+
 const items = sections.map((section) => {
   const target = doc.parts.find((part) => part.name === section.part)
   if (!target) {
     throw new Error(`[component-api] ${component} 的 sections 与 parts 不一致：找不到「${section.part}」`)
   }
-  return { section, target }
+  const description = elementTitle(section.element)
+  return {
+    section,
+    target,
+    description,
+    descriptionId: description ? `part-element-desc-${section.slug}` : undefined,
+  }
 })
-
-/** 元素标记的说明：挂在 h3 的 title 上，不经过 AnchorHeading 的 slot 文本 */
-function elementTitle(element: string | undefined): string | undefined {
-  if (!element) return undefined
-  return element === 'none' ? t('component.part.element.none') : t('component.part.element.tooltip', { element })
-}
 
 if (!first) {
   throw new Error(`[component-api] catalog 里没有「${component}」的 parts，先跑 gen:docs`)
@@ -56,12 +62,17 @@ if (!route.headings.some((heading) => heading.slug === first.slug)) {
 }
 ---
 
-{items.map(({ section, target }) => (
+{items.map(({ section, target, description, descriptionId }) => (
   <>
-    <AnchorHeading level={API_SECTION_LEVEL} id={section.slug} title={elementTitle(section.element)}>
+    <AnchorHeading level={API_SECTION_LEVEL} id={section.slug} title={description} aria-describedby={descriptionId}>
       {section.title}
       {section.element && <PartElement element={section.element} />}
     </AnchorHeading>
+    {description && descriptionId && (
+      <span id={descriptionId} class="sr-only">
+        {description}
+      </span>
+    )}
     <PartApi target={target} variants={doc.variants} />
   </>
 ))}
