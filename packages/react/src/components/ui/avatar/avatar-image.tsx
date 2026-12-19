@@ -5,7 +5,7 @@ import { Image, useAvatarContext } from './primitives.ts'
 export interface AvatarImageProps extends ImageProps {
   /**
    * 图片解码方式；`async` 可避免解码阻塞首帧。
-   * @defaultValue 'async'
+   * @defaultValue `'async'`
    */
   decoding?: ImageProps['decoding']
 }

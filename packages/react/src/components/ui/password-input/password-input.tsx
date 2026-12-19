@@ -21,7 +21,7 @@ export interface PasswordInputProps
   trailing?: ReactNode | undefined
   /**
    * 是否显示可见性切换按钮
-   * @default true
+   * @defaultValue `true`
    */
   visibilityTrigger?: boolean | ReactElement
 }

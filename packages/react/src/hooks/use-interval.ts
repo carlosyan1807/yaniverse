@@ -11,20 +11,20 @@ export interface UseIntervalOptions {
   /**
    * 定时间隔，单位为毫秒。
    * 设为 0 或负数时停止计时器。
-   * @default 0
+   * @defaultValue `0`
    */
   interval?: number
   /**
    * 是否在组件挂载后立即执行第一次回调。
    * 当 {@link manual} 为 true 时此选项不生效。
-   * @default false
+   * @defaultValue `false`
    */
   immediate?: boolean
   /**
    * 是否为手动模式。
    * 开启后钩子不会自动启动计时器，也不会执行立即回调，
    * 需要通过 {@link UseIntervalReturn.start} 手动启动。
-   * @default false
+   * @defaultValue `false`
    */
   manual?: boolean
   /**

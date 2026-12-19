@@ -16,7 +16,7 @@ export interface TableContentProps extends ContentProps {
   onExpandedChange?: ((value: string[]) => void) | undefined
   /**
    * 列头悬浮控件的默认显隐策略；列或单个控件可覆盖。
-   * @defaultValue 'auto'
+   * @defaultValue `'auto'`
    */
   revealVisibility?: TableRevealVisibility | undefined
 }

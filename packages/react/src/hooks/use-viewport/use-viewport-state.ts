@@ -10,7 +10,7 @@ export type UseViewportStateOptions = {
    * 订阅的通道集合。省略或空数组时订阅全部 4 通道。
    *
    * 强烈建议显式订阅最小集合——`scroll` 通道高频通知会触发重渲染。
-   * @default 全部通道
+   * @defaultValue `['scroll', 'resize', 'orientation', 'visibility']`
    */
   channels?: ViewportChannel | ViewportChannel[]
   /**
@@ -24,12 +24,12 @@ export type UseViewportStateOptions = {
    * 需要按帧（vsync）节流的场景请直接使用 rafThrottle 工具包装回调，
    * viewport 不承担 rAF 节流语义——emitter 内部已对帧内频率归一。
    *
-   * @default false
+   * @defaultValue `false`
    */
   throttle?: number | false
   /**
    * throttle 模式。仅在 `throttle` 为 `number` 时生效。
-   * @default 'trailing'
+   * @defaultValue `'trailing'`
    */
   throttleMode?: 'leading' | 'trailing' | 'both'
   /**
@@ -37,7 +37,7 @@ export type UseViewportStateOptions = {
    *
    * 默认关闭让浅比较成本更低；开启后返回类型附加单调递增计数，
    * 便于应用层做"事件计数"语义（如调试、埋点）。
-   * @default false
+   * @defaultValue `false`
    */
   includeSignals?: boolean
 }

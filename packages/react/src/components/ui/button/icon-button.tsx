@@ -20,7 +20,7 @@ export interface IconButtonProps extends Omit<IconRootProps, 'aria-label'> {
   /**
    * 加载态。自动设置 `aria-busy` / `aria-disabled`，用指示器替换内容，
    * 并强制 `disabled`。
-   * @defaultValue false
+   * @defaultValue `false`
    */
   isLoading?: boolean
   /**

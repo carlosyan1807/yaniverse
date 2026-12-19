@@ -46,7 +46,7 @@ export interface ToastProps extends Omit<RootProps, 'asChild'> {
   /**
    * 是否显示进度条；覆盖 `meta.showProgress`。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   showProgress?: boolean
   /**
