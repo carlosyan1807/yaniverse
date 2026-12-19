@@ -17,7 +17,7 @@ export interface ButtonProps extends RootProps {
   /**
    * 加载态。自动设置 `aria-busy` / `aria-disabled` 并强制 `disabled`；
    * 指示器占用 `loadingPosition` 位，其余内容保留。
-   * @defaultValue false
+   * @defaultValue `false`
    */
   isLoading?: boolean
   /**
@@ -27,7 +27,7 @@ export interface ButtonProps extends RootProps {
   loadingIndicator?: ReactNode
   /**
    * 加载指示器位置；指示器位原内容被替换，其余内容保留。
-   * @defaultValue 'leading'
+   * @defaultValue `'leading'`
    */
   loadingPosition?: 'leading' | 'trailing' | undefined
   /** 是否启用涟漪效果；默认由按钮变体和全局配置决定。 */

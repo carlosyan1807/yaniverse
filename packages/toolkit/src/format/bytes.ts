@@ -26,14 +26,14 @@ export interface FormatBytesOptions<U extends 'binary' | 'decimal' = 'decimal'> 
    * 小数精度。
    * 允许非整数或负数，内部会自动向下取整并过滤负值（回退默认 2）。
    * 仅在 `output: 'string'`（默认）时生效。
-   * @defaultValue 2
+   * @defaultValue `2`
    */
   precision?: number
   /**
    * 指定使用的单位系统。
    * - `'binary'`: 使用 1024 计算（1 KiB = 1024 bytes）。
    * - `'decimal'`: 使用 1000 计算（1 KB = 1000 bytes）。
-   * @defaultValue 'decimal'
+   * @defaultValue `'decimal'`
    */
   unitSystem?: U
   /**
@@ -44,7 +44,7 @@ export interface FormatBytesOptions<U extends 'binary' | 'decimal' = 'decimal'> 
   /**
    * 当输入非有限数字时的回退字符串。
    * 仅在 `invalidBehavior` 为 `'fallback'` 时生效。
-   * @defaultValue ''
+   * @defaultValue `''`
    */
   fallback?: string
   /**
@@ -52,7 +52,7 @@ export interface FormatBytesOptions<U extends 'binary' | 'decimal' = 'decimal'> 
    *
    * - `'fallback'`: 返回指定的兜底字符串（仅 string 输出生效）。
    * - `'throw'`: 抛出错误，交由调用方处理（适用于需要严格校验的场景）。
-   * @defaultValue 'fallback'
+   * @defaultValue `'fallback'`
    */
   invalidBehavior?: 'fallback' | 'throw'
   /**
@@ -60,14 +60,14 @@ export interface FormatBytesOptions<U extends 'binary' | 'decimal' = 'decimal'> 
    * 默认返回 `${value} ${unit}`。可用于接入 `Intl.NumberFormat` 实现本地化。
    * @param parts - 包含已格式化数值（含符号）与单位的对象。
    * @returns 最终展示字符串。
-   * @defaultValue (p) => `${p.value} ${p.unit}`
+   * @defaultValue `` (p) => `${p.value} ${p.unit}` ``
    */
   template?: (parts: { value: string; unit: string }) => string
   /**
    * 输出形态。
    * - `'string'`: 返回格式化字符串（默认）。
    * - `'object'`: 返回结构化 {@link FormatBytesResult}（value 为未 toFixed 的 number）。
-   * @defaultValue 'string'
+   * @defaultValue `'string'`
    */
   output?: 'string' | 'object'
 }

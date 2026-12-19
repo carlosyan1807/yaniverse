@@ -3,27 +3,27 @@ import { isNonEmptyString } from '../predicate/index.ts'
 export interface GetInitialsOptions {
   /**
    * 输入无效（非字符串 / 空白串）或无可用字符时的回退值。
-   * @defaultValue ''
+   * @defaultValue `''`
    */
   fallback?: string
   /**
    * 是否将结果转为大写。无大小写区分的字符（CJK / emoji）原样保留。
-   * @defaultValue true
+   * @defaultValue `true`
    */
   uppercase?: boolean
   /**
    * 结果各项之间的分隔符。
-   * @defaultValue ''
+   * @defaultValue `''`
    */
   separator?: string
   /**
    * 结果项数上限（首段、末段各计一项），超出时从尾部截断。
-   * @defaultValue 2
+   * @defaultValue `2`
    */
   maxLength?: number
   /**
    * emoji 是否参与（emoji 段取该段首个字素簇）。关闭后 emoji 项被过滤。
-   * @defaultValue true
+   * @defaultValue `true`
    */
   includeEmoji?: boolean
 }

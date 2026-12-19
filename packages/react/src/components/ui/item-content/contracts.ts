@@ -40,7 +40,7 @@ interface ItemContentCompositionProps {
   /**
    * 是否把布局交给子元素；设为 `true` 时直接渲染 `children`，由调用方负责内容布局。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   asChild?: boolean
 }

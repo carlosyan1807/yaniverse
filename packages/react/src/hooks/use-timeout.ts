@@ -12,14 +12,14 @@ export interface UseTimeoutOptions {
   /**
    * 延迟时间，单位为毫秒。
    * 设为 0 或负数时不启动计时器。
-   * @default 0
+   * @defaultValue `0`
    */
   timeout?: number
   /**
    * 是否为手动模式。
    * 开启后钩子不会自动启动计时器，
    * 需要通过 {@link UseTimeoutReturn.start} 手动启动。
-   * @default false
+   * @defaultValue `false`
    */
   manual?: boolean
 }

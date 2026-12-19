@@ -26,7 +26,7 @@ export interface TextareaCopyTriggerProps extends Omit<CopyTriggerProps, 'childr
   /**
    * “已复制”状态的保持时长（毫秒）。
    *
-   * @defaultValue 2000
+   * @defaultValue `2000`
    */
   timeout?: number | undefined
 }

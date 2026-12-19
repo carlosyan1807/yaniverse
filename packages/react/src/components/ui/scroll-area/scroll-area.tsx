@@ -13,7 +13,7 @@ export interface ScrollAreaProps extends Omit<ScrollAreaRootProps, 'asChild'> {
   /**
    * 滚动条方向。
    *
-   * @defaultValue 'vertical'
+   * @defaultValue `'vertical'`
    */
   orientations?: 'vertical' | 'horizontal' | 'both'
   /** 视口节点 ref，用于滚动命令（如 `scrollTo` / `scrollIntoView`）；视口样式走 `classNames.viewport`。 */

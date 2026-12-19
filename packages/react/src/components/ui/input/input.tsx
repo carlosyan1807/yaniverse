@@ -31,7 +31,7 @@ export interface InputProps
   /**
    * 显示清空触发器；有值时可见。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   clearable?: boolean
   /** 独立使用时的标签；与 Field 组合时由 Field 提供标签。 */
@@ -39,7 +39,7 @@ export interface InputProps
   /**
    * 显示复制触发器。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   copyable?: boolean
   /** 前置装饰；为 null 或 undefined 时不渲染。 */
