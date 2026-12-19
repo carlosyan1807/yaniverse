@@ -7,7 +7,7 @@ const creditParts = t('app.credit').split(/(\{\{astro\}\}|\{\{starlight\}\})/)
 ---
 
 <DefaultPagination><slot /></DefaultPagination>
-<div class="flex flex-row items-center gap-2 text-ink-dim sm:justify-center">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-dim sm:justify-center">
   <span class="flex grow items-center gap-2 text-nowrap">{t('app.copyright')}</span>
   <span class="flex items-center gap-1.5 text-nowrap">
     {creditParts.map((part) => {
