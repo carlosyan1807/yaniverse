@@ -8,17 +8,17 @@ import { useLatest } from './use-latest.ts'
 export type UseThrottleOptions = {
   /**
    * 节流间隔时间（毫秒）。
-   * @default 150
+   * @defaultValue `150`
    */
   wait?: number
   /**
    * 是否在延迟开始时立即调用函数。
-   * @default true
+   * @defaultValue `true`
    */
   leading?: boolean
   /**
    * 是否在延迟结束后调用函数。
-   * @default true
+   * @defaultValue `true`
    */
   trailing?: boolean
 }

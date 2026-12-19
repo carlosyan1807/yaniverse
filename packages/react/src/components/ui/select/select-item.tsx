@@ -21,7 +21,7 @@ export interface SelectItemProps extends WithItemContent<ItemProps> {
   indicator?: ReactNode
   /**
    * 选中指示所在边道。
-   * @defaultValue 'end'
+   * @defaultValue `'end'`
    */
   indicatorSide?: 'start' | 'end'
 }

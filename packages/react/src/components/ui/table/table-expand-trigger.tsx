@@ -37,7 +37,7 @@ export interface TableExpandTriggerProps extends Omit<IconButtonProps, 'children
   children?: ReactNode | ((state: TableExpandTriggerState) => ReactNode) | undefined
   /**
    * 行层级深度，用于缩进。
-   * @defaultValue 0
+   * @defaultValue `0`
    */
   depth?: number | undefined
 }

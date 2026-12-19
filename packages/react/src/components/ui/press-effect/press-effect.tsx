@@ -8,13 +8,13 @@ export interface PressEffectProps extends Pick<RootProps, 'effect' | 'className'
   /**
    * 禁用按压反馈；禁用时不渲染任何节点。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   disabled?: boolean
   /**
    * 生长时长（毫秒）；仅影响生长段，明灭节拍由效果类型决定。
    *
-   * @defaultValue 300
+   * @defaultValue `300`
    */
   duration?: number
 }

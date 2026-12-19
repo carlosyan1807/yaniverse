@@ -18,13 +18,13 @@ export interface ListboxItemProps extends WithItemContent<ItemProps> {
    * before/after 边道，选中状态联动由组件固化）。
    * `asChild` 下本通道不生效（无 ItemContent 可宿，调用方按受控选中态自渲染）。
    *
-   * @default <IconCheck />
+   * @defaultValue `<IconCheck />`
    */
   indicator?: ReactNode
   /**
    * 选中指示所在边道（listbox 惯例为尾部）。
    *
-   * @default 'end'
+   * @defaultValue `'end'`
    */
   indicatorSide?: 'start' | 'end'
   /**
@@ -32,7 +32,7 @@ export interface ListboxItemProps extends WithItemContent<ItemProps> {
    * （`aria-activedescendant` 跟随，读屏可用）；可视高亮另需 focus-visible 上下文
    * （zag 公式，纯鼠标会话不亮 `data-highlighted`），纯鼠标视觉由 CSS `:hover` 处理。
    *
-   * @default true
+   * @defaultValue `true`
    */
   highlightOnHover?: boolean
 }

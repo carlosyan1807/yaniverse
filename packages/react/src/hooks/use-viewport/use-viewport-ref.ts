@@ -8,12 +8,12 @@ import { useResolvedChannels, viewportEmitter } from './shared.ts'
 export type UseViewportRefOptions = {
   /**
    * 订阅的通道集合。省略或空数组时订阅全部 4 通道。
-   * @default 全部通道
+   * @defaultValue `['scroll', 'resize', 'orientation', 'visibility']`
    */
   channels?: ViewportChannel | ViewportChannel[]
   /**
    * 是否在 ref 值中携带信号字段（`orientationCount` / `resizeCount` / `scrollCount` / `visibilityChangeCount`）。
-   * @default false
+   * @defaultValue `false`
    */
   includeSignals?: boolean
 }

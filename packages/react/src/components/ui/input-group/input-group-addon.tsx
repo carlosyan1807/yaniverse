@@ -9,7 +9,7 @@ export interface InputGroupAddonProps extends Omit<AddonProps, 'align'> {
   /**
    * 装饰位方向：行内起止或纵排头尾。
    *
-   * @defaultValue 'inline-start'
+   * @defaultValue `'inline-start'`
    */
   align?: InputGroupAddonAlign | undefined
 }

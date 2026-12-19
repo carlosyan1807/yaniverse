@@ -8,7 +8,7 @@ import { Content, partAttrs, useStyleContext } from './primitives.ts'
 export interface BadgeProps extends Omit<ContentProps, 'asChild'> {
   /**
    * 是否显示徽标。
-   * @default true
+   * @defaultValue `true`
    */
   visible?: boolean
 }
