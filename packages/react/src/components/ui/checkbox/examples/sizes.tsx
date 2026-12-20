@@ -11,8 +11,8 @@ const sizeOptions = getKeys(checkboxRecipe.variants.size)
 export default function Example(props: CheckboxProps) {
   return (
     <StoryGrid
-      rows={intentOptions}
-      cols={sizeOptions}
+      rows={{ name: 'intent', values: intentOptions }}
+      cols={{ name: 'size', values: sizeOptions }}
       renderCell={(intent, size) => (
         <Checkbox {...props} intent={intent} size={size} defaultChecked>
           订阅通知

@@ -11,8 +11,8 @@ const roundedOptions = getKeys(checkboxRecipe.variants.rounded)
 export default function Example(props: CheckboxProps) {
   return (
     <StoryGrid
-      rows={intentOptions}
-      cols={roundedOptions}
+      rows={{ name: 'intent', values: intentOptions }}
+      cols={{ name: 'rounded', values: roundedOptions }}
       renderCell={(intent, rounded) => (
         <Checkbox {...props} intent={intent} rounded={rounded} defaultChecked>
           订阅通知

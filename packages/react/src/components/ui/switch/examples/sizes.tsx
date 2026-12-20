@@ -8,8 +8,8 @@ import { intentOptions, sizeOptions } from './shared.ts'
 export default function Example(props: SwitchProps) {
   return (
     <StoryGrid
-      rows={intentOptions}
-      cols={sizeOptions}
+      rows={{ name: 'intent', values: intentOptions }}
+      cols={{ name: 'size', values: sizeOptions }}
       renderCell={(intent, size) => (
         <Switch.Root {...props} intent={intent} size={size} defaultChecked>
           <Switch.Control>
