@@ -18,6 +18,7 @@ import { classifyExports, detectArkPartElements, parseArkExports } from './lib/a
 import { resolveComponentSurface } from './lib/component-surface.ts'
 import type { ElementViolation } from './lib/part-elements.ts'
 import { checkPartElements } from './lib/part-elements.ts'
+import { recipeNameOf } from './lib/recipe-name.ts'
 import { fail, ok } from './lib/report.ts'
 import { REGISTRY } from './primitives-registry.ts'
 
@@ -33,14 +34,15 @@ const targets = REGISTRY.filter((comp) => comp.form === 'ark')
 const results: Array<{ component: string; violation: ElementViolation }> = []
 
 for (const comp of targets) {
-  const recipeValue = comp.recipe ? design[comp.recipe] : undefined
+  const recipeName = recipeNameOf(comp.name)
+  const recipeValue = design[recipeName]
   if (typeof recipeValue !== 'function') {
     results.push({
       component: comp.name,
       violation: {
         file: comp.name,
         rule: 'recipe',
-        detail: `recipe ${comp.recipe ?? '（未声明）'} 在 design 桶中不存在`,
+        detail: `recipe ${recipeName} 在 design 桶中不存在`,
       },
     })
     continue

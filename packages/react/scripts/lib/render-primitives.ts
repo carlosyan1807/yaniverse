@@ -10,6 +10,7 @@ import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
 import type { PrimitiveRow, PrimitiveRows, PrimitiveSource, PrimitiveWrapper } from './primitive-rows.ts'
+import { recipeNameOf } from './recipe-name.ts'
 import { byName } from './sort.ts'
 
 export function renderPrimitives(
@@ -21,6 +22,7 @@ export function renderPrimitives(
   replacedParts: ReadonlySet<string>,
 ) {
   const Pascal = pascalCase(comp.name)
+  const recipeName = recipeNameOf(comp.name)
   const { generic } = rows
   const genericParams = generic ? `<${generic.param} extends ${generic.constraint} = ${generic.defaultType}>` : ''
   const translationsModule = rows.valueRows.find((row) => row.role === 'root')?.i18n
@@ -54,11 +56,11 @@ export function renderPrimitives(
         `import type { ${Pascal}RootComponentProps, ${Pascal}RootProviderProps } from '@ark-ui/react/${comp.name}'`,
         '',
         `import type { ${Pascal}Parts, ${Pascal}VariantProps } from '@yaniverse/design/recipes'`,
-        `import { ${comp.recipe} } from '@yaniverse/design/recipes'`,
+        `import { ${recipeName} } from '@yaniverse/design/recipes'`,
         '',
         `import type { ${[...new Set([generic.constraint, generic.defaultType])].join(', ')} } from '../../collection/index.ts'`,
       ]
-    : ["import type { ComponentProps } from 'react'", '', `import { ${comp.recipe} } from '@yaniverse/design/recipes'`]
+    : ["import type { ComponentProps } from 'react'", '', `import { ${recipeName} } from '@yaniverse/design/recipes'`]
   lines.push(`import { ${Pascal} } from '@ark-ui/react/${comp.name}'`, ...collectionImportLines, '')
   if (rows.usesArk) {
     lines.push("import { ark } from '@ark-ui/react/factory'")
@@ -96,7 +98,7 @@ export function renderPrimitives(
   lines.push('')
   const wrapperNames: PrimitiveWrapper[] = ['withRootProvider', 'withProvider', 'withContext']
   lines.push(
-    `const { ${wrapperNames.filter((wrapper) => rows.wrappers.has(wrapper)).join(', ')}, useStyleContext, usePartProps } = createStyleContext(${comp.recipe})`,
+    `const { ${wrapperNames.filter((wrapper) => rows.wrappers.has(wrapper)).join(', ')}, useStyleContext, usePartProps } = createStyleContext(${recipeName})`,
   )
   lines.push('')
   lines.push('export { useStyleContext, usePartProps }')
@@ -169,7 +171,7 @@ export function renderPrimitives(
   }
   lines.push('')
   // 自定义槽/复合件的 CSS 选择器锚（data-scope/data-part 静态对象）；复合文件按需展开
-  lines.push(`export const partAttrs = createPartAttrs(${comp.recipe}, '${comp.name}')`)
+  lines.push(`export const partAttrs = createPartAttrs(${recipeName}, '${comp.name}')`)
   lines.push('')
   if (hasTranslations) {
     // 基类取 ark 原件（`Ark.Root` 而非我们的 Root）：translations.ts 要 extends 本类型，

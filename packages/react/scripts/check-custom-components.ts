@@ -14,6 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { checkPartElements } from './lib/part-elements.ts'
+import { recipeNameOf } from './lib/recipe-name.ts'
 import { fail, ok } from './lib/report.ts'
 import type { PrimitiveComponent } from './primitives-registry.ts'
 import { REGISTRY } from './primitives-registry.ts'
@@ -47,6 +48,7 @@ interface Violation {
 function checkComponent(comp: PrimitiveComponent): Violation[] {
   const out: Violation[] = []
   const dir = path.join(UI_DIR, comp.name)
+  const recipeName = recipeNameOf(comp.name)
   const report = (file: string, rule: string, detail: string) => out.push({ component: comp.name, file, rule, detail })
 
   if (!fs.existsSync(dir)) {
@@ -98,12 +100,8 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
         '缺 usePartProps 统一导出（export { usePartProps, useStyleContext }）',
       )
     }
-    if (comp.recipe === undefined || !text.includes(comp.recipe)) {
-      report(
-        `${comp.name}/primitives.ts`,
-        'recipe 一致性',
-        `未引用 registry 声明的 recipe：${comp.recipe ?? '（未声明）'}`,
-      )
+    if (!text.includes(recipeName)) {
+      report(`${comp.name}/primitives.ts`, 'recipe 一致性', `未引用约定 recipe：${recipeName}`)
     }
     if (!/export (?:interface|type) \w+Props/.test(text)) {
       report(`${comp.name}/primitives.ts`, '类型形态', '槽件 Props 须以 interface（无 variants recipe 可 type）导出')

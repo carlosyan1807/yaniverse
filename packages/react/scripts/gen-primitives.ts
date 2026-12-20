@@ -37,6 +37,7 @@ import { resolveComponentSurface } from './lib/component-surface.ts'
 import { runIndexPipeline } from './lib/index-pipeline.ts'
 import type { TranslationsModule } from './lib/primitive-rows.ts'
 import { resolvePrimitiveRows } from './lib/primitive-rows.ts'
+import { recipeNameOf } from './lib/recipe-name.ts'
 import { renderPrimitives } from './lib/render-primitives.ts'
 import { fail, ok, warn } from './lib/report.ts'
 import { REGISTRY } from './primitives-registry.ts'
@@ -68,14 +69,14 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
     console.log(`// Ark 行为组件 ${ark.length} 个；双方交集（ark 形态）注册表行如下`)
     for (const name of intersection) {
       const entry = REGISTRY.find((c) => c.name === name)
-      const recipeName = entry?.recipe ?? `${pascalCase(name)}Recipe`
+      const recipeName = recipeNameOf(name)
       const flags = [
         entry?.form === 'ark' ? '' : ' // ⚠️ 非 ark 形态或未注册',
-        entry?.recipe && typeof design[entry.recipe] === 'function' ? '' : ' // ⚠️ design 无 recipe',
+        typeof design[recipeName] === 'function' ? '' : ' // ⚠️ design 无 recipe',
       ]
         .filter(Boolean)
         .join('')
-      console.log(`  { name: '${name}', form: 'ark', recipe: '${recipeName}' },${flags}`)
+      console.log(`  { name: '${name}', form: 'ark' },${flags}`)
     }
     console.log(`// 仅我们有（custom 建议）: ${custom.join(', ')}`)
     console.log(`// 仅 Ark 有（未封装，接入候选）: ${unimplemented.join(', ')}`)
@@ -88,10 +89,10 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
       console.log('// 撞名检查：无')
     }
     const missingRecipes = REGISTRY.filter(
-      (c) => c.form === 'ark' && (!c.recipe || typeof design[c.recipe] !== 'function'),
+      (c) => c.form === 'ark' && typeof design[recipeNameOf(c.name)] !== 'function',
     )
     if (missingRecipes.length > 0) {
-      warn(`ark 条目 recipe 缺失: ${missingRecipes.map((c) => `${c.name}(${c.recipe ?? '未声明'})`).join(', ')}`)
+      warn(`ark 条目 design recipe 缺失: ${missingRecipes.map((c) => `${c.name}(${recipeNameOf(c.name)})`).join(', ')}`)
     } else {
       console.log('// recipe 检查：无缺失')
     }
@@ -187,13 +188,14 @@ for (const name of queue) {
     console.log(`- ${name}: form=${comp.form}，跳过生成`)
     continue
   }
-  if (!comp.recipe || typeof design[comp.recipe] !== 'function') {
-    fail(`${name}: recipe ${comp.recipe} 在 design 桶中不存在`)
+  const recipeName = recipeNameOf(name)
+  if (typeof design[recipeName] !== 'function') {
+    fail(`${name}: recipe ${recipeName} 在 design 桶中不存在`)
     continue
   }
 
   // as 类型描述 recipe 对象运行时形状：slots 是 tv 挂在 recipe 上的字段（外部事实，沿用 tv 名词）
-  const recipe = design[comp.recipe] as { slots?: Record<string, unknown>; variantKeys?: readonly unknown[] }
+  const recipe = design[recipeName] as { slots?: Record<string, unknown>; variantKeys?: readonly unknown[] }
   // interface 发射门（0044）：无 variants 的 recipe 其 VariantProps 退化为 Record<string, unknown>，
   // styled 件 props 带索引签名，interface extends 报 TS2312——这类暂留 type，variants 补齐后自动转正
   const hasVariants = (recipe.variantKeys ?? []).length > 0
