@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "pnpm check:docs && astro build",
+    "build": "pnpm check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "tsc --noEmit",
@@ -21,7 +21,7 @@
     "gen:timestamps": "tsx scripts/generate-timestamps.ts",
     "gen:icons": "tsx scripts/generate-icons.ts && pnpm -w exec biome check --write apps/docs/src/components/icons/icon-set.gen.ts",
     "gen:examples": "tsx scripts/generate-examples.ts",
-    "check:docs": "tsx scripts/check-docs.ts"
+    "check": "tsx scripts/check.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

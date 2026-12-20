@@ -10,7 +10,7 @@ import { scanExamples } from '#/lib/examples/scan.ts'
 import { LOCALES } from '#/lib/locales.ts'
 
 import type { CatalogOutputConfig } from '../types.ts'
-import type { DocsCheck } from './types.ts'
+import type { Check } from './types.ts'
 
 /** 读一个 overrides 文件里的 examples 字典；文件或字典不存在返回空。 */
 function readExamples(file: string): Record<string, Record<string, unknown>> {
@@ -24,9 +24,10 @@ function reportPath(catalog: CatalogOutputConfig, file: string): string {
   return `${catalog.reportRoot}/${relativePath}`
 }
 
-export function createExampleTextsCheck(catalog: CatalogOutputConfig): DocsCheck {
+export function createExampleTextsCheck(catalog: CatalogOutputConfig): Check {
   return {
-    name: 'example texts',
+    id: 'example-texts',
+    description: '校验示例注解文案与 overrides 一致性',
     run() {
       const errors: string[] = []
       const entries = scanExamples(catalog.exampleRoots)

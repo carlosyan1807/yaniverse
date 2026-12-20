@@ -16,9 +16,11 @@ pnpm gen:docs:prune # gen:docs + 清理仅含生成物的孤儿目录
 pnpm gen:docs:local # gen:docs + gen:timestamps（本地提交前用，CI 不跑时间）
 pnpm gen:timestamps # 本地更新页面 lastUpdated 清单（需要完整 git 历史）
 pnpm gen:icons      # 重新生成 docs 站图标（docs 面全名清单）
-pnpm check:docs     # 构建前检查：Sätteri 版本 / i18n / examples manifest / example texts
+pnpm check          # 构建前检查：Sätteri 版本 / i18n / examples manifest / example texts
 pnpm exec astro check  # Astro 文件类型检查
 ```
+
+`pnpm check` 无参数跑默认门禁集；`pnpm check --list` 查看检查 id 与说明，`pnpm check <id>` 只跑单项检查。
 
 ## 前置构建
 
@@ -49,7 +51,7 @@ apps/docs/
 ├── astro.config.ts            # Starlight + React island + 主题插件 + API 段锚点插件
 ├── ec.config.mjs              # Expressive Code：codeblocks 插件 + 配色对齐
 ├── scripts/
-│   ├── check-docs.ts          # 构建前检查入口（lib/checks/ 下逐项登记）
+│   ├── check.ts               # 检查主控入口（lib/checks/ 下逐项登记）
 │   ├── generate-docs-data.ts  # typedoc JSON → catalog/react/components/<name>/react.json
 │   ├── generate-icons.ts      # docs 清单 → design extractIconRecords → 纯数据产物
 │   ├── lib/                   # 生成器实现段（导航 / 类型串 / recipe 轴 / props / part / 覆盖层校验）
