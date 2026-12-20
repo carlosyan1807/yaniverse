@@ -8,7 +8,11 @@
 
 import type { JSONOutput } from 'typedoc'
 
-import { refName } from './typedoc.ts'
+/** reference target → 简名（对象形态取 qualifiedName 尾段；-1 等 builtin fallback） */
+function refName(target: JSONOutput.ReferenceType['target'] | undefined): string {
+  if (typeof target !== 'object' || target === null || typeof target.qualifiedName !== 'string') return 'unknown'
+  return target.qualifiedName.split('.').pop() ?? 'unknown'
+}
 
 /**
  * typedoc type AST → 展示串。

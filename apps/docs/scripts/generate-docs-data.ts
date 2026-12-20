@@ -21,12 +21,14 @@
  * - 手写面（data-* 说明、zh 文案覆盖）不进 gen：overrides.<lang>.yaml 同目录手工维护，
  *   本脚本只做一次校验并在写错/引用不存在时报错退出。
  *
- * 各段实现拆在 `scripts/lib/`：`component-surface.ts` 公开面（part/注释/types）、
- * `typedoc.ts` 反射导航、`type-to-string.ts` 类型渲染、`recipe.ts` 轴、`props.ts` props、
- * `overrides.ts` 覆盖层校验。
+ * 各段实现拆在 `scripts/lib/`：`component-surface.ts` 公开面组装、`ts-project.ts` TS 符号与
+ * 源码解析、`ts-fallback.ts` props 兜底、`typedoc.ts` 反射导航、`comment.ts` 注释解码、
+ * `type-to-string.ts` 类型渲染、`recipe.ts` 轴、`props.ts` props、`prop-model.ts` prop 契约、
+ * `overrides.ts` 覆盖层校验；框架路径/守卫在 `frameworks/react.ts`，共享类型在 `types.ts`。
  *
  * 前置：pnpm --filter @yaniverse/docs exec typedoc（产 .cache/typedoc.gen.json）
- * 用法：pnpm --filter @yaniverse/docs run gen:docs（= typedoc && tsx scripts/generate-docs-data.ts）
+ * 用法：pnpm --filter @yaniverse/docs run gen:docs（= typedoc && tsx scripts/generate-docs-data.ts）；
+ *        --check 只校验不写盘，--prune 清理仅含生成物的 orphan 目录。
  */
 
 import fs from 'node:fs'
@@ -42,22 +44,14 @@ import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 import type { ComponentApi, ComponentApiPart, ComponentProp } from '../src/catalog/types.ts'
 import { LOCALES } from '../src/lib/locales.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
-import { reactFramework } from './lib/frameworks/react.ts'
+import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
 import { extractAxisTypes, extractProps } from './lib/props.ts'
 import { extractAxisDescriptions, extractVariants, formatStringLiteral } from './lib/recipe.ts'
 import { createTypedocReader } from './lib/typedoc.ts'
-
-const args = new Set(process.argv.slice(2))
-const checkMode = args.has('--check')
-const pruneMode = args.has('--prune')
-if (checkMode && pruneMode) throw new Error('gen:docs 的 --check 与 --prune 不能同时使用')
+import type { CatalogOutputConfig, ComponentFramework } from './lib/types.ts'
 
 const DOCS_ROOT = path.resolve(import.meta.dirname, '..')
-const outDir = reactFramework.catalogDir
-const schemaPath = path.join(DOCS_ROOT, 'src/catalog/schema/components.json')
-if (!checkMode) fs.mkdirSync(outDir, { recursive: true })
-const reader = createTypedocReader(reactFramework.typedocJson)
 
 /** 覆盖层语言后缀集合：统一来自 locales.ts，不依赖 content/i18n 目录文件名。 */
 const validLangs = Object.values(LOCALES).map((locale) => locale.lang)
@@ -98,23 +92,24 @@ interface Orphan {
   hasManualFiles: boolean
 }
 
-function hasManualFiles(dirPath: string): boolean {
+function hasManualFiles(dirPath: string, catalogFile: string): boolean {
   for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name === reactFramework.catalogFile) continue
-    if (entry.isDirectory() && !hasManualFiles(path.join(dirPath, entry.name))) continue
+    if (entry.isFile() && entry.name === catalogFile) continue
+    if (entry.isDirectory() && !hasManualFiles(path.join(dirPath, entry.name), catalogFile)) continue
     return true
   }
   return false
 }
 
-function findOrphans(expected: ReadonlySet<string>): Orphan[] {
+function findOrphans(expected: ReadonlySet<string>, catalog: CatalogOutputConfig): Orphan[] {
+  const outDir = catalog.catalogDir
   if (!fs.existsSync(outDir)) return []
   return fs
     .readdirSync(outDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !expected.has(entry.name))
     .map((entry) => {
       const dir = path.join(outDir, entry.name)
-      return { name: entry.name, dir, hasManualFiles: hasManualFiles(dir) }
+      return { name: entry.name, dir, hasManualFiles: hasManualFiles(dir, catalog.catalogFile) }
     })
     .sort((left, right) => left.name.localeCompare(right.name, 'en'))
 }
@@ -161,112 +156,140 @@ const recipeTable = recipes as unknown as Record<
   | undefined
 >
 
-/** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
-const docs: { component: string; doc: ComponentApi }[] = []
+interface GenerateOptions {
+  check: boolean
+  prune: boolean
+}
 
-for (const comp of reader.getComponents()) {
-  const recipeName = `${camelCase(comp)}Recipe`
-  const recipe = recipeTable[recipeName]
-  const variants = recipe ? extractVariants(recipe) : []
-  if (recipe) {
-    const recipePath = path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`)
-    let axisDescriptions: Record<string, string>
-    try {
-      axisDescriptions = extractAxisDescriptions(recipePath, recipeName)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      throw new Error(`gen:docs ${comp}: 读取 recipe 描述失败（${recipePath}，recipe=${recipeName}）：${message}`, {
-        cause: error,
-      })
-    }
-    for (const axis of variants) {
-      const description = axisDescriptions[axis.axis]
-      if (description) axis.description = description
-    }
-  }
+async function generateDocs(
+  framework: ComponentFramework,
+  catalog: CatalogOutputConfig,
+  options: GenerateOptions,
+): Promise<void> {
+  const outDir = catalog.catalogDir
+  if (!options.check) fs.mkdirSync(outDir, { recursive: true })
+  const reader = createTypedocReader(framework.typedocJson)
 
-  const surface = await getComponentSurface(reactFramework, comp)
-  const axisTypes = extractAxisTypes(
-    reader,
-    comp,
-    surface.parts.map((part) => part.propsNames),
-    new Set(variants.map((axis) => axis.axis)),
-  )
-  for (const axis of variants) {
-    axis.type =
-      axisTypes[axis.axis] ??
-      (axis.values.length > 0 ? axis.values.map((value) => formatStringLiteral(value)).join(' | ') : '')
-    // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
-    if (axis.type === 'boolean') {
-      for (const value of ['true', 'false']) {
-        if (!axis.values.includes(value)) axis.values.push(value)
+  /** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
+  const docs: { component: string; doc: ComponentApi }[] = []
+
+  for (const comp of reader.getComponents()) {
+    const recipeName = `${camelCase(comp)}Recipe`
+    const recipe = recipeTable[recipeName]
+    const variants = recipe ? extractVariants(recipe) : []
+    if (recipe) {
+      const recipePath = path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`)
+      let axisDescriptions: Record<string, string>
+      try {
+        axisDescriptions = extractAxisDescriptions(recipePath, recipeName)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        throw new Error(`gen:docs ${comp}: 读取 recipe 描述失败（${recipePath}，recipe=${recipeName}）：${message}`, {
+          cause: error,
+        })
+      }
+      for (const axis of variants) {
+        const description = axisDescriptions[axis.axis]
+        if (description) axis.description = description
       }
     }
-  }
 
-  const parts: ComponentApiPart[] = []
-  for (const part of surface.parts) {
-    const props: ComponentProp[] = extractProps({
+    const surface = await getComponentSurface(framework, comp)
+    const axisTypes = extractAxisTypes(
       reader,
-      framework: reactFramework,
-      component: comp,
-      propsNames: part.propsNames,
-      exportName: part.exportName,
-    })
-    parts.push({
-      name: part.name,
-      ...(part.element !== undefined ? { element: normalizeElement(part.element, comp, part.name) } : {}),
-      ...(part.standalone ? { standalone: true } : {}),
-      description: part.description,
-      props,
-    })
-  }
-  const types = surface.types
+      comp,
+      surface.parts.map((part) => part.propsNames),
+      new Set(variants.map((axis) => axis.axis)),
+    )
+    for (const axis of variants) {
+      axis.type =
+        axisTypes[axis.axis] ??
+        (axis.values.length > 0 ? axis.values.map((value) => formatStringLiteral(value)).join(' | ') : '')
+      // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
+      if (axis.type === 'boolean') {
+        for (const value of ['true', 'false']) {
+          if (!axis.values.includes(value)) axis.values.push(value)
+        }
+      }
+    }
 
-  const missingElement = parts.filter((part) => part.element === undefined).map((part) => part.name)
-  if (missingElement.length > 0) {
-    console.warn(`⚠ ${comp}: 以下 part 没有 @element —— ${missingElement.join(', ')}`)
+    const parts: ComponentApiPart[] = []
+    for (const part of surface.parts) {
+      const props: ComponentProp[] = extractProps({
+        reader,
+        framework,
+        component: comp,
+        propsNames: part.propsNames,
+        exportName: part.exportName,
+      })
+      parts.push({
+        name: part.name,
+        ...(part.element !== undefined ? { element: normalizeElement(part.element, comp, part.name) } : {}),
+        ...(part.standalone ? { standalone: true } : {}),
+        description: part.description,
+        props,
+      })
+    }
+    const types = surface.types
+
+    const missingElement = parts.filter((part) => part.element === undefined).map((part) => part.name)
+    if (missingElement.length > 0) {
+      console.warn(`⚠ ${comp}: 以下 part 没有 @element —— ${missingElement.join(', ')}`)
+    }
+
+    docs.push({ component: comp, doc: { component: comp, variants, parts, types } })
+    const counts = parts.map((part) => `${part.name}:${part.props.length}${part.element ? `(${part.element})` : ''}`)
+    console.log(
+      `✓ ${comp}/${catalog.catalogFile}  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}] types=${Object.keys(types).length}`,
+    )
   }
 
-  docs.push({ component: comp, doc: { component: comp, variants, parts, types } })
-  const counts = parts.map((part) => `${part.name}:${part.props.length}${part.element ? `(${part.element})` : ''}`)
-  console.log(
-    `✓ ${comp}/${reactFramework.catalogFile}  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}] types=${Object.keys(types).length}`,
+  // 覆盖层校验先行：引用完整性基于本次提取物（内存），失败则不落盘，避免坏产物上线。
+  validateOverrides(
+    catalog,
+    validLangs,
+    docs.map((item) => item.doc),
   )
+
+  const expected = new Set(docs.map((item) => item.component))
+  const orphans = findOrphans(expected, catalog)
+  const schema = buildJsonSchema()
+
+  if (options.check) {
+    const problems: string[] = []
+    for (const { component, doc } of docs) {
+      checkJsonFile(path.join(outDir, component, catalog.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
+    }
+    checkJsonFile(catalog.schemaPath, JSON.parse(JSON.stringify(schema)), problems)
+    reportOrphans(orphans, false)
+    if (problems.length > 0) {
+      console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
+      for (const problem of problems) console.error(`  - ${problem}`)
+      throw new Error('gen:docs --check 失败：先运行 pnpm --filter @yaniverse/docs gen:docs 更新 catalog')
+    }
+    console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + schema）`)
+  } else {
+    // 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
+    for (const { component, doc } of docs) {
+      const compDir = path.join(outDir, component)
+      fs.mkdirSync(compDir, { recursive: true })
+      writeFileAtomic(path.join(compDir, catalog.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
+    }
+    reportOrphans(orphans, options.prune)
+    writeFileAtomic(catalog.schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
+    console.log('✓ schema/components.json')
+  }
 }
 
-// 覆盖层校验先行：引用完整性基于本次提取物（内存），失败则不落盘，避免坏产物上线。
-validateOverrides(
-  outDir,
-  validLangs,
-  docs.map((item) => item.doc),
-)
-
-const expected = new Set(docs.map((item) => item.component))
-const orphans = findOrphans(expected)
-const schema = buildJsonSchema()
-
-if (checkMode) {
-  const problems: string[] = []
-  for (const { component, doc } of docs) {
-    checkJsonFile(path.join(outDir, component, reactFramework.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
-  }
-  checkJsonFile(schemaPath, JSON.parse(JSON.stringify(schema)), problems)
-  reportOrphans(orphans, false)
-  if (problems.length > 0) {
-    console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
-    for (const problem of problems) console.error(`  - ${problem}`)
-    throw new Error('gen:docs --check 失败：先运行 pnpm --filter @yaniverse/docs gen:docs 更新 catalog')
-  }
-  console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + schema）`)
-} else {
-  // 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
-  for (const { component, doc } of docs) {
-    const compDir = path.join(outDir, component)
-    fs.mkdirSync(compDir, { recursive: true })
-    writeFileAtomic(path.join(compDir, reactFramework.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
-  }
-  reportOrphans(orphans, pruneMode)
-  writeFileAtomic(schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
-  console.log('✓ schema/components.json')
+async function main(): Promise<void> {
+  const args = new Set(process.argv.slice(2))
+  const check = args.has('--check')
+  const prune = args.has('--prune')
+  if (check && prune) throw new Error('gen:docs 的 --check 与 --prune 不能同时使用')
+  await generateDocs(reactFramework, reactCatalog, { check, prune })
 }
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})

@@ -1,15 +1,13 @@
 /**
- * 单个 prop 的归一化：TypeDoc 反射路径与 TypeScript fallback 共用这一处规则。
+ * prop 模型：单个 prop 的归一化、最终契约校验与排序，TypeDoc 反射路径与 TS fallback 共用。
  */
 
 import { isHiddenProp, isUtilityProp } from '../../src/catalog/constants.ts'
 import type { ComponentProp, ComponentPropOrigin } from '../../src/catalog/types.ts'
 
-export type SourceClassifier = (fileName: string) => ComponentPropOrigin | undefined
-
 export class ComponentPropContractError extends Error {}
 
-export interface ComponentPropFact {
+interface ComponentPropFact {
   name: string
   origin: ComponentPropOrigin
   type: string

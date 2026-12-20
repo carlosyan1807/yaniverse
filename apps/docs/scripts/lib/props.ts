@@ -10,12 +10,12 @@ import type { JSONOutput } from 'typedoc'
 
 import { isHiddenProp } from '../../src/catalog/constants.ts'
 import type { ComponentProp } from '../../src/catalog/types.ts'
-import { createComponentProp, finalizeComponentProps } from './component-prop.ts'
-import type { ComponentFramework } from './component-surface.ts'
-import { extractTypeScriptProps } from './ts-surface.ts'
+import { readComment } from './comment.ts'
+import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
+import { extractTypeScriptProps } from './ts-fallback.ts'
 import { typeToString } from './type-to-string.ts'
-import type { TypedocReader } from './typedoc.ts'
-import { getReflectionTarget, isDeclarationReflection, readComment, UnresolvedReflectionError } from './typedoc.ts'
+import { getReflectionTarget, isDeclarationReflection, UnresolvedReflectionError } from './typedoc.ts'
+import type { ComponentFramework, TypedocReader } from './types.ts'
 
 /** typedoc 反射里有未序列化的引用（未导出的本地接口/外部泛型）：交给 TS checker 兜底。 */
 export class UnresolvedPropsError extends Error {}
@@ -166,7 +166,7 @@ function collectPropGroups(
  *   type 是展示串（两路径的 TypeScript 语法细节可不同），defaultValue 都先经
  *   `normalizeDefaultValue` 规范化。
  */
-export interface ExtractPropsOptions {
+interface ExtractPropsOptions {
   reader: TypedocReader
   framework: ComponentFramework
   component: string

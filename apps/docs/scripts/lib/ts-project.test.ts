@@ -5,19 +5,13 @@ import path from 'node:path'
 import test from 'node:test'
 
 import type { ComponentProp } from '../../src/catalog/types.ts'
-import { finalizeComponentProps } from './component-prop.ts'
-import type { ComponentFramework } from './component-surface.ts'
+import { finalizeComponentProps } from './prop-model.ts'
 import { extractProps } from './props.ts'
 import { extractVariants, formatStringLiteral } from './recipe.ts'
-import {
-  extractTypeDeclarations,
-  extractTypeScriptProps,
-  getModuleContext,
-  readPartComment,
-  resolvePropsForExport,
-} from './ts-surface.ts'
-import type { TypedocReader } from './typedoc.ts'
+import { extractTypeScriptProps } from './ts-fallback.ts'
+import { extractTypeDeclarations, getModuleContext, readPartComment, resolvePropsForExport } from './ts-project.ts'
 import { UnresolvedReflectionError } from './typedoc.ts'
+import type { ComponentFramework, TypedocReader } from './types.ts'
 
 interface Fixture {
   framework: ComponentFramework
@@ -52,8 +46,6 @@ function createFixture(files: Record<string, string>): Fixture {
     componentDir: uiDir,
     tsconfigPath,
     typedocJson: path.join(root, 'typedoc.gen.json'),
-    catalogDir: path.join(root, 'catalog'),
-    catalogFile: 'react.json',
     loadRuntimeModule: async () => ({}),
     isComponentValue,
     isPublicExportName: () => true,
@@ -153,7 +145,7 @@ export const Alpha = Object.assign(Target, {})
   )
 })
 
-test('ts-surface resolves multiple exported aliases and follows Object.assign target docs', (t) => {
+test('ts-project resolves multiple exported aliases and follows Object.assign target docs', (t) => {
   const fixture = createFixture({
     'ui/alpha/index.ts': `
 interface TargetProps {

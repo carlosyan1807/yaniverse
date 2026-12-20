@@ -9,8 +9,12 @@ import path from 'node:path'
 import { isArray, isFunction, isObject } from '@yaniverse/toolkit'
 
 import type { ComponentPropOrigin } from '../../../src/catalog/types.ts'
-import type { SourceClassifier } from '../component-prop.ts'
-import type { ComponentFramework, ComponentValue } from '../component-surface.ts'
+import type {
+  CatalogOutputConfig,
+  ComponentFramework,
+  ComponentPropOriginClassifier,
+  RuntimeComponentValue,
+} from '../types.ts'
 
 const DOCS_ROOT = path.resolve(import.meta.dirname, '../../..')
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..')
@@ -18,6 +22,7 @@ const REACT_UI_ROOT = path.join(REPO_ROOT, 'packages/react/src/components/ui')
 const REACT_TSCONFIG = path.join(REPO_ROOT, 'packages/react/tsconfig.json')
 const REACT_TYPEDOC_JSON = path.resolve(DOCS_ROOT, '.cache/typedoc.gen.json')
 const REACT_CATALOG_DIR = path.resolve(DOCS_ROOT, 'src/catalog/react/components')
+const REACT_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/components.json')
 
 let reactPromise: Promise<void> | undefined
 
@@ -56,7 +61,7 @@ async function loadReactComponentModule(component: string): Promise<Record<strin
 }
 
 /** 运行时 React 组件值：函数或带非 Context $$typeof 的对象。 */
-function isReactComponentValue(value: unknown): value is ComponentValue {
+function isReactComponentValue(value: unknown): value is RuntimeComponentValue {
   if (isFunction(value)) return true
   if (!isObject(value) || !('$$typeof' in value)) return false
   const type = value.$$typeof
@@ -75,7 +80,7 @@ function isReactDeferredTypeName(name: string): boolean {
   return /^Use[A-Z0-9]/.test(name) || /ContextProps$/.test(name)
 }
 
-const classifyReactSource: SourceClassifier = (fileName): ComponentPropOrigin | undefined => {
+const classifyReactSource: ComponentPropOriginClassifier = (fileName): ComponentPropOrigin | undefined => {
   if (fileName.includes('@ark-ui')) return 'ark'
   if (fileName.includes('@zag-js')) return 'zag'
   if (fileName.includes('packages/react/src/')) return 'own'
@@ -86,11 +91,19 @@ export const reactFramework: ComponentFramework = {
   componentDir: REACT_UI_ROOT,
   tsconfigPath: REACT_TSCONFIG,
   typedocJson: REACT_TYPEDOC_JSON,
-  catalogDir: REACT_CATALOG_DIR,
-  catalogFile: 'react.json',
   loadRuntimeModule: loadReactComponentModule,
   isComponentValue: isReactComponentValue,
   isPublicExportName: isReactPublicExportName,
   isDeferredTypeName: isReactDeferredTypeName,
   classifySource: classifyReactSource,
+}
+
+export const reactCatalog: CatalogOutputConfig = {
+  framework: 'react',
+  catalogDir: REACT_CATALOG_DIR,
+  catalogFile: 'react.json',
+  schemaPath: REACT_SCHEMA_PATH,
+  schemaDirective: '# yaml-language-server: $schema=../../../schema/components.json',
+  reportRoot: 'apps/docs/src/catalog/react/components',
+  exampleRoots: [{ directory: REACT_CATALOG_DIR, framework: 'react' }],
 }

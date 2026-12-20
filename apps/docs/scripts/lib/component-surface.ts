@@ -2,58 +2,23 @@
  * 组件公开面（index.ts）：part 清单与 types 的唯一组装层。
  *
  * 判定不靠接口名后缀猜：运行时 import 组件模块得到 `Object.assign` 的真实引用结构，
- * TypeScript 符号解析（见 `ts-surface.ts`）给出每个组件值的 props 类型符号与源码 JSDoc。
+ * TypeScript 符号解析（见 `ts-project.ts`）给出每个组件值的 props 类型符号与源码 JSDoc。
  * 两条线用运行时值相等对齐：
  * - 主组件 = `<ComponentDirPascalCase>` 导出；成员 part = 主对象 `Object.keys` 里的组件值；
  * - 独立组件（`standalone`）= 模块顶层导出但不在主对象上的组件值；
  * - 与主组件同一引用的 `.Root` 不重复成 part，真正不同的 `.Root` 才保留为独立 part；
  * - part 注释/@element 来自组件目标声明的 JSDoc（Object.assign 沿第一个参数追到真实声明）；
  * - `types` 是其余公开导出的 interface/type alias 源码原文；源码收集由
- *   `ts-surface.ts` 的 `extractTypeDeclarations` 负责，本模块只组装。
+ *   `ts-project.ts` 的 `extractTypeDeclarations` 负责，本模块只组装。
  *
- * 本模块与 `props.ts`、`ts-surface.ts` 不直接认识 React；框架专属路径、运行时守卫、
+ * 本模块与 `props.ts`、`ts-project.ts` 不直接认识 React；框架专属路径、运行时守卫、
  * 来源判定由 ComponentFramework 提供（见 `frameworks/react.ts`）。
  */
 
 import { pascalCase } from '@yaniverse/toolkit'
 
-import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
-import type { SourceClassifier } from './component-prop.ts'
-import type { PropsRef } from './ts-surface.ts'
-import { extractTypeDeclarations, getModuleContext, readPartComment, resolvePropsForExport } from './ts-surface.ts'
-
-export interface SurfacePart {
-  /** part 键：主组件为 PascalCase(目录名)、成员为装配键、独立组件为导出名 */
-  name: string
-  /** 对齐到 TypeScript 符号的运行时导出名（inline props 的 typedoc 回退查找用） */
-  exportName: string
-  /** typedoc JSON 中 props 类型可能使用的公开导出名（按 TS 声明序；inline 组件为空） */
-  propsNames: string[]
-  description: string
-  element?: string
-  standalone?: boolean
-}
-
-export interface ComponentSurface {
-  parts: SurfacePart[]
-  types: Record<string, ComponentTypeDecl>
-}
-
-export type ComponentValue = Record<string, unknown>
-
-export interface ComponentFramework {
-  /** UI 组件源码根目录（TS checker 与运行时 import 共用） */
-  componentDir: string
-  tsconfigPath: string
-  typedocJson: string
-  catalogDir: string
-  catalogFile: string
-  loadRuntimeModule(component: string): Promise<Record<string, unknown>>
-  isComponentValue(value: unknown): value is ComponentValue
-  isPublicExportName(name: string, value: unknown): boolean
-  isDeferredTypeName(name: string): boolean
-  classifySource: SourceClassifier
-}
+import { extractTypeDeclarations, getModuleContext, readPartComment, resolvePropsForExport } from './ts-project.ts'
+import type { ComponentFramework, ComponentPropsTypeRef, ComponentSurface, ComponentSurfacePart } from './types.ts'
 
 const surfaceCaches = new Map<ComponentFramework, Map<string, Promise<ComponentSurface>>>()
 
@@ -90,8 +55,8 @@ async function buildSurface(framework: ComponentFramework, component: string): P
     exportNamesByValue.set(value, names)
   }
 
-  const parts: SurfacePart[] = []
-  const partProps = new Set<PropsRef['sym']>()
+  const parts: ComponentSurfacePart[] = []
+  const partProps = new Set<ComponentPropsTypeRef['sym']>()
   const usedValues = new Set<unknown>()
   const usedNames = new Set<string>()
 
@@ -105,7 +70,7 @@ async function buildSurface(framework: ComponentFramework, component: string): P
       throw new Error(`gen:docs ${component} 的 part ${name} 没有运行时顶层导出，无法对齐 TypeScript 符号`)
     }
     let chosen: string | undefined
-    let props: PropsRef | undefined
+    let props: ComponentPropsTypeRef | undefined
     for (const candidate of candidates) {
       const ref = resolvePropsForExport(ctx, candidate)
       if (ref) {

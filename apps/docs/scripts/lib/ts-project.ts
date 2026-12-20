@@ -1,6 +1,6 @@
 /**
  * TypeScript 公开面底层：program/module context、props 类型符号解析、JSDoc 读取与
- * TS props 兜底。框架专属路径、运行时守卫与来源分类都从 ComponentFramework 传入，
+ * 公开类型源码收集。框架专属路径、运行时守卫与来源分类都从 ComponentFramework 传入，
  * 本模块不认识 React 或 Vue。
  */
 
@@ -8,23 +8,8 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import type { ComponentProp, ComponentTypeDecl } from '../../src/catalog/types.ts'
-import { createComponentProp, finalizeComponentProps } from './component-prop.ts'
-import type { ComponentFramework } from './component-surface.ts'
-import { normalizeDefaultValue } from './typedoc.ts'
-
-export interface ModuleContext {
-  checker: ts.TypeChecker
-  exports: ts.Symbol[]
-  byName: Map<string, ts.Symbol>
-  typeNamesBySym: Map<ts.Symbol, string[]>
-  heritageProps: Map<ts.Symbol, ts.Symbol>
-}
-
-export interface PropsRef {
-  sym: ts.Symbol
-  names: string[]
-}
+import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentFramework, ComponentPropsTypeRef, TypeScriptModuleContext } from './types.ts'
 
 interface TsContext {
   program: ts.Program
@@ -37,7 +22,7 @@ interface JsDoc {
 }
 
 const tsContexts = new Map<ComponentFramework, TsContext>()
-const moduleContextCaches = new Map<ComponentFramework, Map<string, ModuleContext>>()
+const moduleContextCaches = new Map<ComponentFramework, Map<string, TypeScriptModuleContext>>()
 
 function getTsContext(framework: ComponentFramework): TsContext {
   const cached = tsContexts.get(framework)
@@ -100,7 +85,7 @@ function unwrapExpression(node: ts.Expression): ts.Expression {
   return current
 }
 
-function buildModuleContext(framework: ComponentFramework, component: string): ModuleContext {
+function buildModuleContext(framework: ComponentFramework, component: string): TypeScriptModuleContext {
   const { program, checker } = getTsContext(framework)
   const file = path.join(framework.componentDir, component, 'index.ts')
   const sourceFile = program.getSourceFile(file)
@@ -139,10 +124,10 @@ function buildModuleContext(framework: ComponentFramework, component: string): M
   return { checker, exports, byName, typeNamesBySym, heritageProps }
 }
 
-export function getModuleContext(framework: ComponentFramework, component: string): ModuleContext {
+export function getModuleContext(framework: ComponentFramework, component: string): TypeScriptModuleContext {
   let cache = moduleContextCaches.get(framework)
   if (!cache) {
-    cache = new Map<string, ModuleContext>()
+    cache = new Map<string, TypeScriptModuleContext>()
     moduleContextCaches.set(framework, cache)
   }
   const cached = cache.get(component)
@@ -174,7 +159,10 @@ function collectTypeSymbols(type: ts.Type, out: ts.Symbol[], seen: Set<ts.Type>)
   }
 }
 
-function findNamedProps(ctx: ModuleContext, symbols: readonly ts.Symbol[]): PropsRef | undefined {
+function findNamedProps(
+  ctx: TypeScriptModuleContext,
+  symbols: readonly ts.Symbol[],
+): ComponentPropsTypeRef | undefined {
   for (const symbol of symbols) {
     const resolved = resolveAlias(ctx.checker, symbol)
     const names = ctx.typeNamesBySym.get(resolved)
@@ -183,13 +171,17 @@ function findNamedProps(ctx: ModuleContext, symbols: readonly ts.Symbol[]): Prop
   return undefined
 }
 
-function findNamedPropsInType(ctx: ModuleContext, type: ts.Type): PropsRef | undefined {
+function findNamedPropsInType(ctx: TypeScriptModuleContext, type: ts.Type): ComponentPropsTypeRef | undefined {
   const symbols: ts.Symbol[] = []
   collectTypeSymbols(type, symbols, new Set())
   return findNamedProps(ctx, symbols)
 }
 
-function findPropsFromType(ctx: ModuleContext, type: ts.Type, fallback: ts.Node): PropsRef | undefined {
+function findPropsFromType(
+  ctx: TypeScriptModuleContext,
+  type: ts.Type,
+  fallback: ts.Node,
+): ComponentPropsTypeRef | undefined {
   const direct = findNamedPropsInType(ctx, type)
   if (direct) return direct
 
@@ -216,12 +208,12 @@ function findPropsFromType(ctx: ModuleContext, type: ts.Type, fallback: ts.Node)
   return undefined
 }
 
-function namedProps(ctx: ModuleContext, symbol: ts.Symbol): PropsRef | undefined {
+function namedProps(ctx: TypeScriptModuleContext, symbol: ts.Symbol): ComponentPropsTypeRef | undefined {
   return findNamedProps(ctx, [symbol])
 }
 
 /** 变量声明若形如 `Object.assign(target, ...)`，返回第一个参数的符号。 */
-function objectAssignTarget(ctx: ModuleContext, declaration: ts.VariableDeclaration): ts.Symbol | undefined {
+function objectAssignTarget(ctx: TypeScriptModuleContext, declaration: ts.VariableDeclaration): ts.Symbol | undefined {
   if (!declaration.initializer) return undefined
   const init = unwrapExpression(declaration.initializer)
   if (!ts.isCallExpression(init)) return undefined
@@ -243,10 +235,10 @@ function objectAssignTarget(ctx: ModuleContext, declaration: ts.VariableDeclarat
  *    这类带显式类型注解的组装体，签名被别名吞掉时靠真实 target 的 heritage 命中）。
  */
 function resolvePropsForSymbol(
-  ctx: ModuleContext,
+  ctx: TypeScriptModuleContext,
   symbol: ts.Symbol,
   seen: Set<ts.Symbol> = new Set(),
-): PropsRef | undefined {
+): ComponentPropsTypeRef | undefined {
   const target = resolveAlias(ctx.checker, symbol)
   const direct = namedProps(ctx, target)
   if (direct) return direct
@@ -289,35 +281,16 @@ function resolvePropsForSymbol(
   return undefined
 }
 
-export function resolvePropsForExport(ctx: ModuleContext, exportName: string): PropsRef | undefined {
+export function resolvePropsForExport(
+  ctx: TypeScriptModuleContext,
+  exportName: string,
+): ComponentPropsTypeRef | undefined {
   const exp = ctx.byName.get(exportName)
   if (!exp) return undefined
   return resolvePropsForSymbol(ctx, exp)
 }
 
-function symbolLocation(symbol: ts.Symbol): string {
-  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
-  if (!declaration) return '(未找到声明)'
-  const sourceFile = declaration.getSourceFile()
-  const position = sourceFile.getLineAndCharacterOfPosition(declaration.getStart(sourceFile))
-  return `${sourceFile.fileName}:${position.line + 1}`
-}
-
-/** 解析失败时的候选类型清单：列出公开导出类型名与声明位置，避免只给一句“无法解析”。 */
-function describeTypeCandidates(ctx: ModuleContext): string {
-  const entries: string[] = []
-  for (const [symbol, names] of ctx.typeNamesBySym) {
-    const declaration = symbol.declarations?.find(
-      (decl) => ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl),
-    )
-    const location = declaration ? symbolLocation(symbol) : '(未找到声明)'
-    entries.push(`${names.join('/')} @ ${location}`)
-  }
-  entries.sort((left, right) => left.localeCompare(right, 'en'))
-  return entries.length > 0 ? entries.join(', ') : '无'
-}
-
-function readJsDoc(ctx: ModuleContext, symbol: ts.Symbol): JsDoc {
+export function readJsDoc(ctx: TypeScriptModuleContext, symbol: ts.Symbol): JsDoc {
   const text = ts.displayPartsToString(symbol.getDocumentationComment(ctx.checker)).trim()
   const tags = new Map<string, string>()
   for (const tag of symbol.getJsDocTags(ctx.checker)) {
@@ -333,18 +306,18 @@ function readJsDoc(ctx: ModuleContext, symbol: ts.Symbol): JsDoc {
   return { text, tags }
 }
 
-function tagValue(tags: ReadonlyMap<string, string>, name: string): string | undefined {
+export function tagValue(tags: ReadonlyMap<string, string>, name: string): string | undefined {
   const value = tags.get(name)
   return value === undefined || value === '' ? undefined : value
 }
 
-function symbolHasDocs(ctx: ModuleContext, symbol: ts.Symbol): boolean {
+function symbolHasDocs(ctx: TypeScriptModuleContext, symbol: ts.Symbol): boolean {
   const doc = readJsDoc(ctx, symbol)
   return doc.text !== '' || doc.tags.size > 0
 }
 
 /** 沿组装体第一个参数找到真正挂 JSDoc 的组件声明（Object.assign 本身没有注释）。 */
-function findDocTarget(ctx: ModuleContext, symbol: ts.Symbol, seen: Set<ts.Symbol> = new Set()): ts.Symbol {
+function findDocTarget(ctx: TypeScriptModuleContext, symbol: ts.Symbol, seen: Set<ts.Symbol> = new Set()): ts.Symbol {
   const target = resolveAlias(ctx.checker, symbol)
   if (seen.has(target)) return target
   seen.add(target)
@@ -364,7 +337,7 @@ function findDocTarget(ctx: ModuleContext, symbol: ts.Symbol, seen: Set<ts.Symbo
   return fallbackTarget ?? target
 }
 
-export function readPartComment(ctx: ModuleContext, symbol: ts.Symbol): { text: string; element?: string } {
+export function readPartComment(ctx: TypeScriptModuleContext, symbol: ts.Symbol): { text: string; element?: string } {
   const target = findDocTarget(ctx, symbol)
   const doc = readJsDoc(ctx, target)
   const element = doc.tags.get('element')
@@ -383,7 +356,7 @@ export function readPartComment(ctx: ModuleContext, symbol: ts.Symbol): { text: 
  * - 空声明跳过；结果按导出名 en 排序。
  */
 export function extractTypeDeclarations(
-  ctx: ModuleContext,
+  ctx: TypeScriptModuleContext,
   partProps: ReadonlySet<ts.Symbol>,
   isDeferredTypeName: (name: string) => boolean,
 ): Record<string, ComponentTypeDecl> {
@@ -405,145 +378,4 @@ export function extractTypeDeclarations(
     if (code !== '') types.set(exp.name, { code })
   }
   return Object.fromEntries([...types.entries()].sort(([left], [right]) => left.localeCompare(right, 'en')))
-}
-
-/** 没有命名 props 类型时的兜底：从组件值的调用/构造签名取 props 参数类型。 */
-function signaturePropsTypes(ctx: ModuleContext, symbol: ts.Symbol): ts.Type[] | undefined {
-  const target = resolveAlias(ctx.checker, symbol)
-  const declaration =
-    target.valueDeclaration ??
-    target.declarations?.find(
-      (decl) => ts.isVariableDeclaration(decl) || ts.isFunctionDeclaration(decl) || ts.isClassDeclaration(decl),
-    )
-  if (!declaration) return undefined
-  const type = ctx.checker.getTypeOfSymbolAtLocation(target, declaration)
-  const paramTypes: ts.Type[] = []
-  const visited = new Set<ts.Type>()
-  let sawSignature = false
-  const visit = (ty: ts.Type): void => {
-    if (visited.has(ty)) return
-    visited.add(ty)
-    for (const signature of [...ty.getCallSignatures(), ...ty.getConstructSignatures()]) {
-      sawSignature = true
-      const parameter = signature.getParameters()[0]
-      if (!parameter) continue
-      const parameterDecl = parameter.valueDeclaration ?? parameter.declarations?.[0] ?? declaration
-      const parameterType = ctx.checker.getTypeOfSymbolAtLocation(parameter, parameterDecl)
-      if (!paramTypes.includes(parameterType)) paramTypes.push(parameterType)
-    }
-    if (ty.isUnionOrIntersection()) {
-      for (const part of ty.types) visit(part)
-    }
-  }
-  visit(type)
-  return sawSignature ? paramTypes : undefined
-}
-
-interface TsPropCandidate {
-  symbol: ts.Symbol
-  declaration: ts.Declaration
-}
-
-function isInformativeTsType(type: ts.Type): boolean {
-  if ((type.flags & (ts.TypeFlags.Never | ts.TypeFlags.Undefined)) !== 0) return false
-  if (type.isUnion()) return type.types.some((part) => isInformativeTsType(part))
-  return true
-}
-
-function collectTsPropCandidates(
-  framework: ComponentFramework,
-  ctx: ModuleContext,
-  type: ts.Type,
-  groups: Map<string, TsPropCandidate[]>,
-  seen: Set<ts.Type>,
-): void {
-  if (seen.has(type)) return
-  seen.add(type)
-  // 联合类型逐个分支收集，再按名字合并；交集直接 getPropertiesOfType 已合并。
-  if (type.isUnion()) {
-    for (const part of type.types) collectTsPropCandidates(framework, ctx, part, groups, seen)
-    return
-  }
-  for (const prop of ctx.checker.getPropertiesOfType(type)) {
-    const ownDecl = (prop.declarations ?? []).find(
-      (decl) => framework.classifySource(decl.getSourceFile().fileName) !== undefined,
-    )
-    if (!ownDecl) continue
-    const list = groups.get(prop.name) ?? []
-    list.push({ symbol: prop, declaration: ownDecl })
-    groups.set(prop.name, list)
-  }
-}
-
-function pickTsPropCandidate(ctx: ModuleContext, candidates: readonly TsPropCandidate[]): TsPropCandidate {
-  const [first, ...rest] = candidates
-  if (!first) throw new Error('gen:docs TS props 候选为空')
-  const score = (candidate: TsPropCandidate): number => {
-    const type = ctx.checker.getTypeOfSymbolAtLocation(candidate.symbol, candidate.declaration)
-    const doc = readJsDoc(ctx, candidate.symbol)
-    return (isInformativeTsType(type) ? 100 : 0) + (doc.text !== '' || doc.tags.size > 0 ? 1 : 0)
-  }
-  let best = first
-  let bestScore = score(best)
-  for (const candidate of rest) {
-    const candidateScore = score(candidate)
-    if (candidateScore > bestScore) {
-      best = candidate
-      bestScore = candidateScore
-    }
-  }
-  return best
-}
-
-/**
- * TypeScript 侧 props 兜底：typedoc 只序列化 entryPoints 导出面，部分 props 类型
- * （如 CheckboxRootProps 的 intersection）引用了未随文档序列化的本地接口/外部泛型，
- * TypeDoc JSON 里只剩 ReflectionSymbolId target。此时用同一个 checker 直接展开
- * `getPropertiesOfType`（仍按声明来源过滤 DOM/框架标准面与 design recipe 轴，轴走 variants）。
- */
-export function extractTypeScriptProps(
-  framework: ComponentFramework,
-  component: string,
-  exportName: string,
-): ComponentProp[] {
-  const ctx = getModuleContext(framework, component)
-  const exp = ctx.byName.get(exportName)
-  if (!exp) {
-    throw new Error(`gen:docs ${component}.${exportName} 不在 TypeScript 模块导出中，无法回退 props`)
-  }
-  const ref = resolvePropsForSymbol(ctx, exp)
-  const propTypes = ref ? [ctx.checker.getDeclaredTypeOfSymbol(ref.sym)] : signaturePropsTypes(ctx, exp)
-  if (!propTypes) {
-    throw new Error(
-      `gen:docs ${component}.${exportName} 无法从 TypeScript 解析 props：既没有命名的 props 类型，也没有可用的组件签名；组件声明 ${symbolLocation(exp)}；候选类型 ${describeTypeCandidates(ctx)}`,
-    )
-  }
-  const groups = new Map<string, TsPropCandidate[]>()
-  const seen = new Set<ts.Type>()
-  for (const type of propTypes) collectTsPropCandidates(framework, ctx, type, groups, seen)
-  const props: ComponentProp[] = []
-  for (const [name, candidates] of groups) {
-    const chosen = pickTsPropCandidate(ctx, candidates)
-    const source = chosen.declaration.getSourceFile().fileName
-    const origin = framework.classifySource(source)
-    if (!origin) continue
-    const propType = ctx.checker.getTypeOfSymbolAtLocation(chosen.symbol, chosen.declaration)
-    const doc = readJsDoc(ctx, chosen.symbol)
-    const defaultRaw = tagValue(doc.tags, 'defaultValue')
-    const defaultValue = defaultRaw === undefined ? undefined : normalizeDefaultValue(defaultRaw)
-    const since = tagValue(doc.tags, 'since')
-    const deprecated = tagValue(doc.tags, 'deprecated')
-    const built = createComponentProp({
-      name,
-      origin,
-      type: ctx.checker.typeToString(propType, chosen.declaration, ts.TypeFormatFlags.NoTruncation),
-      optional: candidates.some((candidate) => (candidate.symbol.flags & ts.SymbolFlags.Optional) !== 0),
-      ...(defaultValue !== undefined ? { defaultValue } : {}),
-      description: doc.text,
-      ...(since ? { since } : {}),
-      ...(deprecated ? { deprecated } : {}),
-    })
-    if (built) props.push(built)
-  }
-  return finalizeComponentProps(props, `gen:docs ${component}.${exportName} props`)
 }
