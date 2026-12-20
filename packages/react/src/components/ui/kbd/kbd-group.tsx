@@ -17,7 +17,7 @@ interface KbdGroupBaseProps extends Omit<GroupProps, 'children'> {
   /**
    * 自动穿插的分隔符；传 `null`、`false` 或空串可关闭。
    *
-   * @defaultValue '+'
+   * @defaultValue `'+'`
    */
   separator?: ReactNode
   /** 是否优先符号形态；`keyValues` 模式直达各键，`children` 模式经组上下文继承。 */

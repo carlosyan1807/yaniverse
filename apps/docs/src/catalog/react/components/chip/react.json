@@ -5,28 +5,28 @@
       "axis": "variant",
       "type": "'subtle' | 'solid' | 'outline' | 'surface' | 'ghost'",
       "values": ["solid", "subtle", "outline", "ghost", "surface"],
-      "defaultValue": "solid",
+      "defaultValue": "'subtle'",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "intent",
       "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
-      "defaultValue": "primary",
+      "defaultValue": "'neutral'",
       "description": "语义意图，控制颜色方案。"
     },
     {
       "axis": "size",
       "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "尺寸，控制高度、字号与内边距。"
     },
     {
       "axis": "rounded",
       "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "full"],
-      "defaultValue": "full",
+      "defaultValue": "'md'",
       "description": "圆角，控制标签边角的圆润程度。"
     }
   ],
@@ -41,7 +41,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -49,7 +48,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'closeTrigger', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -57,7 +55,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'closeTrigger', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -65,7 +62,6 @@
           "origin": "own",
           "type": "Partial<ChipTranslations>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -80,7 +76,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -95,7 +90,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]

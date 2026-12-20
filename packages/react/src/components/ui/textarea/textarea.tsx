@@ -34,13 +34,13 @@ export interface TextareaProps
   /**
    * 显示复制触发器（浮于右上）。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   copyable?: boolean
   /**
    * 显示字数统计（浮于右下，不占布局）。
    *
-   * @defaultValue false
+   * @defaultValue `false`
    */
   showCount?: boolean
   /** 文案覆盖；优先级：此处 > ConfigProvider > 内建文案。 */

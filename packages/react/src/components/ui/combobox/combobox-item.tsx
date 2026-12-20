@@ -18,13 +18,13 @@ export interface ComboboxItemProps extends WithItemContent<ItemProps> {
    * before/after 边道，选中状态联动由组件固化）。
    * `asChild` 下本通道不生效（无 ItemContent 可宿，调用方按受控选中态自渲染）。
    *
-   * @default <IconCheck />
+   * @defaultValue `<IconCheck />`
    */
   indicator?: ReactNode
   /**
    * 选中指示所在边道（combobox 惯例为尾部）。
    *
-   * @default 'end'
+   * @defaultValue `'end'`
    */
   indicatorSide?: 'start' | 'end'
 }

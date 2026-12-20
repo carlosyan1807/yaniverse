@@ -5,28 +5,28 @@
       "axis": "variant",
       "type": "'subtle' | 'solid' | 'outline' | 'surface'",
       "values": ["solid", "subtle", "outline", "surface"],
-      "defaultValue": "subtle",
+      "defaultValue": "'subtle'",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "intent",
       "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
-      "defaultValue": "neutral",
+      "defaultValue": "'neutral'",
       "description": "语义意图，控制颜色方案。"
     },
     {
       "axis": "size",
       "type": "'xl' | 'md' | 'tiny' | 'xs' | 'sm' | 'lg' | 'xl2'",
       "values": ["tiny", "xs", "sm", "md", "lg", "xl", "xl2"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "尺寸，控制头像直径与组内重叠量。"
     },
     {
       "axis": "rounded",
       "type": "'xl' | 'md' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "xl", "full"],
-      "defaultValue": "xl",
+      "defaultValue": "'xl'",
       "description": "圆角，控制头像轮廓的圆润程度。"
     }
   ],
@@ -41,7 +41,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -49,7 +48,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -57,7 +55,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the avatar. Useful for composition."
         },
         {
@@ -65,7 +62,6 @@
           "origin": "zag",
           "type": "(details: StatusChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Functional called when the image loading status changes."
         },
         {
@@ -73,7 +69,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -88,7 +83,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -96,7 +90,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -104,7 +97,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -112,7 +104,6 @@
           "origin": "ark",
           "type": "UseAvatarReturn",
           "optional": false,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -127,7 +118,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -143,7 +133,6 @@
           "origin": "own",
           "type": "false | GetInitialsOptions",
           "optional": true,
-          "defaultValue": "",
           "description": "字符串 `children` 的首字母缩写控制；非字符串原样显示。\n\n- `false`：不缩写\n- 对象：透传 `getInitials` 选项"
         },
         {
@@ -151,7 +140,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "图片未就绪时显示的指示器内容。\n\n未提供时沿用回退内容：字符串 `children` 会按 `initials` 缩写，\n其余 `children` 原样显示；若设置了 `delayMs`，延迟结束前不显示任何内容。\n\n图片加载失败时也会显示；独立于 `Avatar.Image` 使用时无法区分加载与错误。"
         }
       ]
@@ -166,7 +154,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -189,7 +176,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -197,7 +183,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -205,7 +190,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -220,7 +204,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -228,7 +211,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -236,7 +218,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the avatar. Useful for composition."
         },
         {
@@ -244,7 +225,6 @@
           "origin": "own",
           "type": "MouseEventHandler<HTMLButtonElement>",
           "optional": true,
-          "defaultValue": "",
           "description": "点击回调；传入时渲染为原生 `<button type=\"button\">`，否则使用默认的 `<div>` 根元素。"
         },
         {
@@ -252,7 +232,6 @@
           "origin": "zag",
           "type": "(details: StatusChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Functional called when the image loading status changes."
         },
         {
@@ -260,7 +239,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]

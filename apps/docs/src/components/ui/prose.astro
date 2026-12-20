@@ -2,9 +2,10 @@
 import { renderMarkdown } from '#/lib/markdown.ts'
 
 /**
- * 注解文本（构建期渲染 markdown，零客户端 JS）。
+ * 描述文本的 markdown 渲染（构建期渲染，零客户端 JS）。
  *
  * 数据源三类：gen 提取的部件 JSDoc、`overrides.<lang>.yaml` 的人工覆盖、mdx 手写段落。
+ * 标识符、属性名、默认值不经过这里（它们走专用单元格或 `Code`）。
  * 语法就是 markdown 本身——反引号标识符、链接、列表、加粗都按 CommonMark 走；
  * 注释里的标识符一律用反引号包裹，所以 `_`、`__` 落在 code span 内不会被当成强调。
  *

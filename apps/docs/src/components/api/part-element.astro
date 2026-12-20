@@ -1,12 +1,16 @@
 ---
 /**
- * part 的渲染元素标记（纯视觉）。
+ * part 的渲染元素标记。
  *
- * 元素名与尖括号都走 CSS 生成内容：标题 slot 会被 AnchorHeading 转成 HTML 字符串再抽文本
- * 做锚链 aria-label，可见文本里的 `<`/`>` 会破坏抽取；伪元素不进文本，label 只留标题。
- * 说明文案（tooltip）由 `component-api.astro` 挂到 h3 的 title 上，也不经过 slot。
+ * 元素名以真实文本输出（`<div>` / `<button>` / …），读屏与复制都能拿到。
+ *
+ * 外层用未注册自定义元素包住：Starlight 的 AnchorHeading 会把标题 slot HTML 经 sanitize
+ * 抽成锚链 sr-only 文案，custom element 会被丢弃，避免 `<div>` 被再次转义成
+ * `&lt;div&gt;` 污染锚链标签；标题本身的真实文本不受影响。
  */
 import { Icon } from '@astrojs/starlight/components'
+
+import Code from '#/components/ui/code.astro'
 
 interface Props {
   /** 渲染元素：`div` / `span` / `none` 等，来自源码 JSDoc 的 @element */
@@ -21,14 +25,12 @@ const { element } = Astro.props
     <Icon name="information" size="0.625em" />
   </span>
 ) : (
-  <code class="part-element-code ms-2 text-xs text-ink-dim" data-element={element} aria-hidden="true" />
+  <x-part-element>
+    <Code class="part-element-code ms-2 text-xs text-ink-dim" code={`<${element}>`} />
+  </x-part-element>
 )}
 
 <style>
-.part-element-code::before {
-  content: "<" attr(data-element) ">";
-}
-
 .part-element-none {
   display: inline-flex;
   align-items: center;

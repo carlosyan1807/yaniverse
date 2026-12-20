@@ -13,7 +13,13 @@ export interface TableColumn {
   tdClass?: string
 }
 
-/** 组件单元格：`Component` 由 table 渲染，`class` 附加到所在 td。 */
+/**
+ * 组件单元格：`Component` 必须是可渲染的组件函数（`table-row` 运行时守卫校验），
+ * `class` 附加到所在 td。
+ *
+ * 行数据是「列键 → 单元格」的通用袋，无法在类型层把 `props` 与各组件自身的入参
+ * 形状关联；不为 docs 内部表格引入泛型列定义，组件声明错误在构建渲染时直接报错。
+ */
 export interface TableComponentCell {
   Component: unknown
   props?: Record<string, unknown>
@@ -30,4 +36,10 @@ export type TableRow = Record<string, TableCell | undefined>
 export interface TableCollapsibleGroup {
   label: string
   rows: TableRow[]
+}
+
+/** docs 站 Astro 组件共用的 part 级 className 通道（形状对齐 React 侧 `classNames`）。 */
+export interface WithPartClassNames<Parts extends PropertyKey> {
+  /** 以 recipe part 名为键覆盖对应部件的 className；根节点额外覆盖也可走 `class`，后者最后合并。 */
+  classNames?: Partial<Record<Parts, string>> | undefined
 }

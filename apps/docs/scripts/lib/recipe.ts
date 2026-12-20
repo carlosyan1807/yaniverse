@@ -14,15 +14,24 @@ import ts from 'typescript'
 import type { ComponentVariantAxis } from '../../src/catalog/types.ts'
 
 /**
- * 轴的默认值落盘为裸值：不加引号，只做字符串化。
+ * 轴默认值为源码文本，与 prop 的 `@defaultValue` 同形态：
+ * 字符串字面量加单引号并转义，number / boolean 原样；无默认值为缺省。
  *
- * 同一份数据有两个消费方——`VariantControls` 要拿它匹配 SegmentGroup 的 `value`
- * （裸值 `solid`），`props-table` 要显示成字面量（`'solid'`）。引号属于展示层职责，
- * 写进数据契约会让 SegmentGroup 匹配不上、indicator 无处可停。
+ * 展示层直接交给 `Code`；`variant-controls` 需要原始 option key 时从字面量还原。
  */
-function formatDefaultValue(value: unknown): string {
-  if (value === undefined || value === null) return ''
-  return String(value)
+function formatDefaultValue(value: unknown, axis: string): string | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'string') {
+    const escaped = value
+      .replaceAll('\\', '\\\\')
+      .replaceAll("'", "\\'")
+      .replaceAll('\n', '\\n')
+      .replaceAll('\r', '\\r')
+      .replaceAll('\t', '\\t')
+    return `'${escaped}'`
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  throw new Error(`recipe 轴「${axis}」的默认值不是字面量（${typeof value}），无法作为变体键`)
 }
 
 /** recipe variants × defaultVariants → 轴清单 */
@@ -30,14 +39,17 @@ export function extractVariants(recipe: {
   variants?: Record<string, Record<string, unknown>>
 }): ComponentVariantAxis[] {
   const defaultVariants = (recipe as { defaultVariants?: Record<string, unknown> }).defaultVariants ?? {}
-  return Object.entries(recipe.variants ?? {}).map(([axis, values]) => ({
-    axis,
-    // 展示用类型由生成器从 typedoc 的轴成员补（recipe 运行时拿不到静态类型）
-    type: '',
-    values: Object.keys(values),
-    defaultValue: formatDefaultValue(defaultVariants[axis]),
-    description: '',
-  }))
+  return Object.entries(recipe.variants ?? {}).map(([axis, values]) => {
+    const defaultValue = formatDefaultValue(defaultVariants[axis], axis)
+    return {
+      axis,
+      // 展示用类型由生成器从 typedoc 的轴成员补（recipe 运行时拿不到静态类型）
+      type: '',
+      values: Object.keys(values),
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
+      description: '',
+    }
+  })
 }
 
 /**

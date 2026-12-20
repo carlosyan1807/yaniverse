@@ -1,42 +1,49 @@
 ---
 /**
- * props 表的 name 单元格：反引号名字 + 行级标记（变体轴 / since / deprecated）。
+ * 标识符单元格：名称 + 可选标记 `?` + 行级标记（变体轴 / since / deprecated）。
  *
- * 内容语义归 props-table（它决定哪些标记出现），本组件只负责呈现，
- * 由 table.astro 以动态组件方式渲染。`table.astro` 不认识这些标记。
+ * props 表的 prop 名、recipe 轴名与 data 属性表的属性名共用这一件；名称按纯文本
+ * 输出为 `<code>`，不经过 Markdown。内容语义归调用方（决定哪些标记出现），本组件
+ * 只负责呈现，由 table.astro 以动态组件方式渲染。`table.astro` 不认识这些标记。
  */
 import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
 
-import Prose from '../../ui/prose.astro'
-
 interface Props {
-  /** 展示名（含可选标记的 ? 后缀） */
+  /** 标识符原文（不含反引号与 ? 后缀） */
   name: string
+  /** 可选标记，展示为名后的 `?` */
+  optional?: boolean
   /** recipe 变体轴（info 图标 + tooltip） */
   isRecipeAxis?: boolean
-  /** `@since` 版本号 */
+  /** `@since` 版本号；非空才展示 */
   since?: string
-  /** `@deprecated` 说明文本；有值即按弃用渲染 */
+  /** `@deprecated` 说明文本；非空即按弃用渲染 */
   deprecated?: string
 }
 
-const { name, isRecipeAxis = false, since, deprecated } = Astro.props
+const { name, optional = false, isRecipeAxis = false, since, deprecated } = Astro.props
 const t = Astro.locals.t
+const recipeAxisLabel = t('component.table.recipeAxis')
+const displayName = `${name}${optional ? '?' : ''}`
+const hasSince = Boolean(since)
+const hasDeprecated = Boolean(deprecated)
 ---
 
 <span class="flex items-baseline gap-2">
-  {deprecated !== undefined ? <Prose text={name} class="line-through opacity-60" /> : <Prose text={name} />}
-  {(isRecipeAxis || since !== undefined || deprecated !== undefined) && (
+  <code class:list={[{ 'line-through opacity-60': hasDeprecated }]}>{displayName}</code>
+  {(isRecipeAxis || hasSince || hasDeprecated) && (
     <span class="inline-flex gap-1 align-middle whitespace-nowrap">
       {isRecipeAxis && (
-        <span class="inline-flex items-center align-middle text-neutral" title={t('component.table.recipeAxis')}>
+        <span class="inline-flex items-center align-middle text-neutral" title={recipeAxisLabel}>
           <StarlightIcon name="information" />
+          <span class="sr-only">{recipeAxisLabel}</span>
         </span>
       )}
-      {since !== undefined && <Badge text={since} variant="default" size="small" />}
-      {deprecated !== undefined && (
+      {since && <Badge text={since} variant="default" size="small" />}
+      {deprecated && (
         <span title={deprecated}>
           <Badge text="deprecated" variant="danger" size="small" />
+          <span class="sr-only">: {deprecated}</span>
         </span>
       )}
     </span>

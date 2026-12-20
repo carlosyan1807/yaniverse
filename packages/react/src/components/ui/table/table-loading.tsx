@@ -17,7 +17,7 @@ export interface TableLoadingProps extends LoadingProps {
   indicator?: ReactNode | undefined
   /**
    * 是否展示遮罩（异步态只有消费方知道；`false` 渲染 null）。
-   * @defaultValue true
+   * @defaultValue `true`
    */
   show?: boolean | undefined
   /** 覆盖文案（缺省取文案表 `loading`：显式 children > ConfigProvider > 内建中文） */

@@ -18,7 +18,7 @@ export interface UseClipboardOptions {
   /**
    * isCopied 状态的保持时间，单位为毫秒。
    * 超时后自动重置为 false。
-   * @default 2000
+   * @defaultValue `2000`
    */
   timeout?: number | undefined
   /** 复制成功后的回调。 */

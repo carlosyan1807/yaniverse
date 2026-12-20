@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { defineEcConfig } from '@astrojs/starlight/expressive-code'
+import { h, select, selectAll } from '@astrojs/starlight/expressive-code/hast'
 import { pluginCollapsibleSections, pluginCollapsibleSectionsTexts } from '@expressive-code/plugin-collapsible-sections'
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
@@ -19,14 +20,43 @@ import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
 // EC 会把本文件打包进 dist 后再加载，此时 import.meta.url 指向产物目录（src/ 不存在）；
 // 用 cwd 解析——文档站命令都由 pnpm --filter 在 apps/docs 下执行。
 const i18nDir = resolve(process.cwd(), 'src/content/i18n')
+const collapseHintLabels = new Map()
 for (const [locale, file] of [
   ['zh', 'zh-CN.json'],
   ['en', 'en.json'],
 ]) {
   const i18n = JSON.parse(readFileSync(resolve(i18nDir, file), 'utf-8'))
+  collapseHintLabels.set(locale, i18n['expressiveCode.collapseLines'])
   pluginCollapsibleSectionsTexts.overrideTexts(locale, {
     collapsedLines: i18n['expressiveCode.collapsedLines'],
   })
+}
+
+/**
+ * 折叠区展开后的「收起」提示。
+ *
+ * EC 展开后会把摘要文案隐藏，只剩图标；这里在渲染阶段往摘要行补一个真实文本节点，
+ * 文案仍从站点 i18n 读取，避开伪元素不可复制/读屏拿不到的问题。
+ */
+function pluginCollapseHint() {
+  return {
+    name: 'Yaniverse collapse hint',
+    hooks: {
+      postprocessRenderedBlock: ({ renderData, locale }) => {
+        const label = collapseHintLabels.get(locale.toLowerCase().split('-')[0]) ?? collapseHintLabels.get('en')
+        if (!label) return
+        const summaries = [
+          ...selectAll('.ec-section.collapsible-start summary', renderData.blockAst),
+          ...selectAll('.ec-section.collapsible-end summary', renderData.blockAst),
+        ]
+        for (const summary of summaries) {
+          const code = select('.ec-line .code', summary)
+          if (!code) continue
+          code.children.push(h('span.ec-collapse-label', label))
+        }
+      },
+    },
+  }
 }
 
 /**
@@ -40,13 +70,17 @@ export default defineEcConfig({
     pluginLineNumbers(),
     pluginCollapsibleSections(),
     pluginCodeblocks({ hiddenLines: false, permalinks: false }),
+    pluginCollapseHint(),
   ],
   defaultProps: { collapseStyle: 'collapsible-auto' },
   styleOverrides: {
+    // Starlight 默认把圆角压成 0；EC 的 pre 外圆角是 borderRadius + borderWidth，
+    // 减掉 1px 边框后与 Example/Stage 的 rounded-lg（0.5rem）对齐。
+    borderRadius: 'calc(0.5rem - 1px)',
     collapsibleSections: {
-      closedBackgroundColor: 'var(--color-ui)',
-      closedTextColor: 'var(--sl-color-gray-1)',
-      openBackgroundColorCollapsible: 'var(--sl-color-gray-6)',
+      closedBackgroundColor: 'var(--color-ui-hover)',
+      closedTextColor: 'var(--color-ink-dim)',
+      openBackgroundColorCollapsible: 'var(--color-ui)',
     },
     lineNumbers: {
       foreground: 'var(--sl-color-gray-4)',

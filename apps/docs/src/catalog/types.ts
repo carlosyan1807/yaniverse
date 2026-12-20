@@ -20,8 +20,8 @@ export interface ComponentProp {
   /** 展示用类型串（`'sm' | 'md' | undefined` 这种） */
   type: string
   optional: boolean
-  /** 默认值的源码写法（recipe 轴取自 defaultVariants）；无默认值为空串 */
-  defaultValue: string
+  /** 默认值的源码写法（例如 `'sm'`、`<Spinner />`）；无默认值时缺省 */
+  defaultValue?: string
   /** 提取到的描述（zh 项目通常是中文；ark/zag 来源会是英文原文） */
   description: string
   since?: string
@@ -46,7 +46,8 @@ export interface ComponentVariantAxis {
   /** 展示用类型串（typedoc 的轴静态类型：`boolean` / `'sm' | 'md'`） */
   type: string
   values: string[]
-  defaultValue: string
+  /** 默认值的源码写法（例如 `'md'`、`true`）；无默认值时缺省 */
+  defaultValue?: string
   description: string
 }
 

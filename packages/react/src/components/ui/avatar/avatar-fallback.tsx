@@ -14,7 +14,7 @@ export interface AvatarFallbackProps extends FallbackProps {
   /**
    * 延迟渲染毫秒数，避免图片快速加载时回退内容闪烁。
    * 仅与 `Avatar.Image` 同用时才有意义。
-   * @defaultValue 0
+   * @defaultValue `0`
    */
   delayMs?: number | undefined
   /**

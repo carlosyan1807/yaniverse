@@ -33,12 +33,69 @@ function literalUnion(type: string): string[] {
   return [...type.matchAll(/'((?:[^'\\]|\\.)*)'/g)].flatMap((match) => (match[1] ? [match[1]] : []))
 }
 
+/**
+ * 轴默认值源码字面量 → SegmentGroup 的 option key。
+ *
+ * `react.json` 里轴默认值统一是源码文本（`'md'` / `true` / `300`）；字符串去引号并还原
+ * 转义，布尔和数字原样作为 option key，与 `options[].value`（字符串）对齐。模板插值无法
+ * 静态还原成固定 option key，直接报错而不是静默不选中。
+ */
+function parseDefaultLiteral(code: string, where: string): string {
+  const trimmed = code.trim()
+  const quote = trimmed.at(0)
+
+  if (trimmed.length >= 2 && (quote === "'" || quote === '"' || quote === '`') && trimmed.endsWith(quote)) {
+    if (quote === '`' && trimmed.includes('${')) {
+      throw new Error(`[variant-controls] ${where} 的默认值不支持模板插值：${code}`)
+    }
+
+    return trimmed
+      .slice(1, -1)
+      .replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)/g, (_, seq: string) => {
+        switch (seq) {
+          case 'n':
+            return '\n'
+          case 'r':
+            return '\r'
+          case 't':
+            return '\t'
+          case 'b':
+            return '\b'
+          case 'f':
+            return '\f'
+          case 'v':
+            return '\v'
+          case '0':
+            return '\0'
+          case '\\':
+            return '\\'
+          case "'":
+            return "'"
+          case '"':
+            return '"'
+          case '`':
+            return '`'
+          default:
+            if (seq.startsWith('u{')) {
+              return String.fromCodePoint(Number.parseInt(seq.slice(2, -1), 16))
+            }
+            if (seq.startsWith('u') || seq.startsWith('x')) {
+              return String.fromCharCode(Number.parseInt(seq.slice(1), 16))
+            }
+            return `\\${seq}`
+        }
+      })
+  }
+
+  return trimmed
+}
+
 interface ExtraAxis {
   /** demo 根组件（`Root`）上的 prop 名；不在 Root 的 props 里会直接抛错 */
   prop: string
   /** 候选值；省略时从 prop 类型的字面量联合推导，推不出来则必填 */
   values?: string[]
-  /** 初始值。机器默认值提取不到（`react.json` 里一律空串），必须写清 */
+  /** 初始值（option key 原文）。机器默认值不在 recipe 轴里，提取不到，必须写清 */
   defaultValue: string
 }
 
@@ -64,9 +121,22 @@ const lang = Astro.locals.starlightRoute.lang
 const doc = loadComponentDoc(component, lang)
 const rootPart = doc.parts.find((part) => part.name === 'Root')
 
-// extra 是手写的，写错 prop 名不会有人报错——这里对着合并结果核一遍，
-// 顺便把 prop 的类型取出来供下面的字面量联合解析用。
+// extra 是手写的：这里对着合并结果校验轴名（不与 recipe 轴或其他 extra 重复）、
+// prop 存在、默认值落在候选值内，并把 prop 的类型取出来供字面量联合解析用。
+const recipeAxisNames = new Set(doc.variants.map((axis) => axis.axis))
+const extraAxisNames = new Set<string>()
 const resolvedExtra = extra.map((axis) => {
+  if (recipeAxisNames.has(axis.prop)) {
+    throw new Error(
+      `[variant-controls] ${component} 的 extra「${axis.prop}」与 recipe 轴重名；` +
+        `recipe 轴已由 variants 提供，不需要在 extra 重复声明`,
+    )
+  }
+  if (extraAxisNames.has(axis.prop)) {
+    throw new Error(`[variant-controls] ${component} 的 extra 重复声明了「${axis.prop}」`)
+  }
+  extraAxisNames.add(axis.prop)
+
   const prop = rootPart?.props.find((item) => item.name === axis.prop)
   if (!prop) {
     throw new Error(
@@ -80,34 +150,52 @@ const resolvedExtra = extra.map((axis) => {
       `[variant-controls] ${component}.${axis.prop} 的类型是「${prop.type}」，不是字面量联合，请显式给 values`,
     )
   }
+  if (!values.includes(axis.defaultValue)) {
+    throw new Error(
+      `[variant-controls] ${component}.${axis.prop} 的默认值「${axis.defaultValue}」不在候选值（${values.join(', ')}）里`,
+    )
+  }
   return { axis: axis.prop, values, defaultValue: axis.defaultValue }
 })
 
-const axes = [
-  ...doc.variants.map((axis) => ({ axis: axis.axis, values: axis.values, defaultValue: axis.defaultValue })),
-  ...resolvedExtra,
-]
+const recipeAxes = doc.variants.map((axis) => {
+  const defaultValue =
+    axis.defaultValue === undefined ? undefined : parseDefaultLiteral(axis.defaultValue, `${component}.${axis.axis}`)
+  if (defaultValue !== undefined && !axis.values.includes(defaultValue)) {
+    throw new Error(
+      `[variant-controls] ${component}.${axis.axis} 的默认值「${axis.defaultValue}」不在候选值（${axis.values.join(', ')}）里`,
+    )
+  }
+  return { axis: axis.axis, values: axis.values, defaultValue }
+})
+
+const axes = [...recipeAxes, ...resolvedExtra]
+
+/** 服务端先算出首帧轴值，避免 SSR 以空 props 渲染后在挂载时闪成选中值。 */
+const initialState: Record<string, string> = {}
+for (const axis of axes) {
+  if (axis.defaultValue !== undefined) initialState[axis.axis] = axis.defaultValue
+}
 ---
 
-<div data-astro-variant-controls data-astro-component={component} class="not-content flex w-full flex-col gap-4">
+<div data-docs-variant-controls class="not-content flex w-full flex-col gap-4">
   <div class="grid grid-cols-[auto_1fr] gap-3 overflow-hidden">
+    {/* 不传 `name`：由 SegmentGroup 用 `uid` 兜底。写死 `variant-<组件>-<轴>`
+        会让同页两个同组件实例落进同一个 radio 组，点一个把另一个的选中抢走。 */}
     {axes.map((axis) => (
-      <Fragment>
-        <span class="text-end">{axis.axis}</span>
-        <div data-astro-axis={axis.axis}>
-          {/* 不传 `name`：由 SegmentGroup 用 `uid` 兜底。写死 `variant-<组件>-<轴>`
-              会让同页两个同组件实例落进同一个 radio 组，点一个把另一个的选中抢走。 */}
-          <SegmentGroup
-            options={axis.values.map((value) => ({ label: value, value }))}
-            defaultValue={axis.defaultValue}
-            size="sm"
-          />
-        </div>
-      </Fragment>
+      <SegmentGroup
+        data-docs-variant-axis={axis.axis}
+        label={axis.axis}
+        classNames={{ label: 'justify-end px-0', list: 'justify-self-start' }}
+        class="col-span-2 grid grid-cols-subgrid"
+        options={axis.values.map((value) => ({ label: value, value }))}
+        defaultValue={axis.defaultValue}
+        size="sm"
+      />
     ))}
   </div>
 
   <Stage splitter={splitter} class={cn(splitter ? 'p-0' : 'px-4 py-6', stageClass)}>
-    <VariantBridge client:load component={component} />
+    <VariantBridge client:load component={component} initialState={initialState} />
   </Stage>
 </div>

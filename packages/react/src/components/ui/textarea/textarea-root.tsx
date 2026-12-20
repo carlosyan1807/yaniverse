@@ -18,7 +18,7 @@ interface TextareaRootImplProps extends RootProps {
   /**
    * 非受控初始值；受控模式下忽略。
    *
-   * @defaultValue ""
+   * @defaultValue `''`
    */
   defaultValue?: string | undefined
   /** 值变化回调；受控与非受控模式均触发。 */

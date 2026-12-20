@@ -5,21 +5,21 @@
       "axis": "size",
       "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "尺寸，控制控件高度、字号与选项行密度。"
     },
     {
       "axis": "rounded",
       "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "圆角，控制触发框边角的圆润程度。"
     },
     {
       "axis": "variant",
       "type": "'subtle' | 'outline'",
       "values": ["outline", "subtle"],
-      "defaultValue": "outline",
+      "defaultValue": "'outline'",
       "description": "样式变体，控制触发框的背景、边框与文字呈现。"
     }
   ],
@@ -34,7 +34,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -42,7 +41,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The autocomplete attribute for the hidden select. Enables browser autofill (e.g. \"address-level1\" for state)."
         },
         {
@@ -50,7 +48,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -58,7 +55,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select should close after an item is selected"
         },
         {
@@ -66,7 +62,6 @@
           "origin": "ark",
           "type": "ListCollection",
           "optional": false,
-          "defaultValue": "",
           "description": "The collection of items"
         },
         {
@@ -74,7 +69,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select is a composed with other composite widgets like tabs or combobox"
         },
         {
@@ -82,7 +76,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the select."
         },
         {
@@ -90,7 +83,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select's open state is controlled by the user"
         },
         {
@@ -98,7 +90,6 @@
           "origin": "zag",
           "type": "string[]",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial default value of the select when rendered.\nUse when you don't need to control the value of the select."
         },
         {
@@ -106,7 +97,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the value can be cleared by clicking the selected item.\n\n**Note:** this is only applicable for single selection"
         },
         {
@@ -114,7 +104,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select is disabled"
         },
         {
@@ -122,7 +111,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The associate form of the underlying select."
         },
         {
@@ -130,7 +118,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -138,7 +125,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled key of the highlighted item"
         },
         {
@@ -146,7 +132,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The unique identifier of the machine."
         },
         {
@@ -154,7 +139,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the select. Useful for composition."
         },
         {
@@ -162,7 +146,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to synchronize the present change immediately or defer it to the next frame"
         },
         {
@@ -170,7 +153,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select is invalid"
         },
         {
@@ -178,7 +160,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -186,7 +167,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to loop the keyboard navigation through the options"
         },
         {
@@ -194,7 +174,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to allow multiple selection"
         },
         {
@@ -202,7 +181,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The `name` attribute of the underlying select."
         },
         {
@@ -210,7 +188,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the open state"
         },
         {
@@ -218,7 +195,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the closed state"
         },
         {
@@ -226,7 +202,6 @@
           "origin": "zag",
           "type": "(event: FocusOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the focus is moved outside the component"
         },
         {
@@ -234,7 +209,6 @@
           "origin": "zag",
           "type": "(details: HighlightChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "The callback fired when the highlighted item changes."
         },
         {
@@ -242,7 +216,6 @@
           "origin": "zag",
           "type": "(event: InteractOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when an interaction happens outside the component"
         },
         {
@@ -250,7 +223,6 @@
           "origin": "zag",
           "type": "(details: OpenChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the popup is opened"
         },
         {
@@ -258,7 +230,6 @@
           "origin": "zag",
           "type": "(event: PointerDownOutsideEvent) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the pointer is pressed down outside the component"
         },
         {
@@ -266,7 +237,6 @@
           "origin": "zag",
           "type": "(details: SelectionDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when an item is selected"
         },
         {
@@ -274,7 +244,6 @@
           "origin": "zag",
           "type": "(details: ValueChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "The callback fired when the selected item changes."
         },
         {
@@ -282,7 +251,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select menu is open"
         },
         {
@@ -290,7 +258,6 @@
           "origin": "zag",
           "type": "PositioningOptions",
           "optional": true,
-          "defaultValue": "",
           "description": "The positioning options of the menu."
         },
         {
@@ -298,7 +265,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the node is present (controlled by the user)"
         },
         {
@@ -306,7 +272,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select is read-only"
         },
         {
@@ -314,7 +279,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the select is required"
         },
         {
@@ -322,7 +286,6 @@
           "origin": "zag",
           "type": "(details: ScrollToIndexDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Function to scroll to a specific index"
         },
         {
@@ -330,7 +293,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to allow the initial presence animation."
         },
         {
@@ -338,7 +300,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -346,7 +307,6 @@
           "origin": "zag",
           "type": "IntlTranslations",
           "optional": true,
-          "defaultValue": "",
           "description": "Specifies the localized strings that identifies the accessibility elements and their states"
         },
         {
@@ -354,7 +314,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         },
         {
@@ -362,7 +321,6 @@
           "origin": "zag",
           "type": "string[]",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled keys of the selected items"
         }
       ]
@@ -377,7 +335,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -385,7 +342,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -393,7 +349,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -401,7 +356,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to synchronize the present change immediately or defer it to the next frame"
         },
         {
@@ -409,7 +363,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -417,7 +370,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the open state"
         },
         {
@@ -425,7 +377,6 @@
           "origin": "zag",
           "type": "VoidFunction",
           "optional": true,
-          "defaultValue": "",
           "description": "Function called when the animation ends in the closed state"
         },
         {
@@ -433,7 +384,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the node is present (controlled by the user)"
         },
         {
@@ -441,7 +391,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to allow the initial presence animation."
         },
         {
@@ -449,7 +398,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -457,7 +405,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         },
         {
@@ -465,7 +412,6 @@
           "origin": "ark",
           "type": "UseSelectReturn",
           "optional": false,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -480,7 +426,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -495,7 +440,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -503,7 +447,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "空集空态文案；不传时保持空白。"
         },
         {
@@ -511,7 +454,6 @@
           "origin": "own",
           "type": "PortalProps",
           "optional": true,
-          "defaultValue": "",
           "description": "Portal 配置；默认挂载到 body。"
         }
       ]
@@ -526,7 +468,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -541,7 +482,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -564,7 +504,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
         },
         {
@@ -572,7 +511,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -580,7 +518,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "描述文本，渲染在标题下方。"
         },
         {
@@ -588,7 +525,7 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "`<IconCheck />`",
+          "defaultValue": "<IconCheck />",
           "description": "选中指示内容。\n\n`asChild` 下不生效，由调用方按受控选中态自行渲染。"
         },
         {
@@ -604,7 +541,6 @@
           "origin": "zag",
           "type": "any",
           "optional": false,
-          "defaultValue": "",
           "description": "The item to render"
         },
         {
@@ -612,7 +548,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
         },
         {
@@ -620,7 +555,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether hovering outside should clear the highlighted state"
         },
         {
@@ -628,7 +562,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -636,7 +569,6 @@
           "origin": "own",
           "type": "ReactNode",
           "optional": true,
-          "defaultValue": "",
           "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
         }
       ]
@@ -651,7 +583,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -666,7 +597,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -681,7 +611,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -696,7 +625,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -711,7 +639,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -726,7 +653,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -741,7 +667,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -756,7 +681,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -764,7 +688,6 @@
           "origin": "ark",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "Text to display when no value is selected."
         }
       ]
@@ -779,7 +702,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]

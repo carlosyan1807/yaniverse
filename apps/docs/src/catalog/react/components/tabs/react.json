@@ -5,35 +5,35 @@
       "axis": "variant",
       "type": "'line' | 'segment'",
       "values": ["segment", "line"],
-      "defaultValue": "segment",
+      "defaultValue": "'segment'",
       "description": "形态，控制滑块或线条指示器。"
     },
     {
       "axis": "fit",
       "type": "'content' | 'fill'",
       "values": ["fill", "content"],
-      "defaultValue": "content",
+      "defaultValue": "'content'",
       "description": "触发器宽度分配，控制均分还是贴合内容。"
     },
     {
       "axis": "indicatorFit",
       "type": "'inset' | 'flush'",
       "values": ["inset", "flush"],
-      "defaultValue": "inset",
+      "defaultValue": "'inset'",
       "description": "指示器贴合方式，控制其与外框的相对尺寸。"
     },
     {
       "axis": "size",
       "type": "'md' | 'sm' | 'lg'",
       "values": ["sm", "md", "lg"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "尺寸，控制高度与字号。"
     },
     {
       "axis": "rounded",
       "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "full"],
-      "defaultValue": "md",
+      "defaultValue": "'md'",
       "description": "圆角，控制列表、触发器与指示器的边角。"
     }
   ],
@@ -48,7 +48,6 @@
           "origin": "zag",
           "type": "'manual' | 'automatic'",
           "optional": true,
-          "defaultValue": "",
           "description": "The activation mode of the tabs. Can be `manual` or `automatic`\n- `manual`: Tabs are activated when clicked or press `enter` key.\n- `automatic`: Tabs are activated when receiving focus"
         },
         {
@@ -56,7 +55,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -64,7 +62,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -72,7 +69,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the tab is composite"
         },
         {
@@ -80,7 +76,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The initial selected tab value when rendered.\nUse when you don't need to control the selected tab value."
         },
         {
@@ -88,7 +83,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the active tab can be deselected when clicking on it."
         },
         {
@@ -96,7 +90,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -104,7 +97,6 @@
           "origin": "zag",
           "type": "string",
           "optional": true,
-          "defaultValue": "",
           "description": "The unique identifier of the machine."
         },
         {
@@ -112,7 +104,6 @@
           "origin": "zag",
           "type": "ElementIds",
           "optional": true,
-          "defaultValue": "",
           "description": "The ids of the elements in the tabs. Useful for composition."
         },
         {
@@ -120,7 +111,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -128,7 +118,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the keyboard navigation will loop from last tab to first, and vice versa."
         },
         {
@@ -136,7 +125,6 @@
           "origin": "zag",
           "type": "(details: NavigateDetails) => void | null",
           "optional": true,
-          "defaultValue": "",
           "description": "Function to navigate to the selected tab when clicking on it.\nUseful if tab triggers are anchor elements."
         },
         {
@@ -144,7 +132,6 @@
           "origin": "zag",
           "type": "(details: FocusChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Callback to be called when the focused tab changes"
         },
         {
@@ -152,7 +139,6 @@
           "origin": "zag",
           "type": "(details: ValueChangeDetails) => void",
           "optional": true,
-          "defaultValue": "",
           "description": "Callback to be called when the selected/active tab changes"
         },
         {
@@ -160,7 +146,6 @@
           "origin": "zag",
           "type": "'horizontal' | 'vertical'",
           "optional": true,
-          "defaultValue": "",
           "description": "The orientation of the tabs. Can be `horizontal` or `vertical`\n- `horizontal`: only left and right arrow key navigation will work.\n- `vertical`: only up and down arrow key navigation will work."
         },
         {
@@ -168,7 +153,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -176,7 +160,6 @@
           "origin": "own",
           "type": "Partial<TabsTranslations>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -184,7 +167,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         },
         {
@@ -192,7 +174,6 @@
           "origin": "zag",
           "type": "string | null",
           "optional": true,
-          "defaultValue": "",
           "description": "The controlled selected tab value"
         }
       ]
@@ -207,7 +188,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -215,7 +195,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -223,7 +202,6 @@
           "origin": "ark",
           "type": "HideMode",
           "optional": true,
-          "defaultValue": "",
           "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
         },
         {
@@ -231,7 +209,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to enable lazy mounting"
         },
         {
@@ -239,7 +216,6 @@
           "origin": "own",
           "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -247,7 +223,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether to unmount on exit."
         },
         {
@@ -255,7 +230,6 @@
           "origin": "ark",
           "type": "UseTabsReturn",
           "optional": false,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -270,7 +244,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -278,7 +251,6 @@
           "origin": "zag",
           "type": "string",
           "optional": false,
-          "defaultValue": "",
           "description": "The value of the tab"
         }
       ]
@@ -293,7 +265,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         }
       ]
@@ -308,7 +279,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -316,7 +286,6 @@
           "origin": "own",
           "type": "false | IndicatorProps",
           "optional": true,
-          "defaultValue": "",
           "description": "自定义指示器配置；`false` 关闭内置指示器。"
         }
       ]
@@ -331,7 +300,6 @@
           "origin": "ark",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": ""
         },
         {
@@ -339,7 +307,6 @@
           "origin": "zag",
           "type": "boolean",
           "optional": true,
-          "defaultValue": "",
           "description": "Whether the tab is disabled"
         },
         {
@@ -347,7 +314,6 @@
           "origin": "zag",
           "type": "string",
           "optional": false,
-          "defaultValue": "",
           "description": "The value of the tab"
         }
       ]

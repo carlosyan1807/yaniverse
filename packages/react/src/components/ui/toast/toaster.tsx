@@ -82,7 +82,7 @@ export interface ToasterProps extends Omit<ToasterPrimitiveProps, 'children'> {
   /**
    * 默认渲染的视觉变体；自定义 `children` 时用 `<Toast variant>` 指定。
    *
-   * @defaultValue 'subtle'
+   * @defaultValue `'subtle'`
    */
   variant?: ToastVariant
   /** Portal 配置；不传使用默认挂载点。 */

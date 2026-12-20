@@ -51,7 +51,7 @@ export interface AvatarProps extends Omit<RootProps, 'onError' | 'onLoad' | 'asC
   /**
    * 加载指示器的延迟毫秒数；仅加载分支生效。
    * 错误或无 `src` 时立即显示回退内容。
-   * @defaultValue 300
+   * @defaultValue `300`
    */
   delayMs?: number | undefined
   /**

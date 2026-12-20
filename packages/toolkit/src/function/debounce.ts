@@ -3,12 +3,12 @@ import { isNull } from '../predicate/index.ts'
 export type DebounceOptions = {
   /**
    * 是否在延迟开始时立即调用函数。
-   * @defaultValue false
+   * @defaultValue `false`
    */
   leading?: boolean
   /**
    * 是否在延迟结束后调用函数。
-   * @defaultValue true
+   * @defaultValue `true`
    */
   trailing?: boolean
   /**

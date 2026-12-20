@@ -33,7 +33,7 @@ CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建�
 
 `gen:timestamps` 只在本地产出 `src/catalog/timestamps.json`：按页面取 mdx、`react.json`、对应语言 `overrides.<lang>.yaml` 与 `examples/*.tsx` 的 git 最后时间（工作区有改动按当前时间），构建期只读清单，不在 CI/CF 的浅 clone 里算历史。CI 继续只跑 `gen:docs`；提交前用 `gen:docs:local` 或只跑 `gen:timestamps`。
 
-`gen:icons` 调 design 的 `extractIconRecords`（从 `@iconify/json` 取数据），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），生成 `src/components/icons/icon-set.gen.ts`（进 git）。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令；底座 `Icon` 来自 `@yaniverse/react/components` 公共面。
+`gen:icons` 调 design 的 `extractIconRecords`（从 `@iconify/json` 取数据），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），生成 `src/components/icons/icon-set.gen.ts`（进 git），由 `src/components/icons/icon.astro` 构建期内联渲染。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令。
 
 ## 目录结构
 
@@ -44,7 +44,7 @@ apps/docs/
 ├── scripts/
 │   ├── check-docs.ts          # 构建前检查入口（lib/checks/ 下逐项登记）
 │   ├── generate-docs-data.ts  # typedoc JSON → catalog/react/components/<name>/react.json
-│   ├── generate-icons.ts      # docs 清单 → react generateIconSet 薄入口
+│   ├── generate-icons.ts      # docs 清单 → design extractIconRecords → 纯数据产物
 │   ├── lib/                   # 生成器实现段（导航 / 类型串 / recipe 轴 / props / part / 覆盖层校验）
 │   │   └── checks/            # 构建前检查实现（satteri-version / i18n / example manifest / example texts）
 │   └── plugins/
@@ -65,7 +65,7 @@ apps/docs/
 │   │   ├── api/               # component-api / part-api / part-element / props-table / data-attrs-table / cells
 │   │   ├── playground/        # stage / example / variant-controls / variant-bridge
 │   │   ├── ui/                # code / prose / table / table-row / segment-group / splitter
-│   │   ├── icons/             # 图标数据 + 双渲染器
+│   │   ├── icons/             # 图标数据 + icon.astro 渲染器
 │   │   └── starlight/         # Starlight 覆盖件
 │   ├── content/docs/          # <locale>/react/components/…；getting-started 在根层
 │   ├── lib/                   # uid / api-sections / page-route / timestamps / locales / shiki

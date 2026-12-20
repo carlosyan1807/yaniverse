@@ -51,15 +51,10 @@ const axisRows =
   target.name === 'Root'
     ? variants.map((axis) => ({
         sortName: axis.axis,
+        required: false,
         row: {
-          name: { Component: NameCell, props: { name: `\`${axis.axis}?\``, isRecipeAxis: true } },
-          // 轴默认值落盘是裸值；字符串字面量轴展示时补引号，boolean 轴保持代码文本
-          default: {
-            Component: DefaultCell,
-            props: {
-              value: axis.type.startsWith("'") && axis.defaultValue ? `'${axis.defaultValue}'` : axis.defaultValue,
-            },
-          },
+          name: { Component: NameCell, props: { name: axis.axis, optional: true, isRecipeAxis: true } },
+          default: { Component: DefaultCell, props: { value: axis.defaultValue } },
           typeDescription: {
             Component: TypeDescCell,
             props: { type: axis.type, description: axis.description },
@@ -72,7 +67,8 @@ const toPropRow = (prop: Prop) => ({
   name: {
     Component: NameCell,
     props: {
-      name: `\`${prop.name}${prop.optional ? '?' : ''}\``,
+      name: prop.name,
+      optional: prop.optional,
       since: prop.since,
       deprecated: prop.deprecated,
     },
@@ -84,14 +80,14 @@ const toPropRow = (prop: Prop) => ({
   },
 })
 
-// 变体轴与组件 props 混排：读者扫表按名字找，不需要在「置顶枚举区」和「字母序区」之间跳。
+// 必填 props 置顶；其余 props 与变体轴按名字混排，读者先看必填项，再按名字找其余项。
 const primaryRows = [
   ...axisRows,
   ...target.props
     .filter((prop) => !isUtilityProp(prop.name))
-    .map((prop) => ({ sortName: prop.name, row: toPropRow(prop) })),
+    .map((prop) => ({ sortName: prop.name, required: !prop.optional, row: toPropRow(prop) })),
 ]
-  .sort((a, b) => a.sortName.localeCompare(b.sortName, 'en'))
+  .sort((a, b) => Number(b.required) - Number(a.required) || a.sortName.localeCompare(b.sortName, 'en'))
   .map((item) => item.row)
 
 // 通用 prop 的文案是横切面文案：gen 侧不落（见 `constants.ts`），默认取 i18n；
