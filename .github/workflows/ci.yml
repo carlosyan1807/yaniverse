@@ -52,7 +52,9 @@ jobs:
         run: pnpm check:use-client
 
       - name: Component and element checks
-        run: pnpm --filter @yaniverse/react check:components
+        run: |
+          pnpm --filter @yaniverse/react check:components
+          pnpm --filter @yaniverse/react check:part-elements
 
       - name: Recipe collision check
         run: pnpm --filter @yaniverse/react check:collisions

@@ -30,3 +30,5 @@ export interface RootProps extends ComponentProps<typeof Root> {}
 export interface TreeProps extends ComponentProps<typeof Tree> {}
 
 export const partAttrs = createPartAttrs(jsonTreeViewRecipe, 'json-tree-view')
+
+export type Translations = NonNullable<ComponentProps<typeof JsonTreeView.Root>['translations']>

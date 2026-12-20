@@ -26,16 +26,16 @@ import { pathToFileURL } from 'node:url'
 
 import {
   classifyExports,
+  detectRootGeneric,
   hasDomRootProvider,
   hasRootTranslations,
-  isNonRootProviderExport,
   moduleExportOf,
   parseArkExports,
-  providerPartKey,
 } from './lib/ark-dts.ts'
-import { checkPartElements } from './lib/part-elements.ts'
+import { resolveComponentSurface } from './lib/component-surface.ts'
+import type { TranslationsModule } from './lib/primitive-rows.ts'
+import { resolvePrimitiveRows } from './lib/primitive-rows.ts'
 import { detectComposites, renderIndex } from './lib/render-index.ts'
-import type { TranslationsModule } from './lib/render-primitives.ts'
 import { renderPrimitives } from './lib/render-primitives.ts'
 import { fail, info, ok, warn } from './lib/report.ts'
 import { kebabToCamel, kebabToPascal } from './lib/strings.ts'
@@ -192,10 +192,8 @@ for (const name of queue) {
     continue
   }
 
-  // as 类型描述 recipe 对象运行时形状：slots 是 tv 挂在 recipe 上的字段（外部事实，沿用 tv 名词）；
-  // 局部变量 parts 取仓库语义，即 slots 键过滤 tv 注入 base 后的 part 名
+  // as 类型描述 recipe 对象运行时形状：slots 是 tv 挂在 recipe 上的字段（外部事实，沿用 tv 名词）
   const recipe = design[comp.recipe] as { slots?: Record<string, unknown>; variantKeys?: readonly unknown[] }
-  const parts = Object.keys(recipe.slots ?? {}).filter((s) => s !== 'base')
   // interface 发射门（0044）：无 variants 的 recipe 其 VariantProps 退化为 Record<string, unknown>，
   // styled 件 props 带索引签名，interface extends 报 TS2312——这类暂留 type，variants 补齐后自动转正
   const hasVariants = (recipe.variantKeys ?? []).length > 0
@@ -225,8 +223,12 @@ for (const name of queue) {
     }
   }
   for (const w of warnings) warn(`${name} ${w}`)
-  if (rootComponentProps.length > 0 && !comp.collection) {
-    warn(`${name} 存在 ${rootComponentProps.join(', ')} 但注册表未标 collection`)
+  // 泛型事实从 Ark d.ts 的 RootComponentProps / RootProps 签名提取，不再由注册表声明
+  const rootGeneric = detectRootGeneric(arkDist, name)
+  if (rootComponentProps.length > 0 && !rootGeneric) {
+    errorCount++
+    fail(`${name}: 存在 ${rootComponentProps.join(', ')} 但未解析到泛型 Root 签名`)
+    continue
   }
   // Ark 运行时事实：顶层导出（keep 对齐校验用）+ 命名空间 keys（part 包装权威源，与 d.ts 同一构建管线）。
   // part 集排除 Context/*Context（keep re-export 通道）、RootProvider/*Provider（withRootProvider 通道）、小写非组件键。
@@ -248,46 +250,19 @@ for (const name of queue) {
   if (unaccounted.length > 0) {
     warn(`${name}: 运行时值导出未被分类器覆盖: ${unaccounted.join(', ')}（正则解析可能遗漏）`)
   }
-  const allParts = Object.keys(arkNamespace)
-    .filter(
-      (k) =>
-        k[0] === k.charAt(0).toUpperCase() &&
-        k !== 'Context' &&
-        !k.endsWith('Context') &&
-        k !== 'RootProvider' &&
-        !k.endsWith('Provider') &&
-        k !== PascalName,
-    )
-    .map((k) => k.charAt(0).toLowerCase() + k.slice(1))
+  const surface = resolveComponentSurface({ comp, recipe, arkNamespace, keep, hasRootProvider })
+  const { recipeParts, allParts, visualParts, memberParts, providerExtraParts } = surface
   // 非视觉 part（Hidden* 类）：无样式需求，keep 纯转发 + renames 改名，不要求 recipe 槽
   // 视觉 part：recipe 槽必须全覆盖，缺失 = recipe 缺陷（空壳补键后重生成），错误阻断
-  const visualParts = allParts.filter((p) => !/hidden(?:Input|Select)$/i.test(p))
-  const missing = visualParts.filter((p) => !parts.includes(p))
+  const missing = visualParts.filter((p) => !recipeParts.includes(p))
   if (missing.length > 0) {
     errorCount++
     fail(`${name}: recipe 缺失槽（以 Ark 为准，空壳补键后重生成）: ${missing.join(', ')}`)
     continue
   }
   const dir = path.join(ROOT, 'packages/react/src/components/ui', name)
-  const memberParts = [
-    'root',
-    ...(hasRootProvider ? ['rootProvider'] : []),
-    ...visualParts.filter((s) => s !== 'root' && s !== 'rootProvider'),
-  ]
-  memberParts.push(...Object.keys(comp.customParts ?? {}).filter((s) => !memberParts.includes(s)))
-  memberParts.push(...Object.keys(comp.providerComponents ?? {}).filter((s) => !memberParts.includes(s)))
-  // 非普通成员面的公共 provider 额外件：providerComponents 复用的槽件 + 未声明映射的 raw provider 别名件
-  const providerExtraParts = [
-    ...new Set([
-      ...Object.keys(comp.providerComponents ?? {}),
-      ...keep
-        .filter((e) => !e.isType && isNonRootProviderExport(e))
-        .map((e) => providerPartKey(comp, e.name))
-        .filter((part): part is string => part !== undefined),
-    ]),
-  ]
   for (const [part, slot] of Object.entries(comp.providerComponents ?? {})) {
-    if (!parts.includes(slot)) {
+    if (!recipeParts.includes(slot)) {
       errorCount++
       fail(`${name}: providerComponents.${part} 指向不存在的 recipe 槽 ${slot}`)
     }
@@ -306,23 +281,11 @@ for (const name of queue) {
     const decl = comp.customParts?.[part]
     // binding/compositeOnly 形态无独立样式（前者走绑定目标槽，后者无样式槽），豁免 recipe 槽检查
     if (decl !== undefined && typeof decl === 'object') continue
-    if (!parts.includes(part)) {
+    if (!recipeParts.includes(part)) {
       warn(`${name}: customParts 声明的 ${part} 不在 recipe 槽中（占位件将无样式基类）`)
     }
   }
   const detected = detectComposites(comp, memberParts, dir)
-  const partElementViolations = checkPartElements({
-    component: comp,
-    dir,
-    memberParts,
-    extraParts: providerExtraParts,
-    tsxParts: new Set(Object.keys(detected.customParts)),
-    requireRegistryElements: true,
-  })
-  for (const violation of partElementViolations) {
-    errorCount++
-    fail(`${name}/${violation.file}: [${violation.rule}] ${violation.detail}`)
-  }
   // compositeOnly 悬空校验：无对应复合文件即硬错（index 换源引用悬空）
   for (const [part, decl] of Object.entries(comp.customParts ?? {})) {
     if (decl !== undefined && typeof decl === 'object' && !('binding' in decl) && !detected.customParts[part]) {
@@ -384,8 +347,8 @@ for (const name of queue) {
     info(`${name}: ${hiddenPart} 已从公共面排除，但尚无父封装内置输出（待父封装落地）`)
   }
   fs.mkdirSync(dir, { recursive: true })
-  // 自动探测（root.js splitProps 白名单）|| 注册表补丁（直通型 Root 的源码无字面量）
-  const hasTranslations = comp.rootTranslations === true || hasRootTranslations(arkDist, name)
+  // 从 RootProps 类型面探测 translations 通道，不再依赖源码字面量或注册表补丁
+  const hasTranslations = hasRootTranslations(arkDist, name)
   const pascalName = kebabToPascal(name)
   // 类型源双轨：ark 前缀化 re-export 了 IntlTranslations 就直取（不依赖 RootProps 形状）
   const intlTypeName = arkExports.some((e) => e.isType && e.name === `${pascalName}IntlTranslations`)
@@ -405,19 +368,18 @@ for (const name of queue) {
   // 有 translations.ts 的组件仍在本模块局部 import 它作基类型（见 renderPrimitives）；
   // 未建表的组件（如 tour）同样退出 keep 面——需要时经 `RootProps['translations']` 取型。
   const publicKeep = keep.filter((e) => !(e.isType && e.name.endsWith('IntlTranslations')))
+  const primitiveRows = resolvePrimitiveRows({
+    comp,
+    keep: publicKeep,
+    parts: memberParts,
+    hasRootProvider,
+    domRootProvider: hasDomRootProvider(arkDist, comp.name),
+    generic: rootGeneric,
+    arkParts: new Set(visualParts),
+    translationsModule,
+  })
   const files = {
-    'primitives.ts': renderPrimitives(
-      comp,
-      publicKeep,
-      memberParts,
-      hasRootProvider,
-      hasDomRootProvider(arkDist, comp.name),
-      new Set(visualParts),
-      hasTranslations,
-      hasVariants,
-      intlTypeName,
-      translationsModule,
-    ),
+    'primitives.ts': renderPrimitives(comp, primitiveRows, hasTranslations, hasVariants, intlTypeName),
     'index.ts': renderIndex(
       comp,
       publicKeep,

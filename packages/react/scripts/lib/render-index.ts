@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
-import type { TranslationsModule } from './render-primitives.ts'
+import type { TranslationsModule } from './primitive-rows.ts'
 import { info, warn } from './report.ts'
 import { byName, camelToKebab, kebabToCamel, kebabToPascal } from './strings.ts'
 
@@ -197,7 +197,7 @@ export function renderIndex(
         : `export { type ${assignTarget.name}Props as ${Pascal}Props } from '${assignTarget.from}'`,
     )
   } else {
-    // target=Root（含 collection 四件）：根 Props 单一来源 primitives，纯 re-export 直连——
+    // target=Root（含泛型组件）：根 Props 单一来源 primitives，纯 re-export 直连——
     // ComponentProps 推断会把 typeof 泛型签名蒸发为约束实例，且 interface/type 两条腿是 TS2312 兜底，整体退役
     lines.push(`export { type RootProps as ${Pascal}Props } from './primitives.ts'`)
   }

@@ -3,10 +3,12 @@
  *
  * 三通道事实源之一：Ark 子路径 index.d.ts 导出符号按来源文件机械分类
  * （@zag-js/* 事件类型、use-* hooks、*-context 上下文、../collection 转发全部收；
- * part 组件、anatomy、namespace 排除）。TS7 无 JS 编译器 API，纯文本解析。
+ * part 组件、anatomy、namespace 排除）。类型面事实（泛型、translations）走 TypeScript checker。
  */
 import fs from 'node:fs'
 import path from 'node:path'
+
+import ts from 'typescript'
 
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import { warn } from './report.ts'
@@ -16,6 +18,12 @@ export interface ArkExport {
   name: string
   isType: boolean
   from: string
+}
+
+export interface RootGeneric {
+  param: string
+  constraint: string
+  defaultType: string
 }
 
 /** 非 Root 的 Ark provider 源文件（`<comp>-<part>-provider.js`） */
@@ -111,22 +119,101 @@ export function hasDomRootProvider(arkDist: string, comp: string): boolean {
   return /HTMLProps</.test(fs.readFileSync(file, 'utf8'))
 }
 
+interface ArkProgram {
+  arkDist: string
+  program: ts.Program
+  checker: ts.TypeChecker
+}
+
+let arkProgramCache: ArkProgram | undefined
+
+function getArkProgram(arkDist: string): ArkProgram {
+  if (arkProgramCache?.arkDist === arkDist) return arkProgramCache
+  const componentsDir = path.join(arkDist, 'components')
+  const rootFiles = fs
+    .readdirSync(componentsDir)
+    .sort()
+    .flatMap((dir) => {
+      const file = path.join(componentsDir, dir, `${dir}-root.d.ts`)
+      return fs.existsSync(file) ? [file] : []
+    })
+  const program = ts.createProgram(rootFiles, {
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    noEmit: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ESNext,
+  })
+  arkProgramCache = { arkDist, program, checker: program.getTypeChecker() }
+  return arkProgramCache
+}
+
 /**
- * translations 探测：Ark Root 的 splitProps 数组是否含 "translations" 字面量。
+ * 泛型 Root 探测：从 Ark `<comp>-root.d.ts` 的 `RootComponentProps<T extends … = …>` 取类型参数签名。
+ * 缺省先读 `RootComponentProps`，没有该导出时回退到同文件泛型 `RootProps`。
+ */
+export function detectRootGeneric(arkDist: string, comp: string): RootGeneric | undefined {
+  const file = path.join(arkDist, 'components', comp, `${comp}-root.d.ts`)
+  if (!fs.existsSync(file)) return undefined
+  const source = ts.createSourceFile(
+    file,
+    fs.readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  )
+  const Pascal = kebabToPascal(comp)
+  for (const name of [`${Pascal}RootComponentProps`, `${Pascal}RootProps`]) {
+    const declaration = source.statements.find(
+      (statement): statement is ts.TypeAliasDeclaration | ts.InterfaceDeclaration =>
+        (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) && statement.name.text === name,
+    )
+    const first = declaration?.typeParameters?.find((parameter) => {
+      const constraint = parameter.constraint?.getText(source).trim()
+      const defaultType = parameter.default?.getText(source).trim()
+      return constraint !== undefined || (defaultType !== undefined && defaultType !== '{}')
+    })
+    if (!first) continue
+    const constraint = first.constraint?.getText(source).trim()
+    const defaultType = first.default?.getText(source).trim()
+    if (!constraint && !defaultType) continue
+    return {
+      param: first.name.text,
+      constraint: constraint ?? defaultType ?? '',
+      defaultType: defaultType ?? constraint ?? '',
+    }
+  }
+  return undefined
+}
+
+/**
+ * translations 探测：RootProps 类型面是否接收 `translations`。
  *
- * d.ts 无字面量（类型经 UseXxxProps 链透传），源码文本是唯一机械事实；
- * 读 `dist/components/<name>/<name>-root.js`，命中即产出 Translations 别名。
- * 缺文件（如无 Root 槽组件）即 false，不报错。
+ * 以类型面为准而不是 root.js 字面量——直通型 Root（popover）与转发型 Root（json-tree-view）
+ * 在源码里都看不到 `"translations"`，但都从上游 Props 继承了该键；只导出 IntlTranslations
+ * 但 RootProps 不接收该键的组件（tour）不会被误判。
  */
 export function hasRootTranslations(arkDist: string, comp: string): boolean {
-  const file = path.join(arkDist, 'components', comp, `${comp}-root.js`)
+  // pnpm 的 node_modules 链接路径下 TS 模块解析找不到 Ark 的 @zag-js 依赖，统一走真实路径
+  const resolvedDist = fs.existsSync(arkDist) ? fs.realpathSync(arkDist) : arkDist
+  const file = path.join(resolvedDist, 'components', comp, `${comp}-root.d.ts`)
   if (!fs.existsSync(file)) return false
-  return fs.readFileSync(file, 'utf8').includes('"translations"')
+  const { program, checker } = getArkProgram(resolvedDist)
+  const sourceFile = program.getSourceFile(file)
+  if (!sourceFile) return false
+  const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
+  if (!moduleSymbol) return false
+  const rootProps = checker
+    .getExportsOfModule(moduleSymbol)
+    .find((symbol) => symbol.name === `${kebabToPascal(comp)}RootProps`)
+  if (!rootProps) return false
+  const type = checker.getDeclaredTypeOfSymbol(rootProps)
+  return checker.getPropertyOfType(type, 'translations') !== undefined
 }
 
 /**
  * 来源文件分类：part/anatomy/namespace 排除，其余（zag 事件类型、hooks、context、collection 转发）收。
- * collection 组件额外抓 `<Comp>RootComponentProps`（RootProps 泛型恢复 cast 需要）。
+ * 泛型组件额外抓 `<Comp>RootComponentProps`（detectRootGeneric 识别泛型参数用）。
  */
 export function classifyExports(comp: PrimitiveComponent, exports: ArkExport[]) {
   const keep: ArkExport[] = []

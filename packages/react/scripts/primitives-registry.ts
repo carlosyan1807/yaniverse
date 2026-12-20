@@ -38,10 +38,6 @@ export interface PrimitiveComponent {
   form: ComponentForm
   /** design 聚合桶中的 recipe 导出名（ark / custom 形态填；custom 供检查脚本比对） */
   recipe?: string
-  /** collection-based 组件：RootProps 走泛型恢复 cast 模板 */
-  collection?: boolean
-  /** collection 组件的 RootProps<T> 约束类型名（缺省 `CollectionItem`；tree-view 的 ark 签名是 `<T extends TreeNode>`，声明 `'TreeNode'` 对齐官方词汇） */
-  collectionItem?: 'TreeNode'
   /** 自定义槽声明（part → 占位元素，缺省 div）：非 Ark part 的槽由 withContext(ark.<element>) 产占位件；替换件 from/name 由 `<comp>-<part>.tsx` 文件约定推导，探测命中未声明时 💡 提示。
    * `{ binding: '<槽名>' }` 形态：槽复用另一槽的绑定件（生成 `export const X = <目标槽绑定>`，无包装、无 recipe 槽要求）——用于「某槽的材料即另一槽」的复合件（如 avatar.groupCount = root）。
    * `{ compositeOnly: true }` 形态：纯复合槽（无 ark part、无样式槽，实现全在复合文件），primitives 值/类型一律不产出，index 经文件探测换源——用于 Node 式装配 helper。 */
@@ -76,9 +72,6 @@ export interface PrimitiveComponent {
   conformed?: true
   /** custom 形态专用：含文案通道，校验 `<comp>/translations.ts` 存在与导出形态 */
   translations?: true
-  /** ark 形态补丁：Root 把全部 props 直通 `useXxx`（无 splitProps 白名单）时，自动探测读不到
-   * `"translations"` 字面量（如 popover），在此显式声明文案通道存在。类型仍经 `RootProps['translations']` 反查。 */
-  rootTranslations?: true
   /** custom 形态专用：root part 的公共面语义键名（缺省 `root`）——装配式公共面须含此键或对应长名具名件 */
   rootKey?: string
   /** recipe 轴与 Ark props 同名键的冲突裁决登记：`resolution: 'recipe'` 生成器织 Omit 摘宿主声明；
@@ -219,7 +212,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     name: 'combobox',
     form: 'ark',
     recipe: 'comboboxRecipe',
-    collection: true,
     customParts: { empty: 'div', indicatorGroup: 'div', leading: 'div', trailing: 'div' },
     omit: ['positioner'],
     collisions: [
@@ -464,7 +456,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     name: 'listbox',
     form: 'ark',
     recipe: 'listboxRecipe',
-    collection: true,
     collisions: [
       {
         interfaceName: 'InputProps',
@@ -606,8 +597,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     form: 'ark',
     recipe: 'popoverRecipe',
     omit: ['positioner'],
-    // Root 直通形态：`usePopover(localProps)` 全量吃 props，machine 可达；源码无 "translations" 字面量
-    rootTranslations: true,
     partComments: {
       root: '提供受控状态与上下文。',
       rootProvider: '由外部 root 状态驱动。',
@@ -711,7 +700,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     name: 'select',
     form: 'ark',
     recipe: 'selectRecipe',
-    collection: true,
     customParts: { empty: 'div', indicatorGroup: 'div' },
     omit: ['positioner', 'hiddenSelect', 'empty'],
     partElements: {
@@ -949,8 +937,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     name: 'tree-view',
     form: 'ark',
     recipe: 'treeViewRecipe',
-    collection: true,
-    collectionItem: 'TreeNode',
     // TreeViewNodeProps 双重身份：ark 侧是 zag NodeProps 别名（NodeProvider 参数），我方是 Node 复合件 Props——ark 侧让路短名，公共面保持 ark 原名
     renames: { TreeViewNodeProps: 'TreeViewRawNodeProps' },
     // node 纯复合槽：无 ark part、无 recipe 槽，实现全在 tree-view-node.tsx

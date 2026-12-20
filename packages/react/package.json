@@ -80,6 +80,7 @@
     "dev": "NODE_OPTIONS=--conditions=yaniverse storybook dev -p 6006 -c ./src/stories/config",
     "build-storybook": "NODE_OPTIONS=--conditions=yaniverse storybook build -c ./src/stories/config",
     "check:components": "tsx scripts/check-custom-components.ts",
+    "check:part-elements": "tsx --conditions=yaniverse scripts/check-part-elements.ts",
     "check:use-client": "tsx scripts/check-use-client.ts",
     "check:part-conditions": "tsx scripts/check-part-conditions.ts",
     "gen:primitives": "tsx --conditions=yaniverse scripts/gen-primitives.ts",
