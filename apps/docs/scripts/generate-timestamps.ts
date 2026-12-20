@@ -77,13 +77,22 @@ function sourcesFor(pageId: string, file: string): string[] {
 
 function dirtyFiles(): Set<string> {
   const dirty = new Set<string>()
-  const output = git(['status', '--porcelain=v1', '--untracked-files=all'])
-  for (const line of output.split('\n')) {
-    if (!line) continue
-    const path = line.slice(3).trim()
-    if (!path) continue
-    const target = path.includes(' -> ') ? (path.split(' -> ').at(-1) ?? path) : path
-    dirty.add(resolve(ROOT, target))
+  const output = execFileSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+  const entries = output.split('\0').filter(Boolean)
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index]
+    if (!entry || entry.length < 4) continue
+    const status = entry.slice(0, 2)
+    dirty.add(resolve(ROOT, entry.slice(3)))
+    // -z 下 R/C 条目会跟一个额外 token（重命名/复制的另一端），一并记为 dirty。
+    if (status.includes('R') || status.includes('C')) {
+      const other = entries[index + 1]
+      if (other) dirty.add(resolve(ROOT, other))
+      index += 1
+    }
   }
   return dirty
 }

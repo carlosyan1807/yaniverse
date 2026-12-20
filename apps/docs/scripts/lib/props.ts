@@ -8,24 +8,14 @@
 
 import type { JSONOutput } from 'typedoc'
 
-import { isHiddenProp, isUtilityProp } from '../../src/catalog/constants.ts'
-import type { ComponentProp, ComponentPropOrigin } from '../../src/catalog/types.ts'
+import { isHiddenProp } from '../../src/catalog/constants.ts'
+import type { ComponentProp } from '../../src/catalog/types.ts'
+import { createComponentProp, sortComponentProps } from './component-prop.ts'
+import type { ComponentFramework } from './component-surface.ts'
+import { extractTypeScriptProps } from './ts-surface.ts'
 import { typeToString } from './type-to-string.ts'
-import {
-  findComponentReflection,
-  findPropsReflection,
-  getReflectionTarget,
-  isDeclarationReflection,
-  isOwnApi,
-  readComment,
-  resolveReflectionById,
-} from './typedoc.ts'
-
-function originOf(fileName: string): ComponentPropOrigin {
-  if (fileName.includes('@ark-ui')) return 'ark'
-  if (fileName.includes('@zag-js')) return 'zag'
-  return 'own'
-}
+import type { TypedocReader } from './typedoc.ts'
+import { getReflectionTarget, isDeclarationReflection, readComment, UnresolvedReflectionError } from './typedoc.ts'
 
 /** typedoc 反射里有未序列化的引用（未导出的本地接口/外部泛型）：交给 TS checker 兜底。 */
 export class UnresolvedPropsError extends Error {}
@@ -62,6 +52,7 @@ function pickCandidate(candidates: readonly JSONOutput.DeclarationReflection[]):
 }
 
 function collectPropReflections(
+  reader: TypedocReader,
   reflection: JSONOutput.SomeReflection,
   groups: Map<string, JSONOutput.DeclarationReflection[]>,
   seen: Set<JSONOutput.SomeReflection>,
@@ -74,9 +65,9 @@ function collectPropReflections(
     if (typeof target !== 'number') {
       throw new UnresolvedPropsError(`gen:docs props 别名 ${reflection.name} 的 target 不是 reflection id`)
     }
-    const resolved = resolveReflectionById(target)
+    const resolved = reader.resolveReflectionById(target)
     if (!resolved) throw new UnresolvedPropsError(`gen:docs props 别名 ${reflection.name} 找不到 target #${target}`)
-    return collectPropReflections(resolved, groups, seen)
+    return collectPropReflections(reader, resolved, groups, seen)
   }
   if (!isDeclarationReflection(reflection)) {
     throw new UnresolvedPropsError(`gen:docs 无法从反射 ${reflection.name}（kind=${reflection.kind}）展开 props`)
@@ -92,10 +83,10 @@ function collectPropReflections(
   if (reflection.kind === 64) {
     const parameter = reflection.signatures?.[0]?.parameters?.[0]
     if (!parameter) return 1
-    return collectFromType(parameter.type, groups, seen, reflection.name)
+    return collectFromType(reader, parameter.type, groups, seen, reflection.name)
   }
   if (reflection.kind === 2097152) {
-    return collectFromType(reflection.type, groups, seen, reflection.name)
+    return collectFromType(reader, reflection.type, groups, seen, reflection.name)
   }
   if (reflection.children && reflection.children.length > 0) {
     for (const prop of reflection.children) {
@@ -109,6 +100,7 @@ function collectPropReflections(
 }
 
 function collectFromType(
+  reader: TypedocReader,
   type: JSONOutput.SomeType | undefined,
   groups: Map<string, JSONOutput.DeclarationReflection[]>,
   seen: Set<JSONOutput.SomeReflection>,
@@ -117,16 +109,16 @@ function collectFromType(
   if (!type) throw new UnresolvedPropsError(`gen:docs props 类型 ${where} 缺少 type`)
   if (type.type === 'union' || type.type === 'intersection') {
     let count = 0
-    for (const part of type.types ?? []) count += collectFromType(part, groups, seen, where)
+    for (const part of type.types ?? []) count += collectFromType(reader, part, groups, seen, where)
     if (count === 0) throw new Error(`gen:docs props 联合类型 ${where} 没有可展开的分支`)
     return count
   }
   if (type.type === 'reference') {
     const target = type.target
     if (typeof target === 'number') {
-      const resolved = resolveReflectionById(target)
+      const resolved = reader.resolveReflectionById(target)
       if (!resolved) throw new UnresolvedPropsError(`gen:docs props 类型 ${where} 找不到 target #${target}`)
-      return collectPropReflections(resolved, groups, seen)
+      return collectPropReflections(reader, resolved, groups, seen)
     }
     // 外部泛型（如 portal 参数的 React.PropsWithChildren<{ portal?: ... }>）从类型实参展开；
     // 外部工具类型里由库声明的成员（children）不在本模块反射里，不臆造。
@@ -135,72 +127,106 @@ function collectFromType(
       throw new UnresolvedPropsError(`gen:docs props 类型 ${where} 引用了外部类型 ${type.name ?? ''}，无法展开 props`)
     }
     let count = 0
-    for (const arg of args) count += collectFromType(arg, groups, seen, where)
+    for (const arg of args) count += collectFromType(reader, arg, groups, seen, where)
     if (count === 0) throw new UnresolvedPropsError(`gen:docs props 类型 ${where} 的外部泛型没有可展开的参数`)
     return count
   }
   if (type.type === 'reflection') {
     if (!type.declaration) throw new UnresolvedPropsError(`gen:docs props 类型 ${where} 的 reflection 缺少 declaration`)
-    return collectPropReflections(type.declaration, groups, seen)
+    return collectPropReflections(reader, type.declaration, groups, seen)
   }
   // 非对象类型（字面量/内置/数组等）在联合分支里没有 props 贡献
   return 1
 }
 
 function collectPropGroups(
+  reader: TypedocReader,
   modName: string,
   propsNames: readonly string[],
   inlineExportName?: string,
 ): Map<string, JSONOutput.DeclarationReflection[]> {
   const reflection =
     propsNames.length > 0
-      ? findPropsReflection(modName, propsNames)
-      : findComponentReflection(modName, inlineExportName ?? '')
+      ? reader.findPropsReflection(modName, propsNames)
+      : reader.findComponentReflection(modName, inlineExportName ?? '')
   const groups = new Map<string, JSONOutput.DeclarationReflection[]>()
-  collectPropReflections(reflection, groups, new Set())
+  collectPropReflections(reader, reflection, groups, new Set())
   return groups
 }
 
 /** 一个 part 的 props（不含变体轴，轴由 recipe variants 提供）。 */
-export function extractProps(
-  modName: string,
-  propsNames: readonly string[],
-  inlineExportName?: string,
-): ComponentProp[] {
-  const groups = collectPropGroups(modName, propsNames, inlineExportName)
-  const props: ComponentProp[] = []
-  for (const [name, rawCandidates] of groups) {
-    if (isHiddenProp(name)) continue
-    const candidates = rawCandidates.filter((prop) => isOwnApi(prop.sources?.[0]?.fileName ?? ''))
-    if (candidates.length === 0) continue
-    const chosen = pickCandidate(candidates)
-    const source = chosen.sources?.[0]?.fileName ?? ''
-    const { description, deprecated, since, default: defaultValue } = readComment(chosen)
-    const optional = candidates.some((prop) => prop.flags?.isOptional ?? false)
-    props.push({
-      name,
-      origin: originOf(source),
-      type: typeToString(chosen.type),
-      optional,
-      ...(defaultValue !== undefined ? { defaultValue } : {}),
-      description: isUtilityProp(name) ? '' : description,
-      ...(since ? { since } : {}),
-      ...(deprecated ? { deprecated } : {}),
-    })
-  }
-  props.sort((a, b) => a.name.localeCompare(b.name, 'en'))
-  return props
+export interface ExtractPropsOptions {
+  reader: TypedocReader
+  framework: ComponentFramework
+  component: string
+  propsNames: readonly string[]
+  exportName: string
 }
 
-/** 变体轴的展示类型：从承载 recipe 的 part props 反射里取（boolean / 字面量联合）。 */
+export function extractProps(options: ExtractPropsOptions): ComponentProp[] {
+  const { reader, framework, component, propsNames, exportName } = options
+  try {
+    const groups = collectPropGroups(reader, component, propsNames, exportName)
+    const props: ComponentProp[] = []
+    for (const [name, rawCandidates] of groups) {
+      if (isHiddenProp(name)) continue
+      const candidates = rawCandidates.filter(
+        (prop) => framework.classifySource(prop.sources?.[0]?.fileName ?? '') !== undefined,
+      )
+      if (candidates.length === 0) continue
+      const chosen = pickCandidate(candidates)
+      const source = chosen.sources?.[0]?.fileName ?? ''
+      const origin = framework.classifySource(source)
+      if (!origin) continue
+      const { description, deprecated, since, default: defaultValue } = readComment(chosen)
+      const optional = candidates.some((prop) => prop.flags?.isOptional ?? false)
+      const built = createComponentProp({
+        name,
+        origin,
+        type: typeToString(chosen.type),
+        optional,
+        ...(defaultValue !== undefined ? { defaultValue } : {}),
+        description,
+        ...(since ? { since } : {}),
+        ...(deprecated ? { deprecated } : {}),
+      })
+      if (built) props.push(built)
+    }
+    return sortComponentProps(props)
+  } catch (error) {
+    if (!(error instanceof UnresolvedPropsError) && !(error instanceof UnresolvedReflectionError)) throw error
+    try {
+      return extractTypeScriptProps(framework, component, exportName)
+    } catch (fallbackError) {
+      if (fallbackError instanceof Error) {
+        throw new Error(`${fallbackError.message}（TypeDoc 回退原因：${error.message}）`, { cause: error })
+      }
+      throw fallbackError
+    }
+  }
+}
+
+/**
+ * 变体轴的展示类型：从承载 recipe 的 part props 反射里取（boolean / 字面量联合）。
+ *
+ * 轴 props 通常继承自 recipe，typedoc 反射没有自己的 sources，不能直接套 classifySource
+ * 过滤；若某个 part 的反射无法展开，则跳过它，交给 generator 按 recipe 候选值拼 union。
+ */
 export function extractAxisTypes(
+  reader: TypedocReader,
   modName: string,
   partsPropsNames: readonly (readonly string[])[],
   axisNames: ReadonlySet<string>,
 ): Record<string, string> {
   for (const propsNames of partsPropsNames) {
     if (propsNames.length === 0) continue
-    const groups = collectPropGroups(modName, propsNames)
+    let groups: Map<string, JSONOutput.DeclarationReflection[]>
+    try {
+      groups = collectPropGroups(reader, modName, propsNames)
+    } catch (error) {
+      if (!(error instanceof UnresolvedPropsError) && !(error instanceof UnresolvedReflectionError)) throw error
+      continue
+    }
     const types: Record<string, string> = {}
     for (const [name, candidates] of groups) {
       if (!axisNames.has(name)) continue

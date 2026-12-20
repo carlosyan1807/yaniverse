@@ -39,14 +39,16 @@ import * as recipes from '../../../packages/design/src/recipes/index.ts'
 import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 /** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
 import type { ComponentApi, ComponentApiPart, ComponentProp } from '../src/catalog/types.ts'
-import { extractTypeScriptProps, getComponentSurface } from './lib/component-surface.ts'
+import { getComponentSurface } from './lib/component-surface.ts'
+import { reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
-import { extractAxisTypes, extractProps, UnresolvedPropsError } from './lib/props.ts'
+import { extractAxisTypes, extractProps } from './lib/props.ts'
 import { extractAxisDescriptions, extractVariants } from './lib/recipe.ts'
-import { getTypedocComponents } from './lib/typedoc.ts'
+import { createTypedocReader } from './lib/typedoc.ts'
 
-const outDir = path.resolve(import.meta.dirname, '../src/catalog/react/components')
+const outDir = reactFramework.catalogDir
 fs.mkdirSync(outDir, { recursive: true })
+const reader = createTypedocReader(reactFramework.typedocJson)
 
 /** 覆盖层语言后缀集合：`content/i18n/*.json` 的文件名即 Starlight 语言代码（BCP 47） */
 const i18nDir = path.resolve(import.meta.dirname, '../src/content/i18n')
@@ -73,6 +75,18 @@ function normalizeElement(raw: string, comp: string, part: string): string {
   return value
 }
 
+/** 单文件原子替换；不跨组件事务。 */
+function writeFileAtomic(filePath: string, content: string): void {
+  const tempPath = `${filePath}.${process.pid}.tmp`
+  try {
+    fs.writeFileSync(tempPath, content, 'utf-8')
+    fs.renameSync(tempPath, filePath)
+  } catch (error) {
+    fs.rmSync(tempPath, { force: true })
+    throw error
+  }
+}
+
 const recipeTable = recipes as unknown as Record<
   string,
   | {
@@ -86,7 +100,7 @@ const recipeTable = recipes as unknown as Record<
 /** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
 const docs: { component: string; doc: ComponentApi }[] = []
 
-for (const comp of getTypedocComponents()) {
+for (const comp of reader.getComponents()) {
   const recipeName = `${camelCase(comp)}Recipe`
   const recipe = recipeTable[recipeName]
   const variants = recipe ? extractVariants(recipe) : []
@@ -101,8 +115,9 @@ for (const comp of getTypedocComponents()) {
     }
   }
 
-  const surface = await getComponentSurface(comp)
+  const surface = await getComponentSurface(reactFramework, comp)
   const axisTypes = extractAxisTypes(
+    reader,
     comp,
     surface.parts.map((part) => part.propsNames),
     new Set(variants.map((axis) => axis.axis)),
@@ -120,16 +135,16 @@ for (const comp of getTypedocComponents()) {
 
   const parts: ComponentApiPart[] = []
   for (const part of surface.parts) {
-    let props: ComponentProp[]
-    try {
-      props = extractProps(comp, part.propsNames, part.exportName)
-    } catch (error) {
-      if (!(error instanceof UnresolvedPropsError)) throw error
-      props = await extractTypeScriptProps(comp, part.exportName)
-    }
+    const props: ComponentProp[] = extractProps({
+      reader,
+      framework: reactFramework,
+      component: comp,
+      propsNames: part.propsNames,
+      exportName: part.exportName,
+    })
     parts.push({
       name: part.name,
-      ...(part.element ? { element: normalizeElement(part.element, comp, part.name) } : {}),
+      ...(part.element !== undefined ? { element: normalizeElement(part.element, comp, part.name) } : {}),
       ...(part.standalone ? { standalone: true } : {}),
       description: part.description,
       props,
@@ -145,7 +160,7 @@ for (const comp of getTypedocComponents()) {
   docs.push({ component: comp, doc: { component: comp, variants, parts, types } })
   const counts = parts.map((part) => `${part.name}:${part.props.length}${part.element ? `(${part.element})` : ''}`)
   console.log(
-    `✓ ${comp}/react.json  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}] types=${Object.keys(types).length}`,
+    `✓ ${comp}/${reactFramework.catalogFile}  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}] types=${Object.keys(types).length}`,
   )
 }
 
@@ -156,11 +171,11 @@ validateOverrides(
   docs.map((item) => item.doc),
 )
 
-// 原子落盘：全部组件提取成功后才写（中途失败不会留下新旧混杂的产物）
+// 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
 for (const { component, doc } of docs) {
   const compDir = path.join(outDir, component)
   fs.mkdirSync(compDir, { recursive: true })
-  fs.writeFileSync(path.join(compDir, 'react.json'), `${JSON.stringify(doc, null, 2)}\n`, 'utf-8')
+  writeFileAtomic(path.join(compDir, reactFramework.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
 }
 
 // 孤儿产物：entryPoints 删了但旧目录还在。overrides/examples 是手写件，不自动删，只提示。
@@ -172,5 +187,5 @@ for (const entry of fs.readdirSync(outDir, { withFileTypes: true })) {
 }
 
 const schemaPath = path.resolve(import.meta.dirname, '../src/catalog/schema/components.json')
-fs.writeFileSync(schemaPath, `${JSON.stringify(buildJsonSchema(), null, 2)}\n`, 'utf-8')
+writeFileAtomic(schemaPath, `${JSON.stringify(buildJsonSchema(), null, 2)}\n`)
 console.log('✓ schema/components.json')

@@ -17,7 +17,7 @@ import { refName } from './typedoc.ts'
  * `Partial<Record<'root' | … , ClassNameValue>>` 被切在半个类型名上）。长类型由渲染层
  * 处理——`props-table` 的 type 列是 shiki 高亮 + `break-all`，会按列宽折行。
  *
- * 未覆盖形态 fallback 'object'，语料里出现会打一行 stderr 便于 P1 补形态。
+ * 未覆盖形态直接抛错，避免产物里的类型被静默降级成 object。
  */
 export function typeToString(type: JSONOutput.SomeType | undefined): string {
   if (!type) return 'unknown'
@@ -78,9 +78,7 @@ export function typeToString(type: JSONOutput.SomeType | undefined): string {
       break
     }
     default:
-      str = 'object'
-      console.error(`gen:docs 未覆盖的 typedoc type 形态：${type.type}，fallback object`)
-      break
+      throw new Error(`gen:docs 未覆盖的 typedoc type 形态：${type.type}`)
   }
   return str
 }
