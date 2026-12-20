@@ -86,7 +86,7 @@
     "gen:primitives": "tsx --conditions=yaniverse scripts/gen-primitives.ts",
     "gen:icons": "tsx scripts/generate-icons.ts && pnpm biome check --write src/components/icons/icon-set.gen.tsx",
     "prepublishOnly": "pnpm build",
-    "check:collisions": "tsx scripts/check-recipe-collisions.ts"
+    "check:collisions": "tsx --conditions=yaniverse scripts/check-recipe-collisions.ts"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.1",

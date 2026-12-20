@@ -1,165 +1,105 @@
+/**
+ * recipe 轴与 Ark 宿主 props 冲突检查（只读）。
+ *
+ * 与 gen-primitives 共用 `lib/recipe-collisions.ts` 的类型探测：从 design recipe 的 variantKeys
+ * 与 Ark 声明宿主 props 自动算出同名键。`RECIPE_COLLISION_POLICY` 放行的键由 recipe 胜出
+ * （生成器织入 omitKeys），其余冲突红灯退出，提醒改 recipe 轴名或评审后加入集中策略。
+ *
+ * 用法：tsx --conditions=yaniverse scripts/check-recipe-collisions.ts [--json] [--component a,b] [--part Input,NodeRenameInput]
+ */
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
+import { pathToFileURL } from 'node:url'
 
-import ts from 'typescript'
-
+import { detectRecipeCollisions, RECIPE_COLLISION_POLICY } from './lib/recipe-collisions.ts'
+import { recipeNameOf } from './lib/recipe-name.ts'
 import { fail, info, ok, warn } from './lib/report.ts'
 import { REGISTRY } from './primitives-registry.ts'
 
-// 冲突登记的唯一数据源是注册表条目的 collisions 字段；此处展平还原旧配置的
-// { component, interfaceName, keys, resolution, reason } 视图供本脚本对账使用
-const recipeCollisions = REGISTRY.flatMap((comp) =>
-  (comp.collisions ?? []).map((entry) => ({ component: comp.name, ...entry })),
-)
-
-type Collision = {
-  file: string
+interface CollisionRecord {
   component: string
-  interfaceName: string
+  part: string
   key: string
-  variantBase: string
-  arkBase: string
+  policy: 'recipe' | 'blocked'
 }
-
-const root = process.cwd()
-const configPath = ts.findConfigFile(root, ts.sys.fileExists, 'tsconfig.json')
-if (!configPath) {
-  fail('check-recipe-collisions: 未找到 tsconfig.json')
-  process.exit(2)
-}
-
-const configFile = ts.readConfigFile(configPath, ts.sys.readFile)
-if (configFile.error) {
-  fail(ts.flattenDiagnosticMessageText(configFile.error.messageText, '\n'))
-  process.exit(2)
-}
-
-const parsed = ts.parseJsonConfigFileContent(configFile.config, ts.sys, path.dirname(configPath))
-const program = ts.createProgram({ rootNames: parsed.fileNames, options: { ...parsed.options, noEmit: true } })
-const checker = program.getTypeChecker()
 
 const filters = parseFilters(process.argv.slice(2))
-const collisions: Collision[] = []
-const interfacesSeen = new Set<string>()
+const ROOT = path.resolve(import.meta.dirname, '../../..')
+const designUrl = pathToFileURL(path.join(ROOT, 'packages/design/src/recipes/index.ts')).href
+const design = (await import(designUrl)) as Record<string, unknown>
+const requireFromReact = createRequire(path.join(ROOT, 'packages/react/package.json'))
+const arkPkgPath = requireFromReact.resolve('@ark-ui/react/package.json')
+const arkDist = path.join(path.dirname(arkPkgPath), 'dist')
 
-for (const sourceFile of program.getSourceFiles()) {
-  if (sourceFile.isDeclarationFile) continue
-  const normalized = sourceFile.fileName.replaceAll('\\', '/')
-  if (!normalized.includes('/src/components/ui/')) continue
-  visit(sourceFile)
-}
-
-function visit(node: ts.Node): void {
-  if (ts.isInterfaceDeclaration(node)) {
-    inspectInterface(node)
+const collisions: CollisionRecord[] = []
+let recipeFailures = 0
+for (const comp of REGISTRY) {
+  if (comp.form !== 'ark') continue
+  if (filters.component && !filters.component.includes(comp.name)) continue
+  const recipeName = recipeNameOf(comp.name)
+  const recipe = design[recipeName] as { variantKeys?: readonly string[] } | undefined
+  if (!recipe) {
+    recipeFailures++
+    fail(`check-recipe-collisions: ${comp.name} 的 recipe ${recipeName} 不存在`)
+    continue
   }
-  ts.forEachChild(node, visit)
-}
-
-function inspectInterface(node: ts.InterfaceDeclaration): void {
-  const sourceFile = node.getSourceFile()
-  const file = path.relative(root, sourceFile.fileName).replaceAll('\\', '/')
-  const component = path.basename(path.dirname(file))
-  const interfaceName = node.name.text
-
-  if (filters.component && !filters.component.includes(component)) return
-  if (filters.part && !filters.part.includes(interfaceName)) return
-
-  const variantBases: ts.Type[] = []
-  const variantBaseNames: string[] = []
-  const arkProps = new Map<string, string>()
-
-  for (const clause of node.heritageClauses ?? []) {
-    for (const heritageType of clause.types) {
-      const text = heritageType.expression.getText(sourceFile)
-      if (/VariantProps\b/.test(text)) {
-        variantBases.push(checker.getTypeAtLocation(heritageType))
-        variantBaseNames.push(text)
-        continue
-      }
-      if (/^With(PartChannels|ClassNames|Styles)$/.test(text)) continue
-      // Omit/Pick 是组件层对自身 props 的再裁剪，不是 Ark props 来源；
-      // 把它们计入会把「自身 variant 键」误报成冲突。
-      if (/^(?:Omit|Pick)\b/.test(text)) continue
-      const type = checker.getTypeAtLocation(heritageType)
-      for (const property of type.getProperties()) {
-        arkProps.set(property.getName(), heritageType.getText(sourceFile))
-      }
+  const report = detectRecipeCollisions(arkDist, comp.name, recipe.variantKeys ?? [])
+  for (const collision of report.allowed) {
+    for (const key of collision.keys) {
+      if (filters.part && !filters.part.includes(collision.part)) continue
+      collisions.push({ component: comp.name, part: collision.part, key, policy: 'recipe' })
     }
   }
-
-  if (variantBases.length === 0) return
-
-  const variantKeys = new Set<string>()
-  for (const variantBase of variantBases) {
-    for (const property of variantBase.getProperties()) {
-      variantKeys.add(property.getName())
+  for (const collision of report.blocked) {
+    for (const key of collision.keys) {
+      if (filters.part && !filters.part.includes(collision.part)) continue
+      collisions.push({ component: comp.name, part: collision.part, key, policy: 'blocked' })
     }
-  }
-
-  for (const key of variantKeys) {
-    const arkBase = arkProps.get(key)
-    if (!arkBase) continue
-    const id = `${file}:${interfaceName}:${key}`
-    if (interfacesSeen.has(id)) continue
-    interfacesSeen.add(id)
-    collisions.push({
-      file,
-      component,
-      interfaceName,
-      key,
-      variantBase: variantBaseNames.join(' | '),
-      arkBase,
-    })
   }
 }
 
 collisions.sort(
-  (a, b) =>
-    a.component.localeCompare(b.component) ||
-    a.interfaceName.localeCompare(b.interfaceName) ||
-    a.key.localeCompare(b.key),
+  (a, b) => a.component.localeCompare(b.component) || a.part.localeCompare(b.part) || a.key.localeCompare(b.key),
 )
-
-const policyByKey = new Map(
-  recipeCollisions.map((entry) => [`${entry.component}:${entry.interfaceName}:${entry.keys.join(',')}`, entry]),
-)
-const accepted = collisions.filter((collision) => {
-  const entry = policyByKey.get(`${collision.component}:${collision.interfaceName}:${collision.key}`)
-  return entry?.resolution === 'recipe'
-})
-const blocked = collisions.filter((collision) => {
-  const entry = policyByKey.get(`${collision.component}:${collision.interfaceName}:${collision.key}`)
-  return entry?.resolution === 'ark'
-})
-const unregistered = collisions.filter((collision) => {
-  const entry = policyByKey.get(`${collision.component}:${collision.interfaceName}:${collision.key}`)
-  return !entry
-})
-const failures = unregistered.length + blocked.length
+const accepted = collisions.filter((collision) => collision.policy === 'recipe')
+const blocked = collisions.filter((collision) => collision.policy === 'blocked')
+const failures = blocked.length + recipeFailures
 
 if (process.argv.includes('--json')) {
   console.log(
-    JSON.stringify({ collisions, accepted, blocked, unregistered, total: collisions.length, failures }, null, 2),
+    JSON.stringify(
+      { collisions, accepted, blocked, total: collisions.length, failures, policy: RECIPE_COLLISION_POLICY },
+      null,
+      2,
+    ),
   )
-} else if (collisions.length === 0) {
+} else if (collisions.length === 0 && recipeFailures === 0) {
   ok('check-recipe-collisions: 无冲突')
 } else {
-  info(`check-recipe-collisions: 共 ${collisions.length} 处冲突`)
-  const rows = collisions.map((c) => ({
-    组件: c.component,
-    interface: c.interfaceName,
-    键: c.key,
-    'Ark 来源基': c.arkBase,
-    'variant 来源基': c.variantBase,
-  }))
-  console.table(rows)
-  if (accepted.length > 0) info(`已按登记裁决（recipe 胜出）：${accepted.length} 处`)
-  if (blocked.length > 0) warn(`已按登记驳回（须改 recipe 键名）：${blocked.length} 处`)
-  if (unregistered.length > 0) warn(`未登记冲突：${unregistered.length} 处`)
-  info('涉及文件：')
-  for (const c of collisions) console.log(`  ${c.file}`)
+  if (collisions.length > 0) {
+    info(`check-recipe-collisions: 共 ${collisions.length} 处冲突`)
+    console.table(
+      collisions.map((collision) => ({
+        组件: collision.component,
+        part: collision.part,
+        键: collision.key,
+        策略: collision.policy === 'recipe' ? '集中策略放行（recipe 胜出）' : '未放行（红灯）',
+      })),
+    )
+  }
+  if (accepted.length > 0) {
+    info(
+      `集中策略放行（recipe 胜出）：${accepted.length} 处（放行键：${Object.keys(RECIPE_COLLISION_POLICY).join(', ')}）`,
+    )
+  }
+  if (blocked.length > 0) {
+    warn(`未放行冲突：${blocked.length} 处；请改 recipe 轴名，或确认安全后加入 lib/recipe-collisions.ts 的集中策略`)
+    for (const collision of blocked) console.log(`  ${collision.component}.${collision.part}: ${collision.key}`)
+  }
 }
+
+process.exitCode = failures > 0 ? 1 : 0
 
 function parseFilters(args: string[]): { component?: string[]; part?: string[] } {
   const result: { component?: string[]; part?: string[] } = {}
@@ -181,5 +121,3 @@ function parseFilters(args: string[]): { component?: string[]; part?: string[] }
   }
   return result
 }
-
-process.exitCode = failures > 0 ? 1 : 0

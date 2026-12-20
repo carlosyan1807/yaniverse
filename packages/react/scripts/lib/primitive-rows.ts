@@ -75,6 +75,8 @@ export interface ResolvePrimitiveRowsInput {
   generic: RootGeneric | undefined
   arkParts: ReadonlySet<string>
   arkElements: ReadonlyMap<string, string>
+  /** 集中策略放行的 recipe/宿主冲突键：Ark part alias → 须织入的 omitKeys */
+  arkCollisionKeys: ReadonlyMap<string, readonly string[]>
   translationsModule: TranslationsModule | undefined
 }
 
@@ -94,6 +96,7 @@ export function resolvePrimitiveRows({
   generic,
   arkParts,
   arkElements,
+  arkCollisionKeys,
   translationsModule,
 }: ResolvePrimitiveRowsInput): PrimitiveRows {
   const elementOfArk = (arkPart: string): string => {
@@ -103,10 +106,7 @@ export function resolvePrimitiveRows({
     }
     return element
   }
-  const collisionKeys = (interfaceName: string) =>
-    (comp.collisions ?? [])
-      .filter((entry) => entry.resolution === 'recipe' && entry.interfaceName === interfaceName)
-      .flatMap((entry) => entry.keys)
+  const collisionKeysFor = (arkPart: string): string[] => [...(arkCollisionKeys.get(arkPart) ?? [])]
 
   const collectionKeep = keep.filter((entry) => entry.from === '../collection/index.js')
   const arkKeep = keep.filter((entry) => entry.from !== '../collection/index.js')
@@ -143,7 +143,7 @@ export function resolvePrimitiveRows({
       ...(domRootProvider ? { slot: 'root' } : {}),
       element: elementOfArk('RootProvider'),
       omitKeys: [],
-      propsOmitKeys: generic ? collisionKeys('RootProviderProps') : [],
+      propsOmitKeys: generic ? collisionKeysFor('RootProvider') : [],
       props: generic ? 'generic' : 'inferred',
       emitComment: true,
     })
@@ -159,8 +159,8 @@ export function resolvePrimitiveRows({
     source: { kind: 'ark', part: 'Root' },
     ...(rootWrapper === 'withProvider' ? { slot: 'root' } : {}),
     element: elementOfArk('Root'),
-    omitKeys: [],
-    propsOmitKeys: generic ? collisionKeys('RootProps') : [],
+    omitKeys: collisionKeysFor('Root'),
+    propsOmitKeys: generic ? collisionKeysFor('Root') : [],
     props: generic ? 'generic' : 'inferred',
     ...(translationsModule ? { i18n: translationsModule } : {}),
     emitComment: true,
@@ -178,7 +178,7 @@ export function resolvePrimitiveRows({
         source: { kind: 'ark', part: PascalPart },
         slot: providerSlot,
         element: elementOfArk(PascalPart),
-        omitKeys: [],
+        omitKeys: collisionKeysFor(PascalPart),
         propsOmitKeys: [],
         props: 'inferred',
         emitComment: true,
@@ -207,6 +207,7 @@ export function resolvePrimitiveRows({
     const source: PrimitiveSource = arkParts.has(part)
       ? { kind: 'ark', part: PascalPart }
       : { kind: 'factory', element: typeof customPart === 'string' ? customPart : 'div' }
+    const omitKeys = source.kind === 'ark' ? collisionKeysFor(source.part) : []
     valueRows.push({
       role: 'part',
       part,
@@ -215,7 +216,7 @@ export function resolvePrimitiveRows({
       source,
       slot: part,
       element: source.kind === 'ark' ? elementOfArk(source.part) : source.element,
-      omitKeys: collisionKeys(`${PascalPart}Props`),
+      omitKeys,
       propsOmitKeys: [],
       props: 'inferred',
       emitComment: true,

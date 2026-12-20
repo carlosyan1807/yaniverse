@@ -15,24 +15,10 @@
  * - `@element` 由 Ark 组件声明自动探测（无 DOM 落 none）；有独立 `.tsx` 的 part 注释写在 `.tsx`；
  * - recipe 不落表：统一按组件目录名 camelCase + `Recipe` 推导（`scripts/lib/recipe-name.ts`）；
  * - customParts 显式声明自定义槽占位元素；`*.legacy.tsx`/stories 静默排除。
+ * - recipe 轴与宿主 props 冲突由类型探测自动判定；仅集中安全策略（`scripts/lib/recipe-collisions.ts`）放行的键织入 omitKeys。
  */
 
 export type ComponentForm = 'ark' | 'custom' | 'manual'
-
-export type RecipeCollisionResolution = 'recipe' | 'ark'
-
-export interface RecipeCollision {
-  /** 发生冲突的公共 interface，例如 `InputProps` */
-  interfaceName: string
-  /** Ark props 与 recipe variant 同名的键 */
-  keys: string[]
-  /**
-   * `recipe`：recipe 接管该键，生成器（ark 件）与手写件调用点织 `Omit`/omitKeys 摘宿主声明；
-   * `ark`：Ark 接管该键，recipe 必须改名或删轴——纯裁决登记，不参与生成。
-   */
-  resolution: RecipeCollisionResolution
-  reason: string
-}
 
 export interface PrimitiveComponent {
   /** ui/ 目录名，同时是 @ark-ui/react/<name> 子路径名 */
@@ -72,10 +58,6 @@ export interface PrimitiveComponent {
   translations?: true
   /** custom 形态专用：root part 的公共面语义键名（缺省 `root`）——装配式公共面须含此键或对应长名具名件 */
   rootKey?: string
-  /** recipe 轴与 Ark props 同名键的冲突裁决登记：`resolution: 'recipe'` 生成器织 Omit 摘宿主声明；
-   * custom 件（手写 primitives.ts）不经生成器，登记供 `check:collisions` 对账手写形态。
-   * 未登记的冲突由 `check:collisions` 报错。 */
-  collisions?: RecipeCollision[]
 }
 
 export const REGISTRY: PrimitiveComponent[] = [
@@ -102,14 +84,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     form: 'ark',
     customParts: { empty: 'div', indicatorGroup: 'div', leading: 'div', trailing: 'div' },
     omit: ['positioner'],
-    collisions: [
-      {
-        interfaceName: 'InputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: 'HTML input size 是表现层属性（number），宽度由 width 控制， machine 不消费',
-      },
-    ],
   },
   { name: 'date-input', form: 'ark' },
   { name: 'date-picker', form: 'ark', omit: ['positioner'] },
@@ -156,18 +130,7 @@ export const REGISTRY: PrimitiveComponent[] = [
   },
   { name: 'image-cropper', form: 'ark' },
   { name: 'json-tree-view', form: 'ark' },
-  {
-    name: 'listbox',
-    form: 'ark',
-    collisions: [
-      {
-        interfaceName: 'InputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: 'HTML input size 是表现层属性（number），宽度由 width 控制， machine 不消费',
-      },
-    ],
-  },
+  { name: 'listbox', form: 'ark' },
   { name: 'marquee', form: 'ark' },
   {
     name: 'menu',
@@ -180,28 +143,12 @@ export const REGISTRY: PrimitiveComponent[] = [
     name: 'number-input',
     form: 'ark',
     customParts: { leading: 'div', trailing: 'div', stepperGroup: 'div' },
-    collisions: [
-      {
-        interfaceName: 'InputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: 'HTML input size 是表现层属性（number），宽度由 width 控制， machine 不消费',
-      },
-    ],
   },
   { name: 'pagination', form: 'ark' },
   {
     name: 'password-input',
     form: 'ark',
     customParts: { leading: 'div', trailing: 'div' },
-    collisions: [
-      {
-        interfaceName: 'InputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: 'HTML input size 是表现层属性（number），宽度由 width 控制， machine 不消费',
-      },
-    ],
   },
   { name: 'pin-input', form: 'ark' },
   {
@@ -288,14 +235,6 @@ export const REGISTRY: PrimitiveComponent[] = [
     // v5 的 ItemIndicator/BranchIndicator 语义分叉（ark 是 item 选中/开合指示器）：公共面移除，
     // 统一走伪 v6 NodeIndicator；recipe 空槽仅满足生成器对 Ark 视觉 part 的覆盖要求，v6 升级后连槽删除
     omit: ['itemIndicator', 'branchIndicator'],
-    collisions: [
-      {
-        interfaceName: 'NodeRenameInputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: '重命名输入框沿用原生 input 的 size 表现属性，宽度由 width 控制， machine 不消费',
-      },
-    ],
     partComments: {
       nodeProvider: '为节点子树提供节点上下文。',
     },
@@ -309,20 +248,7 @@ export const REGISTRY: PrimitiveComponent[] = [
   { name: 'card', form: 'custom', conformed: true },
   { name: 'chip', form: 'custom', conformed: true, translations: true },
   { name: 'divider', form: 'custom', conformed: true },
-  {
-    name: 'input',
-    form: 'custom',
-    conformed: true,
-    translations: true,
-    collisions: [
-      {
-        interfaceName: 'InputProps',
-        keys: ['size'],
-        resolution: 'recipe',
-        reason: 'HTML input size 是表现层属性（number），宽度由 width 控制， machine 不消费',
-      },
-    ],
-  },
+  { name: 'input', form: 'custom', conformed: true, translations: true },
   { name: 'input-group', form: 'custom', conformed: true },
   { name: 'item-content', form: 'custom', conformed: true },
   { name: 'kbd', form: 'custom', conformed: true },

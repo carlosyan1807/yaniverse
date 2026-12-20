@@ -37,6 +37,7 @@ import { resolveComponentSurface } from './lib/component-surface.ts'
 import { runIndexPipeline } from './lib/index-pipeline.ts'
 import type { TranslationsModule } from './lib/primitive-rows.ts'
 import { resolvePrimitiveRows } from './lib/primitive-rows.ts'
+import { detectRecipeCollisions } from './lib/recipe-collisions.ts'
 import { recipeNameOf } from './lib/recipe-name.ts'
 import { renderPrimitives } from './lib/render-primitives.ts'
 import { fail, ok, warn } from './lib/report.ts'
@@ -195,10 +196,22 @@ for (const name of queue) {
   }
 
   // as 类型描述 recipe 对象运行时形状：slots 是 tv 挂在 recipe 上的字段（外部事实，沿用 tv 名词）
-  const recipe = design[recipeName] as { slots?: Record<string, unknown>; variantKeys?: readonly unknown[] }
+  const recipe = design[recipeName] as { slots?: Record<string, unknown>; variantKeys?: readonly string[] }
   // interface 发射门（0044）：无 variants 的 recipe 其 VariantProps 退化为 Record<string, unknown>，
   // styled 件 props 带索引签名，interface extends 报 TS2312——这类暂留 type，variants 补齐后自动转正
-  const hasVariants = (recipe.variantKeys ?? []).length > 0
+  const variantKeys = recipe.variantKeys ?? []
+  const hasVariants = variantKeys.length > 0
+  const collisionReport = detectRecipeCollisions(arkDist, name, variantKeys)
+  if (collisionReport.blocked.length > 0) {
+    for (const collision of collisionReport.blocked) {
+      errorCount++
+      fail(
+        `${name}: recipe 轴与 ${collision.part} 宿主 props 冲突: ${collision.keys.join(', ')}（请改 recipe 轴名，或确认安全后加入 scripts/lib/recipe-collisions.ts 的集中策略）`,
+      )
+    }
+    continue
+  }
+  const arkCollisionKeys = new Map(collisionReport.allowed.map((collision) => [collision.part, collision.keys]))
   const arkExports = parseArkExports(arkDist, comp.name)
   const { keep, contextMembers, hasRootProvider, rootComponentProps, partValueNames, warnings } = classifyExports(
     comp,
@@ -320,8 +333,35 @@ for (const name of queue) {
     generic: rootGeneric,
     arkParts: new Set(visualParts),
     arkElements,
+    arkCollisionKeys,
     translationsModule,
   })
+  let collisionUnsupported = false
+  const collisionParts = new Set(arkCollisionKeys.keys())
+  for (const row of [...primitiveRows.preludeRows, ...primitiveRows.valueRows]) {
+    if (row.source.kind !== 'ark' || !collisionParts.has(row.source.part)) continue
+    const canWeave =
+      (row.role === 'part' && (row.wrapper === 'withProvider' || row.wrapper === 'withContext')) ||
+      (row.role === 'root' && row.wrapper === 'withProvider') ||
+      ((row.role === 'root' || row.role === 'rootProvider') && row.props === 'generic')
+    if (!canWeave) {
+      collisionUnsupported = true
+      errorCount++
+      fail(`${name}: ${row.source.part} 存在已放行冲突但 ${row.wrapper} 形态尚不支持自动 omitKeys`)
+    }
+  }
+  const arkRowParts = new Set<string>()
+  for (const row of [...primitiveRows.preludeRows, ...primitiveRows.valueRows]) {
+    if (row.source.kind === 'ark') arkRowParts.add(row.source.part)
+  }
+  for (const part of collisionParts) {
+    if (!arkRowParts.has(part)) {
+      collisionUnsupported = true
+      errorCount++
+      fail(`${name}: 放行冲突 ${part} 未映射到可织入 omitKeys 的渲染行`)
+    }
+  }
+  if (collisionUnsupported) continue
   const indexResult = runIndexPipeline({
     comp,
     primitives: primitiveRows,

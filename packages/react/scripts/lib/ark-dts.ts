@@ -248,14 +248,16 @@ interface ArkProgram {
 let arkProgramCache: ArkProgram | undefined
 
 function getArkProgram(arkDist: string): ArkProgram {
-  if (arkProgramCache?.arkDist === arkDist) return arkProgramCache
-  const componentsDir = path.join(arkDist, 'components')
+  const resolvedDist = fs.existsSync(arkDist) ? fs.realpathSync(arkDist) : arkDist
+  if (arkProgramCache?.arkDist === resolvedDist) return arkProgramCache
+  const componentsDir = path.join(resolvedDist, 'components')
   const rootFiles = fs
     .readdirSync(componentsDir)
     .sort()
     .flatMap((dir) => {
-      const file = path.join(componentsDir, dir, `${dir}-root.d.ts`)
-      return fs.existsSync(file) ? [file] : []
+      const rootFile = path.join(componentsDir, dir, `${dir}-root.d.ts`)
+      const namespaceFile = path.join(componentsDir, dir, `${dir}.d.ts`)
+      return [...(fs.existsSync(rootFile) ? [rootFile] : []), ...(fs.existsSync(namespaceFile) ? [namespaceFile] : [])]
     })
   const program = ts.createProgram(rootFiles, {
     module: ts.ModuleKind.ESNext,
@@ -264,7 +266,7 @@ function getArkProgram(arkDist: string): ArkProgram {
     skipLibCheck: true,
     target: ts.ScriptTarget.ESNext,
   })
-  arkProgramCache = { arkDist, program, checker: program.getTypeChecker() }
+  arkProgramCache = { arkDist: resolvedDist, program, checker: program.getTypeChecker() }
   return arkProgramCache
 }
 
@@ -329,6 +331,51 @@ export function hasRootTranslations(arkDist: string, comp: string): boolean {
   if (!rootProps) return false
   const type = checker.getDeclaredTypeOfSymbol(rootProps)
   return checker.getPropertyOfType(type, 'translations') !== undefined
+}
+
+const arkPartPropsCache = new WeakMap<ts.Program, Map<string, Map<string, ReadonlySet<string>>>>()
+
+/**
+ * Ark 命名空间值导出的宿主 props 键集：part 导出名（如 Input / RootProvider）→ props 键集。
+ *
+ * 从 `<comp>.d.ts` 命名空间导出解析组件值，取调用签名首参类型属性表（含继承的 HTMLProps）；
+ * 供冲突判定与 recipe 轴交叉检查，类型事实走 TypeScript checker。
+ */
+export function detectArkPartProps(arkDist: string, comp: string): Map<string, ReadonlySet<string>> {
+  const { arkDist: resolvedDist, program, checker } = getArkProgram(arkDist)
+  let byComponent = arkPartPropsCache.get(program)
+  if (!byComponent) {
+    byComponent = new Map()
+    arkPartPropsCache.set(program, byComponent)
+  }
+  const cached = byComponent.get(comp)
+  if (cached) return cached
+  const namespaceFile = path.join(resolvedDist, 'components', comp, `${comp}.d.ts`)
+  const sourceFile = program.getSourceFile(namespaceFile)
+  if (!sourceFile) {
+    throw new Error(`${comp}: Ark 命名空间声明未进入类型程序：${namespaceFile}`)
+  }
+  const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
+  if (!moduleSymbol) {
+    throw new Error(`${comp}: 无法解析 Ark 命名空间模块符号：${namespaceFile}`)
+  }
+  const result = new Map<string, ReadonlySet<string>>()
+  for (const symbol of checker.getExportsOfModule(moduleSymbol)) {
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    if (!(target.flags & ts.SymbolFlags.Value)) continue
+    const declaration = target.valueDeclaration ?? target.declarations?.[0]
+    if (!declaration) continue
+    const type = checker.getTypeOfSymbolAtLocation(target, declaration)
+    const signature = checker.getSignaturesOfType(type, ts.SignatureKind.Call)[0]
+    const parameter = signature?.parameters[0]
+    if (!parameter) continue
+    const propsType = checker.getTypeOfSymbolAtLocation(parameter, declaration)
+    const keys = new Set<string>()
+    for (const property of propsType.getProperties()) keys.add(property.getName())
+    result.set(symbol.name, keys)
+  }
+  byComponent.set(comp, result)
+  return result
 }
 
 /**

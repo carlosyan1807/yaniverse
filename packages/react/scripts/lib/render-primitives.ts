@@ -112,7 +112,7 @@ export function renderPrimitives(
       if (row.role === 'rootProvider') {
         expression = `withRootProvider(${sourceCode(row.source)}${row.slot ? `, { styledPart: '${row.slot}' }` : ''})`
       } else if (row.wrapper === 'withProvider') {
-        expression = `withProvider(${sourceCode(row.source)}, '${row.slot ?? 'root'}')`
+        expression = `withProvider(${sourceCode(row.source)}, '${row.slot ?? 'root'}'${omitOption(row)})`
       } else {
         expression = `withRootProvider(${sourceCode(row.source)})`
       }
