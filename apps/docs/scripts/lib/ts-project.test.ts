@@ -124,8 +124,9 @@ export const Alpha = Object.assign(Target, {})
     propsNames: ['AliasA'],
     exportName: 'Alpha',
   })
+  assert.equal(fallback.usedFallback, true)
   assert.deepEqual(
-    fallback.map((item) => item.name),
+    fallback.props.map((item) => item.name),
     ['base'],
   )
 

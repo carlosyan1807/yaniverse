@@ -8,7 +8,6 @@
 
 import type { JSONOutput } from 'typedoc'
 
-import { isHiddenProp } from '../../src/catalog/constants.ts'
 import type { ComponentProp } from '../../src/catalog/types.ts'
 import { readComment } from './comment.ts'
 import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
@@ -165,6 +164,7 @@ function collectPropGroups(
  * - 两条路径最终都经过 `finalizeComponentProps` 做结构与唯一性校验并排序；
  *   type 是展示串（两路径的 TypeScript 语法细节可不同），defaultValue 都先经
  *   `normalizeDefaultValue` 规范化。
+ * - 返回 `usedFallback` 供生成器汇总 TypeDoc→TS 回退次数。
  */
 interface ExtractPropsOptions {
   reader: TypedocReader
@@ -174,13 +174,17 @@ interface ExtractPropsOptions {
   exportName: string
 }
 
-export function extractProps(options: ExtractPropsOptions): ComponentProp[] {
+interface ExtractPropsResult {
+  props: ComponentProp[]
+  usedFallback: boolean
+}
+
+export function extractProps(options: ExtractPropsOptions): ExtractPropsResult {
   const { reader, framework, component, propsNames, exportName } = options
   try {
     const groups = collectPropGroups(reader, component, propsNames, exportName)
     const props: ComponentProp[] = []
     for (const [name, rawCandidates] of groups) {
-      if (isHiddenProp(name)) continue
       const candidates = rawCandidates.filter(
         (prop) => framework.classifySource(prop.sources?.[0]?.fileName ?? '') !== undefined,
       )
@@ -203,11 +207,17 @@ export function extractProps(options: ExtractPropsOptions): ComponentProp[] {
       })
       if (built) props.push(built)
     }
-    return finalizeComponentProps(props, `gen:docs ${component}.${exportName} props`)
+    return {
+      props: finalizeComponentProps(props, `gen:docs ${component}.${exportName} props`),
+      usedFallback: false,
+    }
   } catch (error) {
     if (!(error instanceof UnresolvedPropsError) && !(error instanceof UnresolvedReflectionError)) throw error
     try {
-      return extractTypeScriptProps(framework, component, exportName)
+      return {
+        props: extractTypeScriptProps(framework, component, exportName),
+        usedFallback: true,
+      }
     } catch (fallbackError) {
       if (fallbackError instanceof Error) {
         throw new Error(`${fallbackError.message}（TypeDoc 回退原因：${error.message}）`, { cause: error })

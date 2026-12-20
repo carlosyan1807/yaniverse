@@ -36,6 +36,8 @@ CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建�
 
 `gen:docs:check` 只做语义比较（忽略 JSON 排版差异），有差异时列出过期文件和 schema 并退出 1，不写工作区；CI 在 docs build 前会重新跑 `gen:docs`，可用该命令本地核对仓库 catalog 是否与源码同步。`gen:docs:prune` 会清理仅含 `react.json`（或空子目录）的孤儿组件目录；含手写 `overrides`/`examples` 等文件的目录只警告、不删除。
 
+`gen:docs` 结束时输出一行提取统计（components/parts/props/types、TypeDoc→TS fallback 次数、空 props part、缺 `@element`、缺 part/prop 描述；utility prop 的说明走 i18n，不计入缺描述），仅作提示，不阻断生成。
+
 `gen:timestamps` 只在本地产出 `src/catalog/timestamps.json`：按页面取 mdx、`react.json`、对应语言 `overrides.<lang>.yaml` 与 `examples/*.tsx` 的 git 最后时间（工作区有改动按当前时间），构建期只读清单，不在 CI/CF 的浅 clone 里算历史。CI 继续只跑 `gen:docs`；提交前用 `gen:docs:local` 或只跑 `gen:timestamps`。
 
 `gen:icons` 调 design 的 `extractIconRecords`（从 `@iconify/json` 取数据），传入本站清单 `DOCS_ICON_NAMES`（`scripts/generate-icons.ts` 内全名字面量，IntelliSense 可直接预览），生成 `src/components/icons/icon-set.gen.ts`（进 git），由 `src/components/icons/icon.astro` 构建期内联渲染。文档站要新图标时：在本脚本清单加一条 `'tabler:<name>'` 再跑本命令。

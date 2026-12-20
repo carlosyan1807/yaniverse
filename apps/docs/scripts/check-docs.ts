@@ -18,23 +18,30 @@ const checks = [
   createExampleTextsCheck(reactCatalog),
 ] satisfies DocsCheck[]
 
-let failed = false
-for (const check of checks) {
-  process.stdout.write(`[check-docs] ${check.name} ... `)
-  try {
-    await Promise.resolve(check.run())
-    console.log('ok')
-  } catch (error) {
-    console.log('failed')
-    failed = true
-    const message = error instanceof Error ? error.message : String(error)
-    console.error(
-      message
-        .split('\n')
-        .map((line) => `  ${line}`)
-        .join('\n'),
-    )
+async function main(): Promise<void> {
+  let failed = false
+  for (const check of checks) {
+    process.stdout.write(`[check-docs] ${check.name} ... `)
+    try {
+      await Promise.resolve(check.run())
+      console.log('ok')
+    } catch (error) {
+      console.log('failed')
+      failed = true
+      const message = error instanceof Error ? error.message : String(error)
+      console.error(
+        message
+          .split('\n')
+          .map((line) => `  ${line}`)
+          .join('\n'),
+      )
+    }
   }
+
+  if (failed) process.exitCode = 1
 }
 
-if (failed) process.exitCode = 1
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})

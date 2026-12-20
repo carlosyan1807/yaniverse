@@ -39,9 +39,10 @@ import { isDeepStrictEqual } from 'node:util'
 import { camelCase } from '@yaniverse/toolkit'
 
 import * as recipes from '../../../packages/design/src/recipes/index.ts'
+import { isUtilityProp } from '../src/catalog/constants.ts'
 import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 /** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
-import type { ComponentApi, ComponentApiPart, ComponentProp } from '../src/catalog/types.ts'
+import type { ComponentApi, ComponentApiPart } from '../src/catalog/types.ts'
 import { LOCALES } from '../src/lib/locales.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
 import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
@@ -146,15 +147,21 @@ function checkJsonFile(filePath: string, expected: unknown, problems: string[]):
   }
 }
 
-const recipeTable = recipes as unknown as Record<
-  string,
-  | {
-      slots?: Record<string, unknown>
-      variants?: Record<string, Record<string, unknown>>
-      defaultVariants?: Record<string, unknown>
-    }
-  | undefined
->
+interface RecipeLike {
+  slots?: Record<string, unknown>
+  variants?: Record<string, Record<string, unknown>>
+  defaultVariants?: Record<string, unknown>
+}
+
+function isRecipeLike(value: unknown): value is RecipeLike {
+  return (typeof value === 'object' && value !== null) || typeof value === 'function'
+}
+
+function getRecipe(recipeName: string): RecipeLike | undefined {
+  if (!Object.hasOwn(recipes, recipeName)) return undefined
+  const value: unknown = Reflect.get(recipes, recipeName)
+  return isRecipeLike(value) ? value : undefined
+}
 
 interface GenerateOptions {
   check: boolean
@@ -172,10 +179,11 @@ async function generateDocs(
 
   /** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
   const docs: { component: string; doc: ComponentApi }[] = []
+  let fallbackCount = 0
 
   for (const comp of reader.getComponents()) {
     const recipeName = `${camelCase(comp)}Recipe`
-    const recipe = recipeTable[recipeName]
+    const recipe = getRecipe(recipeName)
     const variants = recipe ? extractVariants(recipe) : []
     if (recipe) {
       const recipePath = path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`)
@@ -215,19 +223,20 @@ async function generateDocs(
 
     const parts: ComponentApiPart[] = []
     for (const part of surface.parts) {
-      const props: ComponentProp[] = extractProps({
+      const extracted = extractProps({
         reader,
         framework,
         component: comp,
         propsNames: part.propsNames,
         exportName: part.exportName,
       })
+      if (extracted.usedFallback) fallbackCount += 1
       parts.push({
         name: part.name,
         ...(part.element !== undefined ? { element: normalizeElement(part.element, comp, part.name) } : {}),
         ...(part.standalone ? { standalone: true } : {}),
         description: part.description,
-        props,
+        props: extracted.props,
       })
     }
     const types = surface.types
@@ -279,6 +288,21 @@ async function generateDocs(
     writeFileAtomic(catalog.schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
     console.log('✓ schema/components.json')
   }
+
+  const allParts = docs.flatMap(({ doc }) => doc.parts)
+  const allProps = allParts.flatMap((part) => part.props)
+  const stats = {
+    components: docs.length,
+    parts: allParts.length,
+    props: allProps.length,
+    types: docs.reduce((count, { doc }) => count + Object.keys(doc.types).length, 0),
+    fallback: fallbackCount,
+    emptyProps: allParts.filter((part) => part.props.length === 0).length,
+    missingElement: allParts.filter((part) => part.element === undefined).length,
+    missingPartDescription: allParts.filter((part) => part.description === '').length,
+    missingPropDescription: allProps.filter((prop) => prop.description === '' && !isUtilityProp(prop.name)).length,
+  }
+  console.log(`ℹ 提取统计 ${JSON.stringify(stats)}`)
 }
 
 async function main(): Promise<void> {

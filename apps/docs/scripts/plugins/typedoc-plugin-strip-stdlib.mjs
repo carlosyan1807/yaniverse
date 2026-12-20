@@ -4,8 +4,9 @@
  * typedoc 插件：在写 JSON 之前摘掉继承自标准库的成员。
  *
  * 背景：`ComponentProps<typeof X>` 会把 React 的全部 DOM 属性展开进每个 part 的接口，
- * 产物 30MB 里约 95% 是这些行，而文档站一律不展示它们（判据见 generate-docs-data.ts 的
- * isOwnApi：只认 packages/react/src、@ark-ui、@zag-js 三个来源）。
+ * 产物 30MB 里约 95% 是这些行，而文档站一律不展示它们（判据见
+ * scripts/lib/frameworks/react.ts 的 classifySource：只认 packages/react/src、
+ * @ark-ui、@zag-js 三个来源）。
  *
  * 为什么只能在插件里做：typedoc 没有成员级的过滤开关——
  *   - `--excludeInherited` 不存在；
