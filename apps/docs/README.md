@@ -9,11 +9,13 @@ Yaniverse UI 的组件文档站：每个组件的交互示例、Props/variants/d
 ```sh
 pnpm dev            # 开发服务器（localhost:4321）
 pnpm build          # 生产构建（dist/）
-pnpm gen:docs       # 重新生成组件文档数据（typedoc → 消费层 → biome 格式化）
+pnpm gen:docs       # 重新生成组件文档数据（typedoc → 消费层 → 只格式化生成的 JSON）
+pnpm gen:docs:check # 校验 catalog 是否与当前源码一致（不写文件）
+pnpm gen:docs:prune # gen:docs + 清理仅含生成物的孤儿目录
 pnpm gen:docs:local # gen:docs + gen:timestamps（本地提交前用，CI 不跑时间）
 pnpm gen:timestamps # 本地更新页面 lastUpdated 清单（需要完整 git 历史）
 pnpm gen:icons      # 重新生成 docs 站图标（docs 面全名清单）
-pnpm check:docs     # 构建前检查：Sätteri 版本单一 + i18n 清单/键/占位符一致
+pnpm check:docs     # 构建前检查：Sätteri 版本 / i18n / examples manifest / example texts
 pnpm exec astro check  # Astro 文件类型检查
 ```
 
@@ -30,6 +32,8 @@ pnpm --filter @yaniverse/react build
 CI 已按此顺序构建。`gen:docs` 同样依赖 toolkit 与 design 的构建产物（提取时读取 recipe 与类型），跑它之前要先完成上面的构建。
 
 `gen:docs` 从 `@yaniverse/react` 源码提取每个组件的 props（typedoc 中间产物在 `apps/docs/.cache/typedoc.gen.json`，不进 git）与 variants（recipe 运行时），产出 `src/catalog/react/components/<name>/react.json`。同目录下的 `overrides.<lang>.yaml` 是人工覆盖层：来自 ark 的英文注释（`asChild` 一类）、data 属性清单按 part 写在里面，以及 `examples.<示例>.<键>` 的示例注解文案（源码注释里写 `{{键}}`），运行时与 `react.json` 合并——两个文件都不被改写。YAML 头部的 `# yaml-language-server: $schema=` 让编辑器能按 `src/catalog/schema/components.json` 补全和查错。改了组件源码或新增组件后跑一次。
+
+`gen:docs:check` 只做语义比较（忽略 JSON 排版差异），有差异时列出过期文件和 schema 并退出 1，不写工作区；CI 在 docs build 前会重新跑 `gen:docs`，可用该命令本地核对仓库 catalog 是否与源码同步。`gen:docs:prune` 会清理仅含 `react.json`（或空子目录）的孤儿组件目录；含手写 `overrides`/`examples` 等文件的目录只警告、不删除。
 
 `gen:timestamps` 只在本地产出 `src/catalog/timestamps.json`：按页面取 mdx、`react.json`、对应语言 `overrides.<lang>.yaml` 与 `examples/*.tsx` 的 git 最后时间（工作区有改动按当前时间），构建期只读清单，不在 CI/CF 的浅 clone 里算历史。CI 继续只跑 `gen:docs`；提交前用 `gen:docs:local` 或只跑 `gen:timestamps`。
 

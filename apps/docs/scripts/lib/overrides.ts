@@ -2,7 +2,7 @@
  * 覆盖层（`overrides.<lang>.yaml`）的构建期校验。
  *
  * YAML 由人写、gen 不生成，所以这里是唯一的门禁：
- * - 文件名 lang 必须落在 `content/i18n/*.json` 的语言集合里（Starlight 的 BCP 47 命名）
+ * - 文件名 lang 必须落在 `locales.ts` 的 LOCALES 语言集合里（Starlight 的 BCP 47 命名）
  * - 首行 schema 指令对齐（目录搬过一次，这条路径 gen 管不着，漂了就静默失效）
  * - zod `.strict()` 卡住拼错的键名（静默忽略会渲染出空白表格）
  * - 引用完整性：`parts` / `props` / `variants` 的键必须能在 `react.json` 里找到
@@ -54,7 +54,7 @@ function buildApiIndex(docs: ComponentApi[]): Map<string, ApiIndex> {
  * 覆盖层写错键名/写错引用在构建期就该炸，而不是等页面渲染出空白。
  *
  * @param outDir `src/catalog/react/components` 的绝对路径
- * @param validLangs 合法语言后缀，来自 `content/i18n/*.json` 的文件名（Starlight 语言集合）
+ * @param validLangs 合法语言后缀，来自 `src/lib/locales.ts` 的 LOCALES（Starlight 语言集合）
  */
 export function validateOverrides(outDir: string, validLangs: string[], docs: ComponentApi[]): void {
   const failures: string[] = []
@@ -69,7 +69,7 @@ export function validateOverrides(outDir: string, validLangs: string[], docs: Co
       const where = `${REPORT_ROOT}/${comp.name}/${file}`
       const lang = file.slice('overrides.'.length, -'.yaml'.length)
       if (!langSet.has(lang)) {
-        failures.push(`${where}: 语言后缀「${lang}」不在 content/i18n 语言集合（${validLangs.join(', ')}）`)
+        failures.push(`${where}: 语言后缀「${lang}」不在 locales.ts 语言集合（${validLangs.join(', ')}）`)
       }
 
       const raw = fs.readFileSync(path.join(dir, file), 'utf-8')

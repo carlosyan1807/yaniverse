@@ -31,6 +31,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 /** design recipes 源码直读（tsx 运行，零 dist 依赖） */
 import { camelCase } from '@yaniverse/toolkit'
@@ -39,6 +40,7 @@ import * as recipes from '../../../packages/design/src/recipes/index.ts'
 import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 /** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
 import type { ComponentApi, ComponentApiPart, ComponentProp } from '../src/catalog/types.ts'
+import { LOCALES } from '../src/lib/locales.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
 import { reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
@@ -46,16 +48,19 @@ import { extractAxisTypes, extractProps } from './lib/props.ts'
 import { extractAxisDescriptions, extractVariants } from './lib/recipe.ts'
 import { createTypedocReader } from './lib/typedoc.ts'
 
+const args = new Set(process.argv.slice(2))
+const checkMode = args.has('--check')
+const pruneMode = args.has('--prune')
+if (checkMode && pruneMode) throw new Error('gen:docs 的 --check 与 --prune 不能同时使用')
+
+const DOCS_ROOT = path.resolve(import.meta.dirname, '..')
 const outDir = reactFramework.catalogDir
-fs.mkdirSync(outDir, { recursive: true })
+const schemaPath = path.join(DOCS_ROOT, 'src/catalog/schema/components.json')
+if (!checkMode) fs.mkdirSync(outDir, { recursive: true })
 const reader = createTypedocReader(reactFramework.typedocJson)
 
-/** 覆盖层语言后缀集合：`content/i18n/*.json` 的文件名即 Starlight 语言代码（BCP 47） */
-const i18nDir = path.resolve(import.meta.dirname, '../src/content/i18n')
-const validLangs = fs
-  .readdirSync(i18nDir)
-  .filter((file) => file.endsWith('.json'))
-  .map((file) => file.slice(0, -'.json'.length))
+/** 覆盖层语言后缀集合：统一来自 locales.ts，不依赖 content/i18n 目录文件名。 */
+const validLangs = Object.values(LOCALES).map((locale) => locale.lang)
 
 /**
  * `@element` 的取值格式：`none` 或裸小写标签名。
@@ -84,6 +89,65 @@ function writeFileAtomic(filePath: string, content: string): void {
   } catch (error) {
     fs.rmSync(tempPath, { force: true })
     throw error
+  }
+}
+
+interface Orphan {
+  name: string
+  dir: string
+  hasManualFiles: boolean
+}
+
+function hasManualFiles(dirPath: string): boolean {
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name === reactFramework.catalogFile) continue
+    if (entry.isDirectory() && !hasManualFiles(path.join(dirPath, entry.name))) continue
+    return true
+  }
+  return false
+}
+
+function findOrphans(expected: ReadonlySet<string>): Orphan[] {
+  if (!fs.existsSync(outDir)) return []
+  return fs
+    .readdirSync(outDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !expected.has(entry.name))
+    .map((entry) => {
+      const dir = path.join(outDir, entry.name)
+      return { name: entry.name, dir, hasManualFiles: hasManualFiles(dir) }
+    })
+    .sort((left, right) => left.name.localeCompare(right.name, 'en'))
+}
+
+function reportOrphans(orphans: readonly Orphan[], prune: boolean): void {
+  for (const orphan of orphans) {
+    if (prune && !orphan.hasManualFiles) {
+      fs.rmSync(orphan.dir, { recursive: true, force: true })
+      console.log(`✓ 清理 orphan 目录 ${orphan.name}/（仅生成物）`)
+    } else if (orphan.hasManualFiles) {
+      console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里，且含手写文件，未删除`)
+    } else {
+      console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里（仅生成物，可用 gen:docs:prune 清理）`)
+    }
+  }
+}
+
+function checkJsonFile(filePath: string, expected: unknown, problems: string[]): void {
+  const shown = path.relative(DOCS_ROOT, filePath).split(path.sep).join('/')
+  if (!fs.existsSync(filePath)) {
+    problems.push(`${shown}：文件不存在`)
+    return
+  }
+  let actual: unknown
+  try {
+    actual = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    problems.push(`${shown}：JSON 解析失败（${message}）`)
+    return
+  }
+  if (!isDeepStrictEqual(actual, expected)) {
+    problems.push(`${shown}：内容与当前源码提取结果不一致`)
   }
 }
 
@@ -171,21 +235,31 @@ validateOverrides(
   docs.map((item) => item.doc),
 )
 
-// 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
-for (const { component, doc } of docs) {
-  const compDir = path.join(outDir, component)
-  fs.mkdirSync(compDir, { recursive: true })
-  writeFileAtomic(path.join(compDir, reactFramework.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
-}
-
-// 孤儿产物：entryPoints 删了但旧目录还在。overrides/examples 是手写件，不自动删，只提示。
 const expected = new Set(docs.map((item) => item.component))
-for (const entry of fs.readdirSync(outDir, { withFileTypes: true })) {
-  if (entry.isDirectory() && !expected.has(entry.name)) {
-    console.warn(`⚠ ${entry.name}/ 不在 typedoc 组件清单里（旧产物？确认后手动删除，可能含手写 overrides/examples）`)
-  }
-}
+const orphans = findOrphans(expected)
+const schema = buildJsonSchema()
 
-const schemaPath = path.resolve(import.meta.dirname, '../src/catalog/schema/components.json')
-writeFileAtomic(schemaPath, `${JSON.stringify(buildJsonSchema(), null, 2)}\n`)
-console.log('✓ schema/components.json')
+if (checkMode) {
+  const problems: string[] = []
+  for (const { component, doc } of docs) {
+    checkJsonFile(path.join(outDir, component, reactFramework.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
+  }
+  checkJsonFile(schemaPath, JSON.parse(JSON.stringify(schema)), problems)
+  reportOrphans(orphans, false)
+  if (problems.length > 0) {
+    console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
+    for (const problem of problems) console.error(`  - ${problem}`)
+    throw new Error('gen:docs --check 失败：先运行 pnpm --filter @yaniverse/docs gen:docs 更新 catalog')
+  }
+  console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + schema）`)
+} else {
+  // 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
+  for (const { component, doc } of docs) {
+    const compDir = path.join(outDir, component)
+    fs.mkdirSync(compDir, { recursive: true })
+    writeFileAtomic(path.join(compDir, reactFramework.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
+  }
+  reportOrphans(orphans, pruneMode)
+  writeFileAtomic(schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
+  console.log('✓ schema/components.json')
+}
