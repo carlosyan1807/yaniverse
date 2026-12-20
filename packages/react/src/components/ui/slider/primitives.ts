@@ -25,7 +25,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Slider.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withProvider(Slider.Root, 'root')

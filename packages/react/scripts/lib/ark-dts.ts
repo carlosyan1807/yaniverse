@@ -106,18 +106,137 @@ export function parseArkExports(arkDist: string, comp: string): ArkExport[] {
 }
 
 /**
- * RootProvider 是否有 DOM：Ark 的 RootProvider 分两类——
- * - **有 DOM**（d.ts `extends HTMLProps<…>`，如 scroll-area / accordion / avatar 等 42 个）：
- *   渲染根元素，根即 recipe `root` 槽载体 → withRootProvider 须注入根类（`styledPart: 'root'`）；
- * - **无 DOM**（纯 service context，浮层类 dialog / drawer / menu / popover / tooltip 等 8 个）：
- *   不渲染元素，传 className 无意义 → 不注入。
+ * RefAttributes 的 DOM 元素类型名 → 默认 HTML 标签。
+ * 仅作无 HTMLProps 声明时的兜底（如 json-tree-view 的转发包装件）；歧义/未知类型直接报错。
  */
-export function hasDomRootProvider(arkDist: string, comp: string): boolean {
-  const file = path.join(arkDist, 'components', comp, `${comp}-root-provider.d.ts`)
-  if (!fs.existsSync(file)) {
-    return false
+const REF_ELEMENT_BY_TYPE: Record<string, string> = {
+  HTMLAnchorElement: 'a',
+  HTMLButtonElement: 'button',
+  HTMLDivElement: 'div',
+  HTMLFieldSetElement: 'fieldset',
+  HTMLHRElement: 'hr',
+  HTMLImageElement: 'img',
+  HTMLInputElement: 'input',
+  HTMLLIElement: 'li',
+  HTMLLabelElement: 'label',
+  HTMLLegendElement: 'legend',
+  HTMLSelectElement: 'select',
+  HTMLSpanElement: 'span',
+  HTMLTableElement: 'table',
+  HTMLTableRowElement: 'tr',
+  HTMLTextAreaElement: 'textarea',
+  HTMLUListElement: 'ul',
+  SVGCircleElement: 'circle',
+  SVGPathElement: 'path',
+  SVGSVGElement: 'svg',
+}
+
+function readPartElement(file: string, comp: string, part: string): string {
+  const sourceFile = ts.createSourceFile(
+    file,
+    fs.readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  )
+  const tags = new Set<string>()
+  const refTypes = new Set<string>()
+  const visit = (node: ts.Node) => {
+    let name: string | undefined
+    let args: readonly ts.TypeNode[] | undefined
+    if (ts.isTypeReferenceNode(node)) {
+      name = ts.isIdentifier(node.typeName) ? node.typeName.text : node.typeName.right.text
+      args = node.typeArguments
+    } else if (ts.isExpressionWithTypeArguments(node)) {
+      const expression = node.expression
+      name = ts.isIdentifier(expression)
+        ? expression.text
+        : ts.isPropertyAccessExpression(expression)
+          ? expression.name.text
+          : undefined
+      args = node.typeArguments
+    }
+    if (name !== undefined && args?.length === 1) {
+      const arg = args[0]
+      if (
+        (name === 'HTMLProps' || name === 'HTMLArkProps') &&
+        arg !== undefined &&
+        ts.isLiteralTypeNode(arg) &&
+        ts.isStringLiteral(arg.literal)
+      ) {
+        tags.add(arg.literal.text)
+      } else if (
+        name === 'RefAttributes' &&
+        arg !== undefined &&
+        ts.isTypeReferenceNode(arg) &&
+        ts.isIdentifier(arg.typeName)
+      ) {
+        refTypes.add(arg.typeName.text)
+      }
+    }
+    ts.forEachChild(node, visit)
   }
-  return /HTMLProps</.test(fs.readFileSync(file, 'utf8'))
+  visit(sourceFile)
+  if (tags.size > 1) {
+    throw new Error(`${comp}.${part}: Ark 声明出现多个 HTMLProps 元素：${[...tags].join(', ')}`)
+  }
+  const [tag] = tags
+  if (tag !== undefined) return tag
+  if (refTypes.size > 1) {
+    throw new Error(`${comp}.${part}: Ark 声明出现多个 RefAttributes 类型：${[...refTypes].join(', ')}`)
+  }
+  const [refType] = refTypes
+  if (refType === undefined) return 'none'
+  const element = REF_ELEMENT_BY_TYPE[refType]
+  if (element === undefined) {
+    throw new Error(`${comp}.${part}: 无法从 Ark 声明解析元素（RefAttributes<${refType}>）`)
+  }
+  return element
+}
+
+/**
+ * Ark 命名空间 part 元素探测：part（Ark 导出名，如 Root / Content）→ 实际输出的 HTML 标签或 none。
+ *
+ * 事实源：`<comp>.d.ts` 命名空间导出映射到对应组件 `.d.ts`，从 Props 继承链读取
+ * `HTMLProps<'tag'>` / `HTMLArkProps<'tag'>`；无 DOM 的上下文组件得 none；转发包装件
+ * 缺 HTMLProps 时回退 `RefAttributes<HTML...Element>`，解析不了即报错而非静默落 none。
+ */
+export function detectArkPartElements(arkDist: string, comp: string): Map<string, string> {
+  const namespaceFile = path.join(arkDist, 'components', comp, `${comp}.d.ts`)
+  if (!fs.existsSync(namespaceFile)) {
+    throw new Error(`${comp}: Ark 命名空间声明不存在：${namespaceFile}`)
+  }
+  const sourceFile = ts.createSourceFile(
+    namespaceFile,
+    fs.readFileSync(namespaceFile, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  )
+  const elements = new Map<string, string>()
+  for (const statement of sourceFile.statements) {
+    if (
+      !ts.isExportDeclaration(statement) ||
+      statement.isTypeOnly ||
+      !statement.moduleSpecifier ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    ) {
+      continue
+    }
+    const clause = statement.exportClause
+    if (!clause || !ts.isNamedExports(clause)) continue
+    const specifier = statement.moduleSpecifier.text
+    if (!specifier.startsWith('./') || !specifier.endsWith('.js')) continue
+    const declarationFile = path.join(path.dirname(namespaceFile), `${specifier.slice(2, -3)}.d.ts`)
+    if (!fs.existsSync(declarationFile)) {
+      throw new Error(`${comp}: Ark 声明文件不存在：${declarationFile}`)
+    }
+    for (const spec of clause.elements) {
+      if (spec.isTypeOnly) continue
+      elements.set(spec.name.text, readPartElement(declarationFile, comp, spec.name.text))
+    }
+  }
+  return elements
 }
 
 interface ArkProgram {

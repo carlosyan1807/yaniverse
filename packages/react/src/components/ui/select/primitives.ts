@@ -51,7 +51,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Select.RootProvider, { styledPart: 'root' }) as <
   T extends CollectionItem = CollectionItem,
 >(
@@ -76,7 +76,7 @@ export const ItemGroupLabel = withContext(Select.ItemGroupLabel, 'itemGroupLabel
 export const ItemIndicator = withContext(Select.ItemIndicator, 'itemIndicator')
 /** @element span */
 export const ItemText = withContext(Select.ItemText, 'itemText')
-/** @element div */
+/** @element label */
 export const Label = withContext(Select.Label, 'label')
 /** @element div */
 export const List = withContext(Select.List, 'list')

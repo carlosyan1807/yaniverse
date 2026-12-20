@@ -18,23 +18,27 @@ export function renderPrimitives(
   hasTranslations: boolean,
   hasVariants: boolean,
   intlTypeName: string | undefined,
+  replacedParts: ReadonlySet<string>,
 ) {
   const Pascal = pascalCase(comp.name)
   const { generic } = rows
   const genericParams = generic ? `<${generic.param} extends ${generic.constraint} = ${generic.defaultType}>` : ''
   const translationsModule = rows.valueRows.find((row) => row.role === 'root')?.i18n
   const lines: string[] = ['"use client"', '']
-  const emitPartComment = (part: string) => {
-    const description = comp.partComments?.[part]
-    const element = comp.partElements?.[part]
-    if (!description && !element) return
+  const omittedParts = new Set(comp.omit ?? [])
+  const emitPartComment = (row: PrimitiveRow) => {
+    if (replacedParts.has(row.part)) return
+    const description = comp.partComments?.[row.part]
+    const element = row.element
     if (!description) {
+      if (!element || omittedParts.has(row.part)) return
       lines.push(`/** @element ${element} */`)
       return
     }
+    if (!element) throw new Error(`${comp.name}: ${row.part} 缺少输出元素探测结果`)
     lines.push('/**')
     for (const line of description.split('\n')) lines.push(` * ${line}`.trimEnd())
-    lines.push(' *', ` * @element ${element ?? 'none'}`, ' */')
+    lines.push(' *', ` * @element ${element}`, ' */')
   }
   const sourceCode = (source: PrimitiveSource) => {
     if (source.kind === 'ark') return `${Pascal}.${source.part}`
@@ -86,7 +90,7 @@ export function renderPrimitives(
   if (rows.collectionKeep.length > 0 && rows.bulkArkKeep.length > 0) lines.push('')
   emitExportBlock(rows.bulkArkKeep, `@ark-ui/react/${comp.name}`)
   for (const row of rows.preludeRows) {
-    if (row.emitComment) emitPartComment(row.part)
+    if (row.emitComment) emitPartComment(row)
     lines.push(`export const ${row.exportName} = ${sourceCode(row.source)}`)
   }
   lines.push('')
@@ -138,7 +142,7 @@ export function renderPrimitives(
     ]
   }
   for (const row of rows.valueRows) {
-    if (row.emitComment) emitPartComment(row.part)
+    if (row.emitComment) emitPartComment(row)
     lines.push(...renderValueLines(row))
   }
   lines.push('')

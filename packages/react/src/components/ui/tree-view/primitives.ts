@@ -58,7 +58,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(TreeView.RootProvider, { styledPart: 'root' }) as <
   T extends TreeNode = TreeNode,
 >(

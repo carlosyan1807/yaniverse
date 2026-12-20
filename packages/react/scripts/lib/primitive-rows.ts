@@ -37,6 +37,8 @@ export interface PrimitiveRow {
   wrapper: PrimitiveWrapper
   source: PrimitiveSource
   slot?: string
+  /** 实际输出 HTML 标签（Ark 探测或自定义占位元素）；none 表示无 DOM。绑定别名行无注释，不填 */
+  element?: string
   /** withContext/withProvider 的 omitKeys 冲突裁决键集 */
   omitKeys: string[]
   /** 泛型显式 RootProps/RootProviderProps 的 Omit 键集 */
@@ -44,7 +46,7 @@ export interface PrimitiveRow {
   props: PrimitivePropsKind
   /** Root 的 withTranslations 接入信息 */
   i18n?: TranslationsModule
-  /** 是否在导出值上方发射 partComments/partElements JSDoc（绑定别名行不发射） */
+  /** 是否在导出值上方发射 partComments JSDoc（绑定别名行不发射） */
   emitComment: boolean
 }
 
@@ -72,6 +74,7 @@ export interface ResolvePrimitiveRowsInput {
   domRootProvider: boolean
   generic: RootGeneric | undefined
   arkParts: ReadonlySet<string>
+  arkElements: ReadonlyMap<string, string>
   translationsModule: TranslationsModule | undefined
 }
 
@@ -90,8 +93,16 @@ export function resolvePrimitiveRows({
   domRootProvider,
   generic,
   arkParts,
+  arkElements,
   translationsModule,
 }: ResolvePrimitiveRowsInput): PrimitiveRows {
+  const elementOfArk = (arkPart: string): string => {
+    const element = arkElements.get(arkPart)
+    if (element === undefined) {
+      throw new Error(`${comp.name}: 未探测到 Ark part ${arkPart} 的输出元素`)
+    }
+    return element
+  }
   const collisionKeys = (interfaceName: string) =>
     (comp.collisions ?? [])
       .filter((entry) => entry.resolution === 'recipe' && entry.interfaceName === interfaceName)
@@ -104,13 +115,15 @@ export function resolvePrimitiveRows({
   const preludeRows: PrimitiveRow[] = providerAliasExports.flatMap((entry) => {
     const part = providerPartKey(comp, entry.name)
     if (!part) return []
+    const source: PrimitiveSource = { kind: 'ark', part: pascalCase(part) }
     return [
       {
         role: 'providerAlias',
         part,
         exportName: entry.name,
         wrapper: 'none',
-        source: { kind: 'ark', part: pascalCase(part) },
+        source,
+        element: elementOfArk(source.part),
         omitKeys: [],
         propsOmitKeys: [],
         props: 'none',
@@ -128,6 +141,7 @@ export function resolvePrimitiveRows({
       wrapper: 'withRootProvider',
       source: { kind: 'ark', part: 'RootProvider' },
       ...(domRootProvider ? { slot: 'root' } : {}),
+      element: elementOfArk('RootProvider'),
       omitKeys: [],
       propsOmitKeys: generic ? collisionKeys('RootProviderProps') : [],
       props: generic ? 'generic' : 'inferred',
@@ -144,6 +158,7 @@ export function resolvePrimitiveRows({
     wrapper: rootWrapper,
     source: { kind: 'ark', part: 'Root' },
     ...(rootWrapper === 'withProvider' ? { slot: 'root' } : {}),
+    element: elementOfArk('Root'),
     omitKeys: [],
     propsOmitKeys: generic ? collisionKeys('RootProps') : [],
     props: generic ? 'generic' : 'inferred',
@@ -162,6 +177,7 @@ export function resolvePrimitiveRows({
         wrapper: 'withRootProvider',
         source: { kind: 'ark', part: PascalPart },
         slot: providerSlot,
+        element: elementOfArk(PascalPart),
         omitKeys: [],
         propsOmitKeys: [],
         props: 'inferred',
@@ -198,6 +214,7 @@ export function resolvePrimitiveRows({
       wrapper,
       source,
       slot: part,
+      element: source.kind === 'ark' ? elementOfArk(source.part) : source.element,
       omitKeys: collisionKeys(`${PascalPart}Props`),
       propsOmitKeys: [],
       props: 'inferred',

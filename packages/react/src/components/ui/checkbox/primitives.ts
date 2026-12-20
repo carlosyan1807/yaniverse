@@ -31,7 +31,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element label */
 export const RootProvider = withRootProvider(Checkbox.RootProvider, { styledPart: 'root' })
 export const Root = withProvider(Checkbox.Root, 'root')
 /** @element div */

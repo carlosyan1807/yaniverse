@@ -14,11 +14,12 @@ export interface ElementViolation {
 interface CheckPartElementsOptions {
   component: PrimitiveComponent
   dir: string
-  memberParts: string[]
+  memberParts?: string[]
   /** 非普通成员面的公共 part（如无槽 provider 额外件）：同样要求元素登记/校验，但不进入 part 生成循环 */
   extraParts?: string[]
-  tsxParts: Set<string>
-  requireRegistryElements: boolean
+  tsxParts?: Set<string>
+  /** 自动探测的元素表（camelCase part → 实际输出标签）；缺席视为自创件，只做 .tsx 注释扫描 */
+  elements?: ReadonlyMap<string, string>
 }
 
 const ELEMENT_PATTERN = /^(none|[a-z][a-z0-9-]*)$/
@@ -82,29 +83,18 @@ function scanTsxComments(dir: string): ElementViolation[] {
 export function checkPartElements({
   component,
   dir,
-  memberParts,
+  memberParts = [],
   extraParts = [],
-  tsxParts,
-  requireRegistryElements,
+  tsxParts = new Set(),
+  elements,
 }: CheckPartElementsOptions): ElementViolation[] {
   if (!fs.existsSync(dir)) {
     return [{ file: component.name, rule: 'element', detail: `组件目录不存在：${dir}` }]
   }
 
   const violations = scanTsxComments(dir)
-  const partElements = component.partElements ?? {}
+  if (!elements) return violations
   const partComments = component.partComments ?? {}
-
-  if (!requireRegistryElements) {
-    if (Object.keys(partElements).length > 0) {
-      violations.push({
-        file: component.name,
-        rule: 'element',
-        detail: '自写件不应使用 partElements；元素应写在 .tsx 的 @element 上',
-      })
-    }
-    return violations
-  }
 
   const validParts = new Set([...memberParts, ...extraParts])
   const publicParts = [...memberParts, ...extraParts].filter(
@@ -112,30 +102,19 @@ export function checkPartElements({
   )
 
   for (const part of publicParts) {
-    if (!tsxParts.has(part) && !partElements[part]) {
-      violations.push({ file: component.name, rule: 'element', detail: `${part}: 无独立 .tsx，缺少 partElements 登记` })
-    }
-  }
-
-  for (const [part, element] of Object.entries(partElements)) {
-    if (!validParts.has(part)) {
-      violations.push({ file: component.name, rule: 'element', detail: `partElements.${part} 不是该组件的公共 part` })
-    }
-    if (tsxParts.has(part)) {
-      violations.push({ file: component.name, rule: 'element', detail: `partElements.${part} 与独立 .tsx 重复` })
-    }
-    if (!ELEMENT_PATTERN.test(element)) {
+    if (tsxParts.has(part)) continue
+    const element = elements.get(part)
+    if (element === undefined) {
       violations.push({
         file: component.name,
         rule: 'element',
-        detail: `partElements.${part} 值不合法：${JSON.stringify(element)}`,
+        detail: `${part}: 无独立 .tsx，缺少 Ark 元素探测结果`,
       })
-    }
-    if (partComments[part] && !element) {
+    } else if (!ELEMENT_PATTERN.test(element)) {
       violations.push({
         file: component.name,
         rule: 'element',
-        detail: `partElements.${part} 缺失——有描述就必须登记元素`,
+        detail: `Ark 探测元素 ${part}=${JSON.stringify(element)} 不合法`,
       })
     }
   }
@@ -147,11 +126,11 @@ export function checkPartElements({
     if (tsxParts.has(part)) {
       violations.push({ file: component.name, rule: 'element', detail: `partComments.${part} 与独立 .tsx 重复` })
     }
-    if (!partElements[part]) {
+    if (!elements.get(part)) {
       violations.push({
         file: component.name,
         rule: 'element',
-        detail: `partComments.${part} 有描述但缺少 partElements`,
+        detail: `partComments.${part} 有描述但缺少 Ark 元素探测结果`,
       })
     }
   }

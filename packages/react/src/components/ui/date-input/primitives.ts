@@ -33,7 +33,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(DateInput.RootProvider, { styledPart: 'root' })
 export const Root = withTranslations(withProvider(DateInput.Root, 'root'), 'dateInput', dateInputTranslations)
 /** @element div */

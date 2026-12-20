@@ -29,7 +29,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(SignaturePad.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(SignaturePad.Root, 'root'), 'signaturePad', signaturePadTranslations)

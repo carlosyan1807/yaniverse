@@ -28,8 +28,8 @@ import { camelCase, pascalCase } from '@yaniverse/toolkit'
 
 import {
   classifyExports,
+  detectArkPartElements,
   detectRootGeneric,
-  hasDomRootProvider,
   hasRootTranslations,
   parseArkExports,
 } from './lib/ark-dts.ts'
@@ -307,14 +307,17 @@ for (const name of queue) {
   // 有 translations.ts 的组件仍在本模块局部 import 它作基类型（见 renderPrimitives）；
   // 未建表的组件（如 tour）同样退出 keep 面——需要时经 `RootProps['translations']` 取型。
   const publicKeep = keep.filter((e) => !(e.isType && e.name.endsWith('IntlTranslations')))
+  const arkElements = detectArkPartElements(arkDist, comp.name)
+  const rootProviderElement = arkElements.get('RootProvider')
   const primitiveRows = resolvePrimitiveRows({
     comp,
     keep: publicKeep,
     parts: memberParts,
     hasRootProvider,
-    domRootProvider: hasDomRootProvider(arkDist, comp.name),
+    domRootProvider: rootProviderElement !== undefined && rootProviderElement !== 'none',
     generic: rootGeneric,
     arkParts: new Set(visualParts),
+    arkElements,
     translationsModule,
   })
   const indexResult = runIndexPipeline({
@@ -330,7 +333,14 @@ for (const name of queue) {
     fail(message)
   }
   const files = {
-    'primitives.ts': renderPrimitives(comp, primitiveRows, hasTranslations, hasVariants, intlTypeName),
+    'primitives.ts': renderPrimitives(
+      comp,
+      primitiveRows,
+      hasTranslations,
+      hasVariants,
+      intlTypeName,
+      indexResult.replacedParts,
+    ),
     'index.ts': indexResult.content,
   }
   for (const [file, rawContent] of Object.entries(files)) {

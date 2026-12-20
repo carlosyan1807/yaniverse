@@ -1,7 +1,7 @@
 /**
  * Ark 组件公共 part 元素契约校验 —— 从 primitives 生成中拆出的独立校验步骤。
  *
- * 检查公共 part 的 @element 事实：无独立 .tsx 的 part 必须登记 partElements，
+ * 检查公共 part 的 @element 事实：无独立 .tsx 的 part 由 Ark 声明自动探测，
  * 有独立 .tsx 的 part 元素注释只写在 .tsx（注册表重复登记即硬错）。
  * 本质是「primitives 行面 + 目录文件」的联合检查，因此独立于生成管线运行。
  *
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url'
 
 import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
-import { classifyExports, parseArkExports } from './lib/ark-dts.ts'
+import { classifyExports, detectArkPartElements, parseArkExports } from './lib/ark-dts.ts'
 import { resolveComponentSurface } from './lib/component-surface.ts'
 import type { ElementViolation } from './lib/part-elements.ts'
 import { checkPartElements } from './lib/part-elements.ts'
@@ -48,6 +48,7 @@ for (const comp of targets) {
   const recipe = recipeValue as { slots?: Record<string, unknown> }
   const arkExports = parseArkExports(arkDist, comp.name)
   const { keep, hasRootProvider } = classifyExports(comp, arkExports)
+  const arkPartElements = detectArkPartElements(arkDist, comp.name)
   const arkModule = arkRequire(`@ark-ui/react/${comp.name}`) as Record<string, unknown>
   const arkNamespace = arkModule[pascalCase(comp.name)] as Record<string, unknown> | undefined
   if (!arkNamespace) {
@@ -65,13 +66,18 @@ for (const comp of targets) {
   const dir = path.join(ROOT, 'packages/react/src/components/ui', comp.name)
   const files = fs.existsSync(dir) ? fs.readdirSync(dir) : []
   const tsxParts = new Set(surface.memberParts.filter((part) => files.includes(`${comp.name}-${kebabCase(part)}.tsx`)))
+  const elements = new Map<string, string>()
+  for (const part of new Set([...surface.memberParts, ...surface.providerExtraParts])) {
+    const element = arkPartElements.get(pascalCase(part))
+    if (element !== undefined) elements.set(part, element)
+  }
   const violations = checkPartElements({
     component: comp,
     dir,
     memberParts: surface.memberParts,
     extraParts: surface.providerExtraParts,
     tsxParts,
-    requireRegistryElements: true,
+    elements,
   })
   results.push(...violations.map((violation) => ({ component: comp.name, violation })))
 }

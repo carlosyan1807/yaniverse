@@ -37,7 +37,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(TagsInput.RootProvider, { styledPart: 'root' })
 export const Root = withTranslations(withProvider(TagsInput.Root, 'root'), 'tagsInput', tagsInputTranslations)
 /** @element button */

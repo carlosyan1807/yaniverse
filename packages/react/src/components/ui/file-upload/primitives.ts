@@ -33,7 +33,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(FileUpload.RootProvider, { styledPart: 'root' })
 export const Root = withTranslations(withProvider(FileUpload.Root, 'root'), 'fileUpload', fileUploadTranslations)
 /** @element button */

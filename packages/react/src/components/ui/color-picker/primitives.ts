@@ -33,7 +33,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(ColorPicker.RootProvider, { styledPart: 'root' })
 export const Root = withProvider(ColorPicker.Root, 'root')
 /** @element div */

@@ -27,6 +27,8 @@ export interface IndexPipelineInput {
 export interface IndexPipelineResult {
   content: string
   errors: string[]
+  /** 由 `.tsx` 替换件接管的 part（primitives 侧不发射公共 JSDoc） */
+  replacedParts: ReadonlySet<string>
 }
 
 /**
@@ -42,6 +44,7 @@ export function runIndexPipeline({
   dir,
 }: IndexPipelineInput): IndexPipelineResult {
   const detected = detectComposites(comp, surface.memberParts, dir)
+  const replacedParts = new Set(Object.keys(detected.customParts))
   const errors: string[] = []
   // compositeOnly 悬空校验：无对应复合文件即硬错（index 换源引用悬空）
   for (const [part, decl] of Object.entries(comp.customParts ?? {})) {
@@ -124,7 +127,7 @@ export function runIndexPipeline({
     contextMembers,
     translationsModule,
   )
-  return { content, errors }
+  return { content, errors, replacedParts }
 }
 
 /** 约定探测：目录内 `<comp>-<part>.tsx` 替换件与 assign target（显式声明只供 element 与意图；*.legacy.tsx / stories 静默排除） */

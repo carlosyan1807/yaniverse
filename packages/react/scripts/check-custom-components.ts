@@ -58,9 +58,6 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
   for (const violation of checkPartElements({
     component: comp,
     dir,
-    memberParts: [],
-    tsxParts: new Set(),
-    requireRegistryElements: false,
   })) {
     report(violation.file, violation.rule, violation.detail)
   }

@@ -49,7 +49,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Combobox.RootProvider, { styledPart: 'root' }) as <
   T extends CollectionItem = CollectionItem,
 >(
