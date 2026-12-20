@@ -9,6 +9,7 @@ Yaniverse UI 的组件文档站：每个组件的交互示例、Props/variants/d
 ```sh
 pnpm dev            # 开发服务器（localhost:4321）
 pnpm build          # 生产构建（dist/）
+pnpm test           # scripts 单元测试（node:test）
 pnpm gen:docs       # 重新生成组件文档数据（typedoc → 消费层 → 只格式化生成的 JSON）
 pnpm gen:docs:check # 校验 catalog 是否与当前源码一致（不写文件）
 pnpm gen:docs:prune # gen:docs + 清理仅含生成物的孤儿目录

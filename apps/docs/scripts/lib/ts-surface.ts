@@ -8,8 +8,8 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
-import { createComponentProp, sortComponentProps } from './component-prop.ts'
+import type { ComponentProp, ComponentTypeDecl } from '../../src/catalog/types.ts'
+import { createComponentProp, finalizeComponentProps } from './component-prop.ts'
 import type { ComponentFramework } from './component-surface.ts'
 import { normalizeDefaultValue } from './typedoc.ts'
 
@@ -226,13 +226,12 @@ function objectAssignTarget(ctx: ModuleContext, declaration: ts.VariableDeclarat
   const init = unwrapExpression(declaration.initializer)
   if (!ts.isCallExpression(init)) return undefined
   const callee = unwrapExpression(init.expression)
-  const calleeName = ts.isIdentifier(callee)
-    ? callee.text
-    : ts.isPropertyAccessExpression(callee)
-      ? callee.name.text
-      : undefined
-  if (calleeName !== 'assign' || !init.arguments[0]) return undefined
-  return ctx.checker.getSymbolAtLocation(init.arguments[0])
+  if (!ts.isPropertyAccessExpression(callee)) return undefined
+  if (!ts.isIdentifier(callee.expression) || callee.expression.text !== 'Object') return undefined
+  if (callee.name.text !== 'assign') return undefined
+  const target = init.arguments[0]
+  if (!target) return undefined
+  return ctx.checker.getSymbolAtLocation(target)
 }
 
 /**
@@ -296,6 +295,28 @@ export function resolvePropsForExport(ctx: ModuleContext, exportName: string): P
   return resolvePropsForSymbol(ctx, exp)
 }
 
+function symbolLocation(symbol: ts.Symbol): string {
+  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
+  if (!declaration) return '(未找到声明)'
+  const sourceFile = declaration.getSourceFile()
+  const position = sourceFile.getLineAndCharacterOfPosition(declaration.getStart(sourceFile))
+  return `${sourceFile.fileName}:${position.line + 1}`
+}
+
+/** 解析失败时的候选类型清单：列出公开导出类型名与声明位置，避免只给一句“无法解析”。 */
+function describeTypeCandidates(ctx: ModuleContext): string {
+  const entries: string[] = []
+  for (const [symbol, names] of ctx.typeNamesBySym) {
+    const declaration = symbol.declarations?.find(
+      (decl) => ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl),
+    )
+    const location = declaration ? symbolLocation(symbol) : '(未找到声明)'
+    entries.push(`${names.join('/')} @ ${location}`)
+  }
+  entries.sort((left, right) => left.localeCompare(right, 'en'))
+  return entries.length > 0 ? entries.join(', ') : '无'
+}
+
 function readJsDoc(ctx: ModuleContext, symbol: ts.Symbol): JsDoc {
   const text = ts.displayPartsToString(symbol.getDocumentationComment(ctx.checker)).trim()
   const tags = new Map<string, string>()
@@ -350,6 +371,42 @@ export function readPartComment(ctx: ModuleContext, symbol: ts.Symbol): { text: 
   return element === undefined ? { text: doc.text } : { text: doc.text, element }
 }
 
+/**
+ * 公开类型源码收集契约（`react.json` 的 `types` 段）：
+ * - 范围：index.ts 的公开导出（含 re-export 别名）中的 interface/type alias，
+ *   不以来源分类过滤；index.ts 是文档面的边界。
+ * - 排除：调用方通过 `isDeferredTypeName` 排除 Context/use 家族，`partProps` 排除
+ *   各 part 的直接 props 类型符号（别名指向同一符号时一并排除）。
+ * - 键：公开导出名；`code`：声明原文，不做语法重组或重命名。
+ * - 合并声明：同一符号有多个 interface/type alias 声明时，按声明顺序用空行拼接，
+ *   不静默只取第一个。
+ * - 空声明跳过；结果按导出名 en 排序。
+ */
+export function extractTypeDeclarations(
+  ctx: ModuleContext,
+  partProps: ReadonlySet<ts.Symbol>,
+  isDeferredTypeName: (name: string) => boolean,
+): Record<string, ComponentTypeDecl> {
+  const types = new Map<string, ComponentTypeDecl>()
+  for (const exp of ctx.exports) {
+    if (isDeferredTypeName(exp.name)) continue
+    const target = resolveAlias(ctx.checker, exp)
+    if (partProps.has(target)) continue
+    if ((target.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias)) === 0) continue
+    const declarations = (target.declarations ?? []).filter(
+      (decl): decl is ts.InterfaceDeclaration | ts.TypeAliasDeclaration =>
+        ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl),
+    )
+    if (declarations.length === 0) continue
+    const code = declarations
+      .map((decl) => decl.getText(decl.getSourceFile()).trim())
+      .filter((text) => text !== '')
+      .join('\n\n')
+    if (code !== '') types.set(exp.name, { code })
+  }
+  return Object.fromEntries([...types.entries()].sort(([left], [right]) => left.localeCompare(right, 'en')))
+}
+
 /** 没有命名 props 类型时的兜底：从组件值的调用/构造签名取 props 参数类型。 */
 function signaturePropsTypes(ctx: ModuleContext, symbol: ts.Symbol): ts.Type[] | undefined {
   const target = resolveAlias(ctx.checker, symbol)
@@ -382,6 +439,62 @@ function signaturePropsTypes(ctx: ModuleContext, symbol: ts.Symbol): ts.Type[] |
   return sawSignature ? paramTypes : undefined
 }
 
+interface TsPropCandidate {
+  symbol: ts.Symbol
+  declaration: ts.Declaration
+}
+
+function isInformativeTsType(type: ts.Type): boolean {
+  if ((type.flags & (ts.TypeFlags.Never | ts.TypeFlags.Undefined)) !== 0) return false
+  if (type.isUnion()) return type.types.some((part) => isInformativeTsType(part))
+  return true
+}
+
+function collectTsPropCandidates(
+  framework: ComponentFramework,
+  ctx: ModuleContext,
+  type: ts.Type,
+  groups: Map<string, TsPropCandidate[]>,
+  seen: Set<ts.Type>,
+): void {
+  if (seen.has(type)) return
+  seen.add(type)
+  // 联合类型逐个分支收集，再按名字合并；交集直接 getPropertiesOfType 已合并。
+  if (type.isUnion()) {
+    for (const part of type.types) collectTsPropCandidates(framework, ctx, part, groups, seen)
+    return
+  }
+  for (const prop of ctx.checker.getPropertiesOfType(type)) {
+    const ownDecl = (prop.declarations ?? []).find(
+      (decl) => framework.classifySource(decl.getSourceFile().fileName) !== undefined,
+    )
+    if (!ownDecl) continue
+    const list = groups.get(prop.name) ?? []
+    list.push({ symbol: prop, declaration: ownDecl })
+    groups.set(prop.name, list)
+  }
+}
+
+function pickTsPropCandidate(ctx: ModuleContext, candidates: readonly TsPropCandidate[]): TsPropCandidate {
+  const [first, ...rest] = candidates
+  if (!first) throw new Error('gen:docs TS props 候选为空')
+  const score = (candidate: TsPropCandidate): number => {
+    const type = ctx.checker.getTypeOfSymbolAtLocation(candidate.symbol, candidate.declaration)
+    const doc = readJsDoc(ctx, candidate.symbol)
+    return (isInformativeTsType(type) ? 100 : 0) + (doc.text !== '' || doc.tags.size > 0 ? 1 : 0)
+  }
+  let best = first
+  let bestScore = score(best)
+  for (const candidate of rest) {
+    const candidateScore = score(candidate)
+    if (candidateScore > bestScore) {
+      best = candidate
+      bestScore = candidateScore
+    }
+  }
+  return best
+}
+
 /**
  * TypeScript 侧 props 兜底：typedoc 只序列化 entryPoints 导出面，部分 props 类型
  * （如 CheckboxRootProps 的 intersection）引用了未随文档序列化的本地接口/外部泛型，
@@ -402,40 +515,35 @@ export function extractTypeScriptProps(
   const propTypes = ref ? [ctx.checker.getDeclaredTypeOfSymbol(ref.sym)] : signaturePropsTypes(ctx, exp)
   if (!propTypes) {
     throw new Error(
-      `gen:docs ${component}.${exportName} 无法从 TypeScript 解析 props：既没有命名的 props 类型，也没有可用的组件签名`,
+      `gen:docs ${component}.${exportName} 无法从 TypeScript 解析 props：既没有命名的 props 类型，也没有可用的组件签名；组件声明 ${symbolLocation(exp)}；候选类型 ${describeTypeCandidates(ctx)}`,
     )
   }
+  const groups = new Map<string, TsPropCandidate[]>()
+  const seen = new Set<ts.Type>()
+  for (const type of propTypes) collectTsPropCandidates(framework, ctx, type, groups, seen)
   const props: ComponentProp[] = []
-  const handled = new Set<string>()
-  for (const type of propTypes) {
-    for (const prop of ctx.checker.getPropertiesOfType(type)) {
-      if (handled.has(prop.name)) continue
-      const ownDecl = (prop.declarations ?? []).find(
-        (decl) => framework.classifySource(decl.getSourceFile().fileName) !== undefined,
-      )
-      if (!ownDecl) continue
-      const source = ownDecl.getSourceFile().fileName
-      const origin = framework.classifySource(source)
-      if (!origin) continue
-      handled.add(prop.name)
-      const propType = ctx.checker.getTypeOfSymbolAtLocation(prop, ownDecl)
-      const doc = readJsDoc(ctx, prop)
-      const defaultRaw = tagValue(doc.tags, 'defaultValue')
-      const defaultValue = defaultRaw === undefined ? undefined : normalizeDefaultValue(defaultRaw)
-      const since = tagValue(doc.tags, 'since')
-      const deprecated = tagValue(doc.tags, 'deprecated')
-      const built = createComponentProp({
-        name: prop.name,
-        origin,
-        type: ctx.checker.typeToString(propType, ownDecl, ts.TypeFormatFlags.NoTruncation),
-        optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,
-        ...(defaultValue !== undefined ? { defaultValue } : {}),
-        description: doc.text,
-        ...(since ? { since } : {}),
-        ...(deprecated ? { deprecated } : {}),
-      })
-      if (built) props.push(built)
-    }
+  for (const [name, candidates] of groups) {
+    const chosen = pickTsPropCandidate(ctx, candidates)
+    const source = chosen.declaration.getSourceFile().fileName
+    const origin = framework.classifySource(source)
+    if (!origin) continue
+    const propType = ctx.checker.getTypeOfSymbolAtLocation(chosen.symbol, chosen.declaration)
+    const doc = readJsDoc(ctx, chosen.symbol)
+    const defaultRaw = tagValue(doc.tags, 'defaultValue')
+    const defaultValue = defaultRaw === undefined ? undefined : normalizeDefaultValue(defaultRaw)
+    const since = tagValue(doc.tags, 'since')
+    const deprecated = tagValue(doc.tags, 'deprecated')
+    const built = createComponentProp({
+      name,
+      origin,
+      type: ctx.checker.typeToString(propType, chosen.declaration, ts.TypeFormatFlags.NoTruncation),
+      optional: candidates.some((candidate) => (candidate.symbol.flags & ts.SymbolFlags.Optional) !== 0),
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
+      description: doc.text,
+      ...(since ? { since } : {}),
+      ...(deprecated ? { deprecated } : {}),
+    })
+    if (built) props.push(built)
   }
-  return sortComponentProps(props)
+  return finalizeComponentProps(props, `gen:docs ${component}.${exportName} props`)
 }

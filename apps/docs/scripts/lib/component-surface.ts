@@ -8,20 +8,19 @@
  * - 独立组件（`standalone`）= 模块顶层导出但不在主对象上的组件值；
  * - 与主组件同一引用的 `.Root` 不重复成 part，真正不同的 `.Root` 才保留为独立 part；
  * - part 注释/@element 来自组件目标声明的 JSDoc（Object.assign 沿第一个参数追到真实声明）；
- * - `types` 是其余公开导出的 interface/type alias 源码原文。
+ * - `types` 是其余公开导出的 interface/type alias 源码原文；源码收集由
+ *   `ts-surface.ts` 的 `extractTypeDeclarations` 负责，本模块只组装。
  *
  * 本模块与 `props.ts`、`ts-surface.ts` 不直接认识 React；框架专属路径、运行时守卫、
  * 来源判定由 ComponentFramework 提供（见 `frameworks/react.ts`）。
  */
 
-import ts from 'typescript'
-
 import { pascalCase } from '@yaniverse/toolkit'
 
 import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
 import type { SourceClassifier } from './component-prop.ts'
-import type { ModuleContext, PropsRef } from './ts-surface.ts'
-import { getModuleContext, readPartComment, resolveAlias, resolvePropsForExport } from './ts-surface.ts'
+import type { PropsRef } from './ts-surface.ts'
+import { extractTypeDeclarations, getModuleContext, readPartComment, resolvePropsForExport } from './ts-surface.ts'
 
 export interface SurfacePart {
   /** part 键：主组件为 PascalCase(目录名)、成员为装配键、独立组件为导出名 */
@@ -58,26 +57,6 @@ export interface ComponentFramework {
 
 const surfaceCaches = new Map<ComponentFramework, Map<string, Promise<ComponentSurface>>>()
 
-function extractTypes(
-  framework: ComponentFramework,
-  ctx: ModuleContext,
-  partProps: Set<ts.Symbol>,
-): Record<string, ComponentTypeDecl> {
-  const types = new Map<string, ComponentTypeDecl>()
-  for (const exp of ctx.exports) {
-    if (framework.isDeferredTypeName(exp.name)) continue
-    const target = resolveAlias(ctx.checker, exp)
-    if (partProps.has(target)) continue
-    if ((target.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias)) === 0) continue
-    const declaration = target.declarations?.find(
-      (decl) => ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl),
-    )
-    if (!declaration) continue
-    types.set(exp.name, { code: declaration.getText(declaration.getSourceFile()).trim() })
-  }
-  return Object.fromEntries([...types.entries()].sort(([a], [b]) => a.localeCompare(b, 'en')))
-}
-
 export function getComponentSurface(framework: ComponentFramework, component: string): Promise<ComponentSurface> {
   let cache = surfaceCaches.get(framework)
   if (!cache) {
@@ -112,7 +91,7 @@ async function buildSurface(framework: ComponentFramework, component: string): P
   }
 
   const parts: SurfacePart[] = []
-  const partProps = new Set<ts.Symbol>()
+  const partProps = new Set<PropsRef['sym']>()
   const usedValues = new Set<unknown>()
   const usedNames = new Set<string>()
 
@@ -172,5 +151,5 @@ async function buildSurface(framework: ComponentFramework, component: string): P
     addPart(name, value, { standalone: true, preferred: name })
   }
 
-  return { parts, types: extractTypes(framework, ctx, partProps) }
+  return { parts, types: extractTypeDeclarations(ctx, partProps, framework.isDeferredTypeName) }
 }

@@ -45,7 +45,7 @@ import { getComponentSurface } from './lib/component-surface.ts'
 import { reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
 import { extractAxisTypes, extractProps } from './lib/props.ts'
-import { extractAxisDescriptions, extractVariants } from './lib/recipe.ts'
+import { extractAxisDescriptions, extractVariants, formatStringLiteral } from './lib/recipe.ts'
 import { createTypedocReader } from './lib/typedoc.ts'
 
 const args = new Set(process.argv.slice(2))
@@ -169,10 +169,16 @@ for (const comp of reader.getComponents()) {
   const recipe = recipeTable[recipeName]
   const variants = recipe ? extractVariants(recipe) : []
   if (recipe) {
-    const axisDescriptions = extractAxisDescriptions(
-      path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`),
-      recipeName,
-    )
+    const recipePath = path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`)
+    let axisDescriptions: Record<string, string>
+    try {
+      axisDescriptions = extractAxisDescriptions(recipePath, recipeName)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(`gen:docs ${comp}: 读取 recipe 描述失败（${recipePath}，recipe=${recipeName}）：${message}`, {
+        cause: error,
+      })
+    }
     for (const axis of variants) {
       const description = axisDescriptions[axis.axis]
       if (description) axis.description = description
@@ -188,7 +194,8 @@ for (const comp of reader.getComponents()) {
   )
   for (const axis of variants) {
     axis.type =
-      axisTypes[axis.axis] ?? (axis.values.length > 0 ? axis.values.map((value) => `'${value}'`).join(' | ') : '')
+      axisTypes[axis.axis] ??
+      (axis.values.length > 0 ? axis.values.map((value) => formatStringLiteral(value)).join(' | ') : '')
     // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
     if (axis.type === 'boolean') {
       for (const value of ['true', 'false']) {

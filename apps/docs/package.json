@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test scripts/lib/ts-surface.test.ts",
     "gen:docs": "typedoc && tsx scripts/generate-docs-data.ts && pnpm exec biome format --write src/catalog/react/components/*/react.json src/catalog/schema/components.json",
     "gen:docs:check": "typedoc && tsx scripts/generate-docs-data.ts --check",
     "gen:docs:prune": "typedoc && tsx scripts/generate-docs-data.ts --prune && pnpm exec biome format --write src/catalog/react/components/*/react.json src/catalog/schema/components.json",

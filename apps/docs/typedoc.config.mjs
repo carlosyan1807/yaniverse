@@ -1,5 +1,7 @@
 // @ts-check
 
+import { OptionDefaults } from 'typedoc'
+
 /** @type {Partial<import('typedoc').TypeDocOptions>} */
 const config = {
   tsconfig: '../../packages/react/tsconfig.json',
@@ -23,6 +25,8 @@ const config = {
   ],
   plugin: ['./scripts/plugins/typedoc-plugin-strip-stdlib.mjs'],
   entryPointStrategy: 'resolve',
+  // @element 是项目自定义 JSDoc block tag；注册后 TypeDoc 不再把它当未知标签。
+  blockTags: [...OptionDefaults.blockTags, '@element'],
   excludePrivate: true,
   excludeProtected: true,
   excludeInternal: true,

@@ -10,7 +10,7 @@ import type { JSONOutput } from 'typedoc'
 
 import { isHiddenProp } from '../../src/catalog/constants.ts'
 import type { ComponentProp } from '../../src/catalog/types.ts'
-import { createComponentProp, sortComponentProps } from './component-prop.ts'
+import { createComponentProp, finalizeComponentProps } from './component-prop.ts'
 import type { ComponentFramework } from './component-surface.ts'
 import { extractTypeScriptProps } from './ts-surface.ts'
 import { typeToString } from './type-to-string.ts'
@@ -154,7 +154,18 @@ function collectPropGroups(
   return groups
 }
 
-/** 一个 part 的 props（不含变体轴，轴由 recipe variants 提供）。 */
+/**
+ * 一个 part 的 props（不含变体轴，轴由 recipe variants 提供）。
+ *
+ * 两条解析路径的契约：
+ * - 只有 `UnresolvedPropsError` / `UnresolvedReflectionError` 触发 TS fallback；
+ *   普通 Error 直接上抛，不把数据/程序错误伪装成解析差异。
+ * - fallback 以整个 part 为粒度，不在同一个 part 内混用 TypeDoc 与 TS 结果。
+ * - 空 props 数组是合法结果（例如 ColumnGroup），不代表解析失败。
+ * - 两条路径最终都经过 `finalizeComponentProps` 做结构与唯一性校验并排序；
+ *   type 是展示串（两路径的 TypeScript 语法细节可不同），defaultValue 都先经
+ *   `normalizeDefaultValue` 规范化。
+ */
 export interface ExtractPropsOptions {
   reader: TypedocReader
   framework: ComponentFramework
@@ -192,7 +203,7 @@ export function extractProps(options: ExtractPropsOptions): ComponentProp[] {
       })
       if (built) props.push(built)
     }
-    return sortComponentProps(props)
+    return finalizeComponentProps(props, `gen:docs ${component}.${exportName} props`)
   } catch (error) {
     if (!(error instanceof UnresolvedPropsError) && !(error instanceof UnresolvedReflectionError)) throw error
     try {
