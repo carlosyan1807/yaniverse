@@ -1,7 +1,7 @@
 /**
  * 自创组件规范检查 —— KB `components/_format` 的机械兜底。
  *
- * 范围：registry 中 `form: 'custom'` 且 `conformed` 的组件（改造一批、登记一批）。
+ * 范围：registry 中派生为 custom 的全部自创组件（不再维护 conformed 标记）。
  * 语义：登记即承诺合规——本脚本对登记组件做静态断言，违规即 exit 1；
  * 未改造存量不在范围（避免长期红灯）。
  *
@@ -13,6 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { componentFormOf } from './lib/component-form.ts'
 import { checkPartElements } from './lib/part-elements.ts'
 import { recipeNameOf } from './lib/recipe-name.ts'
 import { fail, ok } from './lib/report.ts'
@@ -108,18 +109,14 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
     }
   }
 
-  if (comp.translations) {
-    const translationsFile = files.find((f) => f.endsWith('translations.ts'))
-    if (translationsFile === undefined) {
-      report(`${comp.name}/translations.ts`, '文件约定', '声明含文案通道（translations）但缺 translations.ts')
-    } else {
-      const text = fs.readFileSync(translationsFile, 'utf8')
-      if (!/export interface \w+Translations\b/.test(text)) {
-        report(`${comp.name}/translations.ts`, 'translations 形态', '缺 `export interface CompTranslations`')
-      }
-      if (!/export const \w+Translations\b/.test(text)) {
-        report(`${comp.name}/translations.ts`, 'translations 形态', '缺缺省表导出（`export const compTranslations`）')
-      }
+  const translationsFile = files.find((f) => f.endsWith('translations.ts'))
+  if (translationsFile !== undefined) {
+    const text = fs.readFileSync(translationsFile, 'utf8')
+    if (!/export interface \w+Translations\b/.test(text)) {
+      report(`${comp.name}/translations.ts`, 'translations 形态', '缺 `export interface CompTranslations`')
+    }
+    if (!/export const \w+Translations\b/.test(text)) {
+      report(`${comp.name}/translations.ts`, 'translations 形态', '缺缺省表导出（`export const compTranslations`）')
     }
   }
 
@@ -155,7 +152,7 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
   return out
 }
 
-const targets = REGISTRY.filter((comp) => comp.form === 'custom' && comp.conformed)
+const targets = REGISTRY.filter((comp) => componentFormOf(comp.name) === 'custom')
 const violations = targets.flatMap(checkComponent)
 
 if (violations.length > 0) {

@@ -12,6 +12,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
+import { componentFormOf } from './lib/component-form.ts'
 import { detectRecipeCollisions, RECIPE_COLLISION_POLICY } from './lib/recipe-collisions.ts'
 import { recipeNameOf } from './lib/recipe-name.ts'
 import { fail, info, ok, warn } from './lib/report.ts'
@@ -35,7 +36,7 @@ const arkDist = path.join(path.dirname(arkPkgPath), 'dist')
 const collisions: CollisionRecord[] = []
 let recipeFailures = 0
 for (const comp of REGISTRY) {
-  if (comp.form !== 'ark') continue
+  if (componentFormOf(comp.name) !== 'ark') continue
   if (filters.component && !filters.component.includes(comp.name)) continue
   const recipeName = recipeNameOf(comp.name)
   const recipe = design[recipeName] as { variantKeys?: readonly string[] } | undefined

@@ -33,6 +33,7 @@ import {
   hasRootTranslations,
   parseArkExports,
 } from './lib/ark-dts.ts'
+import { componentFormOf } from './lib/component-form.ts'
 import { resolveComponentSurface } from './lib/component-surface.ts'
 import { runIndexPipeline } from './lib/index-pipeline.ts'
 import type { TranslationsModule } from './lib/primitive-rows.ts'
@@ -72,25 +73,26 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
       const entry = REGISTRY.find((c) => c.name === name)
       const recipeName = recipeNameOf(name)
       const flags = [
-        entry?.form === 'ark' ? '' : ' // ⚠️ 非 ark 形态或未注册',
+        componentFormOf(name) === 'ark' ? '' : ' // ⚠️ 非 ark 形态（撞名）',
+        entry ? '' : ' // ⚠️ 未注册',
         typeof design[recipeName] === 'function' ? '' : ' // ⚠️ design 无 recipe',
       ]
         .filter(Boolean)
         .join('')
-      console.log(`  { name: '${name}', form: 'ark' },${flags}`)
+      console.log(`  { name: '${name}' },${flags}`)
     }
     console.log(`// 仅我们有（custom 建议）: ${custom.join(', ')}`)
     console.log(`// 仅 Ark 有（未封装，接入候选）: ${unimplemented.join(', ')}`)
   }
   if (args.includes('--audit')) {
-    const clashes = intersection.filter((n) => REGISTRY.find((c) => c.name === n)?.form !== 'ark')
+    const clashes = intersection.filter((n) => componentFormOf(n) !== 'ark')
     if (clashes.length > 0) {
       warn(`撞名：Ark 组件与我们的非 ark 条目同名，需决策迁移或保持: ${clashes.join(', ')}`)
     } else {
       console.log('// 撞名检查：无')
     }
     const missingRecipes = REGISTRY.filter(
-      (c) => c.form === 'ark' && typeof design[recipeNameOf(c.name)] !== 'function',
+      (c) => componentFormOf(c.name) === 'ark' && typeof design[recipeNameOf(c.name)] !== 'function',
     )
     if (missingRecipes.length > 0) {
       warn(`ark 条目 design recipe 缺失: ${missingRecipes.map((c) => `${c.name}(${recipeNameOf(c.name)})`).join(', ')}`)
@@ -107,7 +109,7 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
   // 命中项 = 待决策（收编进 keepExtra/customParts/omit，或确认忽略）。只读不写。
   if (args.includes('--audit-exports')) {
     let gapCount = 0
-    for (const comp of REGISTRY.filter((c) => c.form === 'ark')) {
+    for (const comp of REGISTRY.filter((c) => componentFormOf(c.name) === 'ark')) {
       const arkExports = parseArkExports(arkDist, comp.name)
       const { keep, partValueNames } = classifyExports(comp, arkExports)
       for (const raw of comp.keepExtra ?? []) {
@@ -176,7 +178,8 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
   }
   process.exit(0)
 }
-const queue = targets.length > 0 ? targets : REGISTRY.filter((c) => c.form === 'ark').map((c) => c.name)
+const queue =
+  targets.length > 0 ? targets : REGISTRY.filter((c) => componentFormOf(c.name) === 'ark').map((c) => c.name)
 let diffCount = 0
 let errorCount = 0
 for (const name of queue) {
@@ -185,8 +188,9 @@ for (const name of queue) {
     fail(`${name}: 注册表无此组件`)
     continue
   }
-  if (comp.form !== 'ark') {
-    console.log(`- ${name}: form=${comp.form}，跳过生成`)
+  const form = componentFormOf(name)
+  if (form !== 'ark') {
+    console.log(`- ${name}: form=${form}，跳过生成`)
     continue
   }
   const recipeName = recipeNameOf(name)

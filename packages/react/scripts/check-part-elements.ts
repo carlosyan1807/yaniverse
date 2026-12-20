@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url'
 import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
 import { classifyExports, detectArkPartElements, parseArkExports } from './lib/ark-dts.ts'
+import { componentFormOf } from './lib/component-form.ts'
 import { resolveComponentSurface } from './lib/component-surface.ts'
 import type { ElementViolation } from './lib/part-elements.ts'
 import { checkPartElements } from './lib/part-elements.ts'
@@ -30,7 +31,7 @@ const arkRequire = createRequire(arkPkgPath)
 const designUrl = pathToFileURL(path.join(ROOT, 'packages/design/src/recipes/index.ts')).href
 const design = (await import(designUrl)) as Record<string, unknown>
 
-const targets = REGISTRY.filter((comp) => comp.form === 'ark')
+const targets = REGISTRY.filter((comp) => componentFormOf(comp.name) === 'ark')
 const results: Array<{ component: string; violation: ElementViolation }> = []
 
 for (const comp of targets) {

@@ -1,11 +1,11 @@
 /**
  * primitives 生成器组件注册表 —— 「分界文档」。
  *
- * form 语义：
+ * 组件形态不落表：按 Ark 包存在性与目录产物形态自动派生（`scripts/lib/component-form.ts`）：
  * - `ark`    —— Ark 行为组件的薄封装，primitives.ts / index.ts 由 gen-primitives.ts 生成，
  *               禁止手改（生成即覆盖，特殊逻辑一律上移复合子组件层或注册表声明）。
- * - `custom` —— 自创展示型组件（Ark 无对应物），永不生成。Ark 升级若新增同名组件，
- *               gen --audit 会报撞名，人工决策迁移或保持。
+ * - `custom` —— 自创展示型组件（Ark 无对应物），永不生成，全量纳入 check-custom-components 校验。
+ * Ark 升级新增同名组件撞上既有自创件时，`gen-primitives --audit` 报撞名，人工决策迁移或保持。
  * 口径纪律：re-export 清单由生成器按 Ark d.ts 来源文件机械分类，组件间完全一致；
  * collection 转发符号（createListCollection 等）按 Ark 官方形态随组件桶导出。
  *
@@ -18,12 +18,9 @@
  * - recipe 轴与宿主 props 冲突由类型探测自动判定；仅集中安全策略（`scripts/lib/recipe-collisions.ts`）放行的键织入 omitKeys。
  */
 
-export type ComponentForm = 'ark' | 'custom' | 'manual'
-
 export interface PrimitiveComponent {
   /** ui/ 目录名，同时是 @ark-ui/react/<name> 子路径名 */
   name: string
-  form: ComponentForm
   /** 自定义槽声明（part → 占位元素，缺省 div）：非 Ark part 的槽由 withContext(ark.<element>) 产占位件；替换件 from/name 由 `<comp>-<part>.tsx` 文件约定推导，探测命中未声明时 💡 提示。
    * `{ binding: '<槽名>' }` 形态：槽复用另一槽的绑定件（生成 `export const X = <目标槽绑定>`，无包装、无 recipe 槽要求）——用于「某槽的材料即另一槽」的复合件（如 avatar.groupCount = root）。
    * `{ compositeOnly: true }` 形态：纯复合槽（无 ark part、无样式槽，实现全在复合文件），primitives 值/类型一律不产出，index 经文件探测换源——用于 Node 式装配 helper。 */
@@ -52,44 +49,36 @@ export interface PrimitiveComponent {
   keepExtra?: string[]
   /** 本地手写件直挂进 index（toaster.tsx/复合装配附加物）：成员面/别名面/Props 面一律不进。`names` 支持 `type X` 前缀。 */
   indexExtra?: { from: string; names: string[] }[]
-  /** custom 形态专用：已按 KB `components/_format` 规范改造，纳入自创件检查脚本校验范围 */
-  conformed?: true
-  /** custom 形态专用：含文案通道，校验 `<comp>/translations.ts` 存在与导出形态 */
-  translations?: true
   /** custom 形态专用：root part 的公共面语义键名（缺省 `root`）——装配式公共面须含此键或对应长名具名件 */
   rootKey?: string
 }
 
 export const REGISTRY: PrimitiveComponent[] = [
-  { name: 'accordion', form: 'ark' },
-  { name: 'angle-slider', form: 'ark' },
+  { name: 'accordion' },
+  { name: 'angle-slider' },
   {
     name: 'avatar',
-    form: 'ark',
     customParts: { group: 'div', groupCount: { binding: 'root' } },
     providerParts: ['group'],
   },
-  { name: 'carousel', form: 'ark' },
-  { name: 'clipboard', form: 'ark' },
+  { name: 'carousel' },
+  { name: 'clipboard' },
   {
     name: 'checkbox',
-    form: 'ark',
     providerParts: ['group'],
     providerComponents: { groupProvider: 'group' },
   },
-  { name: 'collapsible', form: 'ark' },
-  { name: 'color-picker', form: 'ark', omit: ['positioner'] },
+  { name: 'collapsible' },
+  { name: 'color-picker', omit: ['positioner'] },
   {
     name: 'combobox',
-    form: 'ark',
     customParts: { empty: 'div', indicatorGroup: 'div', leading: 'div', trailing: 'div' },
     omit: ['positioner'],
   },
-  { name: 'date-input', form: 'ark' },
-  { name: 'date-picker', form: 'ark', omit: ['positioner'] },
+  { name: 'date-input' },
+  { name: 'date-picker', omit: ['positioner'] },
   {
     name: 'dialog',
-    form: 'ark',
     omit: ['positioner', 'backdrop'],
     partComments: {
       root: '提供受控状态与上下文。',
@@ -98,7 +87,6 @@ export const REGISTRY: PrimitiveComponent[] = [
   },
   {
     name: 'drawer',
-    form: 'ark',
     omit: ['positioner', 'backdrop'],
     partComments: {
       root: '提供受控状态与上下文。',
@@ -106,13 +94,12 @@ export const REGISTRY: PrimitiveComponent[] = [
       stack: '用于包裹多个抽屉根。',
     },
   },
-  { name: 'editable', form: 'ark' },
-  { name: 'field', form: 'ark', aliases: { helperText: 'HintText' } },
-  { name: 'fieldset', form: 'ark' },
-  { name: 'file-upload', form: 'ark' },
+  { name: 'editable' },
+  { name: 'field', aliases: { helperText: 'HintText' } },
+  { name: 'fieldset' },
+  { name: 'file-upload' },
   {
     name: 'floating-panel',
-    form: 'ark',
     omit: ['positioner'],
     partComments: {
       root: '提供受控状态与上下文。',
@@ -121,53 +108,47 @@ export const REGISTRY: PrimitiveComponent[] = [
   },
   {
     name: 'hover-card',
-    form: 'ark',
     omit: ['positioner'],
     partComments: {
       root: '提供受控状态与上下文。',
       rootProvider: '由外部 root 状态驱动。',
     },
   },
-  { name: 'image-cropper', form: 'ark' },
-  { name: 'json-tree-view', form: 'ark' },
-  { name: 'listbox', form: 'ark' },
-  { name: 'marquee', form: 'ark' },
+  { name: 'image-cropper' },
+  { name: 'json-tree-view' },
+  { name: 'listbox' },
+  { name: 'marquee' },
   {
     name: 'menu',
-    form: 'ark',
     customParts: { triggerItemIndicator: 'span' },
     omit: ['positioner', 'triggerItemIndicator'],
   },
-  { name: 'navigation-menu', form: 'ark', omit: ['viewportPositioner', 'viewport'] },
+  { name: 'navigation-menu', omit: ['viewportPositioner', 'viewport'] },
   {
     name: 'number-input',
-    form: 'ark',
     customParts: { leading: 'div', trailing: 'div', stepperGroup: 'div' },
   },
-  { name: 'pagination', form: 'ark' },
+  { name: 'pagination' },
   {
     name: 'password-input',
-    form: 'ark',
     customParts: { leading: 'div', trailing: 'div' },
   },
-  { name: 'pin-input', form: 'ark' },
+  { name: 'pin-input' },
   {
     name: 'popover',
-    form: 'ark',
     omit: ['positioner'],
     partComments: {
       root: '提供受控状态与上下文。',
       rootProvider: '由外部 root 状态驱动。',
     },
   },
-  { name: 'progress', form: 'ark', customParts: { circleContainer: 'div' } },
-  { name: 'qr-code', form: 'ark' },
-  { name: 'rating-group', form: 'ark' },
-  { name: 'radio-group', form: 'ark', omit: ['indicator'] },
-  { name: 'scroll-area', form: 'ark', omit: ['thumb'] },
+  { name: 'progress', customParts: { circleContainer: 'div' } },
+  { name: 'qr-code' },
+  { name: 'rating-group' },
+  { name: 'radio-group', omit: ['indicator'] },
+  { name: 'scroll-area', omit: ['thumb'] },
   {
     name: 'segment-group',
-    form: 'ark',
     // list 是自创 part（zag 无该件）：凹槽容器 + 读 machine context 盖 data-orientation，
     // 实现全在复合文件；indicator 由 List 内置输出（对齐 Tabs.List 装配），同时保留公共面
     // 供 `indicator={false}` 后自拼（asChild 换元素）；itemControl 属 radio 形态词汇、
@@ -177,23 +158,21 @@ export const REGISTRY: PrimitiveComponent[] = [
   },
   {
     name: 'select',
-    form: 'ark',
     customParts: { empty: 'div', indicatorGroup: 'div' },
     omit: ['positioner', 'hiddenSelect', 'empty'],
   },
-  { name: 'signature-pad', form: 'ark' },
-  { name: 'slider', form: 'ark' },
-  { name: 'splitter', form: 'ark', customParts: { resizeTriggerSeparator: 'div' } },
-  { name: 'steps', form: 'ark' },
-  { name: 'swap', form: 'ark' },
-  { name: 'switch', form: 'ark' },
-  { name: 'tabs', form: 'ark' },
-  { name: 'tags-input', form: 'ark' },
-  { name: 'timer', form: 'ark' },
-  { name: 'toc', form: 'ark', omit: ['indicator'] },
+  { name: 'signature-pad' },
+  { name: 'slider' },
+  { name: 'splitter', customParts: { resizeTriggerSeparator: 'div' } },
+  { name: 'steps' },
+  { name: 'swap' },
+  { name: 'switch' },
+  { name: 'tabs' },
+  { name: 'tags-input' },
+  { name: 'timer' },
+  { name: 'toc', omit: ['indicator'] },
   {
     name: 'toast',
-    form: 'ark',
     renames: { Toaster: 'ToasterPrimitive' },
     keepExtra: ['createToaster', 'type CreateToasterProps', 'type CreateToasterReturn', 'type ToastOptions'],
     // createToaster / CreateToasterReturn / ToastOptions 由 toaster.tsx 出「同名收窄版」：
@@ -209,21 +188,19 @@ export const REGISTRY: PrimitiveComponent[] = [
       { from: './toast.tsx', names: ['type ToastMeta'] },
     ],
   },
-  { name: 'toggle', form: 'ark' },
-  { name: 'toggle-group', form: 'ark' },
+  { name: 'toggle' },
+  { name: 'toggle-group' },
   {
     name: 'tooltip',
-    form: 'ark',
     customParts: { triggerWrapper: 'span' },
     omit: ['positioner', 'triggerWrapper'],
     partComments: {
       rootProvider: '由外部 root 状态驱动。',
     },
   },
-  { name: 'tour', form: 'ark', omit: ['positioner', 'backdrop', 'spotlight'] },
+  { name: 'tour', omit: ['positioner', 'backdrop', 'spotlight'] },
   {
     name: 'tree-view',
-    form: 'ark',
     // TreeViewNodeProps 双重身份：ark 侧是 zag NodeProps 别名（NodeProvider 参数），我方是 Node 复合件 Props——ark 侧让路短名，公共面保持 ark 原名
     renames: { TreeViewNodeProps: 'TreeViewRawNodeProps' },
     // node 纯复合槽：无 ark part、无 recipe 槽，实现全在 tree-view-node.tsx
@@ -240,23 +217,23 @@ export const REGISTRY: PrimitiveComponent[] = [
     },
   },
 
-  // ── custom（自创组件，永不生成）：逐批按 KB components/_format 改造，conformed 标记完成（未改造存量 14 − n 个）──
-  { name: 'badge', form: 'custom', conformed: true, rootKey: 'anchor' },
-  { name: 'breadcrumb', form: 'custom', conformed: true, translations: true },
-  { name: 'button', form: 'custom', conformed: true },
-  { name: 'callout', form: 'custom', conformed: true },
-  { name: 'card', form: 'custom', conformed: true },
-  { name: 'chip', form: 'custom', conformed: true, translations: true },
-  { name: 'divider', form: 'custom', conformed: true },
-  { name: 'input', form: 'custom', conformed: true, translations: true },
-  { name: 'input-group', form: 'custom', conformed: true },
-  { name: 'item-content', form: 'custom', conformed: true },
-  { name: 'kbd', form: 'custom', conformed: true },
-  { name: 'link', form: 'custom', conformed: true },
-  { name: 'press-effect', form: 'custom', conformed: true },
-  { name: 'skeleton', form: 'custom', conformed: true },
-  { name: 'table', form: 'custom', conformed: true, translations: true },
-  { name: 'textarea', form: 'custom', conformed: true, translations: true },
+  // ── custom（自创组件，永不生成）：全量纳入 check-custom-components 校验 ──
+  { name: 'badge', rootKey: 'anchor' },
+  { name: 'breadcrumb' },
+  { name: 'button' },
+  { name: 'callout' },
+  { name: 'card' },
+  { name: 'chip' },
+  { name: 'divider' },
+  { name: 'input' },
+  { name: 'input-group' },
+  { name: 'item-content' },
+  { name: 'kbd' },
+  { name: 'link' },
+  { name: 'press-effect' },
+  { name: 'skeleton' },
+  { name: 'table' },
+  { name: 'textarea' },
 ]
 
 /** custom 形态参考（--scaffold 输出）: alert, badge, breadcrumb, button, card, chip, divider, icon, input, item-content, json-tree-view, kbd, link, press-effect, ripple, skeleton */
