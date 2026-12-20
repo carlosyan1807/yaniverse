@@ -1,7 +1,8 @@
+import { pascalCase } from '@yaniverse/toolkit'
+
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport, RootGeneric } from './ark-dts.ts'
 import { isNonRootProviderExport, providerPartKey } from './ark-dts.ts'
-import { kebabToPascal } from './strings.ts'
 
 /**
  * 组件文案接入形态：`<comp>/translations.ts` 存在即生效（ark 封装件的 Root 注入 withTranslations）。
@@ -48,6 +49,8 @@ export interface PrimitiveRow {
 }
 
 export interface PrimitiveRows {
+  /** primitives 模块公共 re-export 清单（不含 IntlTranslations） */
+  keep: ArkExport[]
   collectionKeep: ArkExport[]
   bulkArkKeep: ArkExport[]
   /** 与 re-export 同在 StyleContext 之前的 Ark 非 Root provider 本地别名行 */
@@ -107,7 +110,7 @@ export function resolvePrimitiveRows({
         part,
         exportName: entry.name,
         wrapper: 'none',
-        source: { kind: 'ark', part: kebabToPascal(part) },
+        source: { kind: 'ark', part: pascalCase(part) },
         omitKeys: [],
         propsOmitKeys: [],
         props: 'none',
@@ -149,7 +152,7 @@ export function resolvePrimitiveRows({
   })
 
   for (const part of parts.filter((item) => item !== 'root' && item !== 'rootProvider')) {
-    const PascalPart = kebabToPascal(part)
+    const PascalPart = pascalCase(part)
     const providerSlot = comp.providerComponents?.[part]
     if (providerSlot !== undefined) {
       valueRows.push({
@@ -174,7 +177,7 @@ export function resolvePrimitiveRows({
           part,
           exportName: PascalPart,
           wrapper: 'alias',
-          source: { kind: 'local', name: kebabToPascal(customPart.binding) },
+          source: { kind: 'local', name: pascalCase(customPart.binding) },
           omitKeys: [],
           propsOmitKeys: [],
           props: 'alias',
@@ -222,6 +225,7 @@ export function resolvePrimitiveRows({
   const usesArk = valueRows.some((row) => row.source.kind === 'factory')
 
   return {
+    keep,
     collectionKeep,
     bulkArkKeep,
     preludeRows,

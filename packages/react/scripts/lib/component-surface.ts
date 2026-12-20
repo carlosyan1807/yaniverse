@@ -1,7 +1,8 @@
+import { pascalCase } from '@yaniverse/toolkit'
+
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { isNonRootProviderExport, providerPartKey } from './ark-dts.ts'
-import { kebabToPascal } from './strings.ts'
 
 /**
  * 组件公共 part 面：recipe 槽 / Ark 运行时 part / 成员面 / provider 额外件。
@@ -11,6 +12,8 @@ import { kebabToPascal } from './strings.ts'
 export interface ComponentSurface {
   /** recipe slots 键（去 base），Ark 视觉 part 的覆盖基准 */
   recipeParts: string[]
+  /** recipe.slots 原始表：index 侧空槽告警判断用 */
+  recipeSlots: Record<string, unknown>
   /** Ark 命名空间全部 part（含 Hidden*，camelCase） */
   allParts: string[]
   /** 非 Hidden* 的视觉 part（需要 recipe 槽） */
@@ -36,8 +39,9 @@ export function resolveComponentSurface({
   keep,
   hasRootProvider,
 }: ComponentSurfaceInput): ComponentSurface {
-  const PascalName = kebabToPascal(comp.name)
-  const recipeParts = Object.keys(recipe.slots ?? {}).filter((slot) => slot !== 'base')
+  const PascalName = pascalCase(comp.name)
+  const recipeSlots = recipe.slots ?? {}
+  const recipeParts = Object.keys(recipeSlots).filter((slot) => slot !== 'base')
   const allParts = Object.keys(arkNamespace)
     .filter(
       (key) =>
@@ -66,5 +70,5 @@ export function resolveComponentSurface({
         .filter((part): part is string => part !== undefined),
     ]),
   ]
-  return { recipeParts, allParts, visualParts, memberParts, providerExtraParts }
+  return { recipeParts, recipeSlots, allParts, visualParts, memberParts, providerExtraParts }
 }

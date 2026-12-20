@@ -12,12 +12,13 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { kebabCase, pascalCase } from '@yaniverse/toolkit'
+
 import { classifyExports, parseArkExports } from './lib/ark-dts.ts'
 import { resolveComponentSurface } from './lib/component-surface.ts'
 import type { ElementViolation } from './lib/part-elements.ts'
 import { checkPartElements } from './lib/part-elements.ts'
 import { fail, ok } from './lib/report.ts'
-import { camelToKebab, kebabToPascal } from './lib/strings.ts'
 import { REGISTRY } from './primitives-registry.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../..')
@@ -48,14 +49,14 @@ for (const comp of targets) {
   const arkExports = parseArkExports(arkDist, comp.name)
   const { keep, hasRootProvider } = classifyExports(comp, arkExports)
   const arkModule = arkRequire(`@ark-ui/react/${comp.name}`) as Record<string, unknown>
-  const arkNamespace = arkModule[kebabToPascal(comp.name)] as Record<string, unknown> | undefined
+  const arkNamespace = arkModule[pascalCase(comp.name)] as Record<string, unknown> | undefined
   if (!arkNamespace) {
     results.push({
       component: comp.name,
       violation: {
         file: comp.name,
         rule: 'element',
-        detail: `Ark 命名空间 ${kebabToPascal(comp.name)} 不存在`,
+        detail: `Ark 命名空间 ${pascalCase(comp.name)} 不存在`,
       },
     })
     continue
@@ -63,9 +64,7 @@ for (const comp of targets) {
   const surface = resolveComponentSurface({ comp, recipe, arkNamespace, keep, hasRootProvider })
   const dir = path.join(ROOT, 'packages/react/src/components/ui', comp.name)
   const files = fs.existsSync(dir) ? fs.readdirSync(dir) : []
-  const tsxParts = new Set(
-    surface.memberParts.filter((part) => files.includes(`${comp.name}-${camelToKebab(part)}.tsx`)),
-  )
+  const tsxParts = new Set(surface.memberParts.filter((part) => files.includes(`${comp.name}-${kebabCase(part)}.tsx`)))
   const violations = checkPartElements({
     component: comp,
     dir,

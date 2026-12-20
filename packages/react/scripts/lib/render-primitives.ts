@@ -4,11 +4,13 @@
  * 行解析（导出名 / wrapper / 来源 / 槽位 / Props 形态）由 primitive-rows.ts 完成；
  * 本模块只负责 import 面、注释与模板拼装，不再自行判定 part 的包装方式。
  */
+import { pascalCase } from '@yaniverse/toolkit'
+
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
 import type { PrimitiveRow, PrimitiveRows, PrimitiveSource, PrimitiveWrapper } from './primitive-rows.ts'
-import { byName, kebabToPascal } from './strings.ts'
+import { byName } from './sort.ts'
 
 export function renderPrimitives(
   comp: PrimitiveComponent,
@@ -17,7 +19,7 @@ export function renderPrimitives(
   hasVariants: boolean,
   intlTypeName: string | undefined,
 ) {
-  const Pascal = kebabToPascal(comp.name)
+  const Pascal = pascalCase(comp.name)
   const { generic } = rows
   const genericParams = generic ? `<${generic.param} extends ${generic.constraint} = ${generic.defaultType}>` : ''
   const translationsModule = rows.valueRows.find((row) => row.role === 'root')?.i18n

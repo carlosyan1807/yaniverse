@@ -24,21 +24,21 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { camelCase, pascalCase } from '@yaniverse/toolkit'
+
 import {
   classifyExports,
   detectRootGeneric,
   hasDomRootProvider,
   hasRootTranslations,
-  moduleExportOf,
   parseArkExports,
 } from './lib/ark-dts.ts'
 import { resolveComponentSurface } from './lib/component-surface.ts'
+import { runIndexPipeline } from './lib/index-pipeline.ts'
 import type { TranslationsModule } from './lib/primitive-rows.ts'
 import { resolvePrimitiveRows } from './lib/primitive-rows.ts'
-import { detectComposites, renderIndex } from './lib/render-index.ts'
 import { renderPrimitives } from './lib/render-primitives.ts'
-import { fail, info, ok, warn } from './lib/report.ts'
-import { kebabToCamel, kebabToPascal } from './lib/strings.ts'
+import { fail, ok, warn } from './lib/report.ts'
 import { REGISTRY } from './primitives-registry.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../..')
@@ -68,7 +68,7 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
     console.log(`// Ark 行为组件 ${ark.length} 个；双方交集（ark 形态）注册表行如下`)
     for (const name of intersection) {
       const entry = REGISTRY.find((c) => c.name === name)
-      const recipeName = entry?.recipe ?? `${kebabToPascal(name)}Recipe`
+      const recipeName = entry?.recipe ?? `${pascalCase(name)}Recipe`
       const flags = [
         entry?.form === 'ark' ? '' : ' // ⚠️ 非 ark 形态或未注册',
         entry?.recipe && typeof design[entry.recipe] === 'function' ? '' : ' // ⚠️ design 无 recipe',
@@ -114,7 +114,7 @@ if (args.includes('--scaffold') || args.includes('--audit') || args.includes('--
           keep.push({ name: mm[2], isType: Boolean(mm[1]), from: `@ark-ui/react/${comp.name}` })
         }
       }
-      const PascalName = kebabToPascal(comp.name)
+      const PascalName = pascalCase(comp.name)
       const arkModule = createRequire(arkPkgPath)(`@ark-ui/react/${comp.name}`) as Record<string, unknown>
       const arkNamespace = arkModule[PascalName] as Record<string, unknown> | undefined
       const shortParts = arkNamespace
@@ -232,7 +232,7 @@ for (const name of queue) {
   }
   // Ark 运行时事实：顶层导出（keep 对齐校验用）+ 命名空间 keys（part 包装权威源，与 d.ts 同一构建管线）。
   // part 集排除 Context/*Context（keep re-export 通道）、RootProvider/*Provider（withRootProvider 通道）、小写非组件键。
-  const PascalName = kebabToPascal(comp.name)
+  const PascalName = pascalCase(comp.name)
   const arkModule = createRequire(arkPkgPath)(`@ark-ui/react/${comp.name}`) as Record<string, unknown>
   const arkNamespace = arkModule[PascalName] as Record<string, unknown> | undefined
   if (!arkNamespace) {
@@ -251,7 +251,7 @@ for (const name of queue) {
     warn(`${name}: 运行时值导出未被分类器覆盖: ${unaccounted.join(', ')}（正则解析可能遗漏）`)
   }
   const surface = resolveComponentSurface({ comp, recipe, arkNamespace, keep, hasRootProvider })
-  const { recipeParts, allParts, visualParts, memberParts, providerExtraParts } = surface
+  const { recipeParts, visualParts, memberParts, providerExtraParts } = surface
   // 非视觉 part（Hidden* 类）：无样式需求，keep 纯转发 + renames 改名，不要求 recipe 槽
   // 视觉 part：recipe 槽必须全覆盖，缺失 = recipe 缺陷（空壳补键后重生成），错误阻断
   const missing = visualParts.filter((p) => !recipeParts.includes(p))
@@ -266,15 +266,15 @@ for (const name of queue) {
       errorCount++
       fail(`${name}: providerComponents.${part} 指向不存在的 recipe 槽 ${slot}`)
     }
-    if (!(kebabToPascal(part) in arkNamespace)) {
+    if (!(pascalCase(part) in arkNamespace)) {
       errorCount++
-      fail(`${name}: providerComponents.${part} 目标 ${PascalName}.${kebabToPascal(part)} 不在 Ark 命名空间`)
+      fail(`${name}: providerComponents.${part} 目标 ${PascalName}.${pascalCase(part)} 不在 Ark 命名空间`)
     }
   }
   for (const part of providerExtraParts) {
-    if (!(kebabToPascal(part) in arkNamespace)) {
+    if (!(pascalCase(part) in arkNamespace)) {
       errorCount++
-      fail(`${name}: provider 额外件 ${part} 目标 ${PascalName}.${kebabToPascal(part)} 不在 Ark 命名空间`)
+      fail(`${name}: provider 额外件 ${part} 目标 ${PascalName}.${pascalCase(part)} 不在 Ark 命名空间`)
     }
   }
   for (const part of Object.keys(comp.customParts ?? {})) {
@@ -285,71 +285,10 @@ for (const name of queue) {
       warn(`${name}: customParts 声明的 ${part} 不在 recipe 槽中（占位件将无样式基类）`)
     }
   }
-  const detected = detectComposites(comp, memberParts, dir)
-  // compositeOnly 悬空校验：无对应复合文件即硬错（index 换源引用悬空）
-  for (const [part, decl] of Object.entries(comp.customParts ?? {})) {
-    if (decl !== undefined && typeof decl === 'object' && !('binding' in decl) && !detected.customParts[part]) {
-      errorCount++
-      fail(`${name}: compositeOnly 槽 ${part} 无对应复合文件 ${name}-${part}.tsx`)
-    }
-  }
-  // 复合封装输出扫描：JSX 标签引用的本组件材料 ↔ omit 声明双向对照 + Hidden* 待封装信号。
-  // 扫描只校验不决策——公共面的单一数据源是注册表声明，实现源码漂移由报警暴露。
-  const compositeRefs = [
-    ...Object.values(detected.customParts),
-    ...(detected.assignTarget ? [detected.assignTarget] : []),
-  ]
-  const compositeOutputs = new Set<string>()
-  for (const ref of compositeRefs) {
-    const file = path.join(dir, ref.from.replace('./', ''))
-    if (!fs.existsSync(file)) continue
-    const src = fs.readFileSync(file, 'utf8')
-    for (const m of src.matchAll(/<([A-Z][\w$]*)/g)) compositeOutputs.add(m[1] ?? '')
-  }
-  const omittedPascal = new Set((comp.omit ?? []).map((s) => kebabToPascal(s)))
-  const materialNames = new Set<string>(visualParts.map((s) => kebabToPascal(s)))
-  const keepNames = new Set<string>()
-  for (const e of keep) {
-    if (!e.isType) {
-      materialNames.add(moduleExportOf(comp, e.name) ?? e.name)
-      keepNames.add(moduleExportOf(comp, e.name) ?? e.name)
-    }
-  }
-  const memberPascal = new Set(memberParts.map((s) => kebabToPascal(s)))
-  for (const out of compositeOutputs) {
-    // Hidden* 家族由 keyPattern 无条件排除，无需 omit；keep 材料（Provider/Context 类 infra）非视觉封装目标，
-    // 其余材料输出未声明才报警
-    if (
-      !materialNames.has(out) ||
-      memberPascal.has(out) ||
-      keepNames.has(out) ||
-      omittedPascal.has(out) ||
-      /Hidden(?:Input|Select)/.test(out)
-    )
-      continue
-    warn(`${name}: 复合封装输出 ${out} 但未排除公共面（建议注册表 omit）`)
-  }
-  // recipe 空槽 = 纯占位（只为满足「视觉 part 必须有槽」的覆盖要求），无样式即无「过度排除」可言
-  const isBlankSlot = (pascal: string) => {
-    const camel = pascal.charAt(0).toLowerCase() + pascal.slice(1)
-    const slot = (recipe.slots as Record<string, unknown> | undefined)?.[camel]
-    const text = Array.isArray(slot) ? slot.join(' ') : typeof slot === 'string' ? slot : ''
-    return text.trim() === ''
-  }
-  for (const o of omittedPascal) {
-    // RootProvider 属结构性排除（withRootProvider 通道，非复合输出），豁免输出对照
-    if (o === 'RootProvider') continue
-    if (!materialNames.has(o) || compositeOutputs.has(o) || isBlankSlot(o)) continue
-    warn(`${name}: omit 声明的 ${o} 无任何复合封装输出（疑似过度排除）`)
-  }
-  const hiddenPart = ['hiddenInput', 'hiddenSelect'].find((p) => allParts.includes(p))
-  if (hiddenPart && ![...compositeOutputs].some((n) => /Hidden(?:Input|Select)$/.test(n))) {
-    info(`${name}: ${hiddenPart} 已从公共面排除，但尚无父封装内置输出（待父封装落地）`)
-  }
   fs.mkdirSync(dir, { recursive: true })
   // 从 RootProps 类型面探测 translations 通道，不再依赖源码字面量或注册表补丁
   const hasTranslations = hasRootTranslations(arkDist, name)
-  const pascalName = kebabToPascal(name)
+  const pascalName = pascalCase(name)
   // 类型源双轨：ark 前缀化 re-export 了 IntlTranslations 就直取（不依赖 RootProps 形状）
   const intlTypeName = arkExports.some((e) => e.isType && e.name === `${pascalName}IntlTranslations`)
     ? `${pascalName}IntlTranslations`
@@ -362,7 +301,7 @@ for (const name of queue) {
     continue
   }
   const translationsModule: TranslationsModule | undefined = hasTranslationsFile
-    ? { section: kebabToCamel(name), fallback: `${kebabToCamel(name)}Translations` }
+    ? { section: camelCase(name), fallback: `${camelCase(name)}Translations` }
     : undefined
   // 命名自持：ark 前缀化的 `XxxIntlTranslations` 不进公共面（文案类型唯一出口是 `Translations`）。
   // 有 translations.ts 的组件仍在本模块局部 import 它作基类型（见 renderPrimitives）；
@@ -378,19 +317,21 @@ for (const name of queue) {
     arkParts: new Set(visualParts),
     translationsModule,
   })
+  const indexResult = runIndexPipeline({
+    comp,
+    primitives: primitiveRows,
+    surface,
+    contextMembers,
+    hasTranslations,
+    dir,
+  })
+  for (const message of indexResult.errors) {
+    errorCount++
+    fail(message)
+  }
   const files = {
     'primitives.ts': renderPrimitives(comp, primitiveRows, hasTranslations, hasVariants, intlTypeName),
-    'index.ts': renderIndex(
-      comp,
-      publicKeep,
-      visualParts,
-      hasRootProvider,
-      detected.customParts,
-      detected.assignTarget,
-      hasTranslations,
-      contextMembers,
-      translationsModule,
-    ),
+    'index.ts': indexResult.content,
   }
   for (const [file, rawContent] of Object.entries(files)) {
     const target = path.join(dir, file)

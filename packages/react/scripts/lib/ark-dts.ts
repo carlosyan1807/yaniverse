@@ -10,9 +10,10 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
+import { kebabCase, pascalCase } from '@yaniverse/toolkit'
+
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import { warn } from './report.ts'
-import { camelToKebab, kebabToPascal } from './strings.ts'
 
 export interface ArkExport {
   name: string
@@ -33,7 +34,7 @@ export function isNonRootProviderExport(entry: Pick<ArkExport, 'from'>): boolean
 
 /** Ark provider 导出名 → 公共 part key（CheckboxGroupProvider → groupProvider、TreeViewNodeProvider → nodeProvider） */
 export function providerPartKey(comp: PrimitiveComponent, arkName: string): string | undefined {
-  const Pascal = kebabToPascal(comp.name)
+  const Pascal = pascalCase(comp.name)
   if (!arkName.startsWith(Pascal) || arkName.length <= Pascal.length) return undefined
   const key = arkName.slice(Pascal.length)
   if (!/^[A-Z]/.test(key)) return undefined
@@ -53,7 +54,7 @@ export function moduleExportOf(comp: PrimitiveComponent, arkName: string): strin
     return direct
   }
   if (/Hidden(?:Input|Select)$/.test(arkName)) {
-    const Pascal = kebabToPascal(comp.name)
+    const Pascal = pascalCase(comp.name)
     if (arkName.startsWith(Pascal)) {
       return arkName.slice(Pascal.length)
     }
@@ -162,7 +163,7 @@ export function detectRootGeneric(arkDist: string, comp: string): RootGeneric | 
     true,
     ts.ScriptKind.TS,
   )
-  const Pascal = kebabToPascal(comp)
+  const Pascal = pascalCase(comp)
   for (const name of [`${Pascal}RootComponentProps`, `${Pascal}RootProps`]) {
     const declaration = source.statements.find(
       (statement): statement is ts.TypeAliasDeclaration | ts.InterfaceDeclaration =>
@@ -205,7 +206,7 @@ export function hasRootTranslations(arkDist: string, comp: string): boolean {
   if (!moduleSymbol) return false
   const rootProps = checker
     .getExportsOfModule(moduleSymbol)
-    .find((symbol) => symbol.name === `${kebabToPascal(comp)}RootProps`)
+    .find((symbol) => symbol.name === `${pascalCase(comp)}RootProps`)
   if (!rootProps) return false
   const type = checker.getDeclaredTypeOfSymbol(rootProps)
   return checker.getPropertyOfType(type, 'translations') !== undefined
@@ -226,7 +227,7 @@ export function classifyExports(comp: PrimitiveComponent, exports: ArkExport[]) 
   // providerComponents 声明的 provider 件由生成器产出（withRootProvider + 本地 Props），
   // 其 Ark 原件与 Props/BaseProps 不再进 keep，避免重名与原始基座类型外泄
   const declaredProviderFiles = new Set(
-    Object.keys(comp.providerComponents ?? {}).map((part) => `${comp.name}-${camelToKebab(part)}`),
+    Object.keys(comp.providerComponents ?? {}).map((part) => `${comp.name}-${kebabCase(part)}`),
   )
   for (const e of exports) {
     // Ark 的 *BaseProps 是上游组合基座，不属于公共面（keepExtra 仍可显式捞回）
