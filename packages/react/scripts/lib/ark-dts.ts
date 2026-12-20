@@ -10,12 +10,26 @@ import path from 'node:path'
 
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import { warn } from './report.ts'
-import { kebabToPascal } from './strings.ts'
+import { camelToKebab, kebabToPascal } from './strings.ts'
 
 export interface ArkExport {
   name: string
   isType: boolean
   from: string
+}
+
+/** 非 Root 的 Ark provider 源文件（`<comp>-<part>-provider.js`） */
+export function isNonRootProviderExport(entry: Pick<ArkExport, 'from'>): boolean {
+  return /^\.\/.+-provider\.js$/.test(entry.from) && !/-root-provider\.js$/.test(entry.from)
+}
+
+/** Ark provider 导出名 → 公共 part key（CheckboxGroupProvider → groupProvider、TreeViewNodeProvider → nodeProvider） */
+export function providerPartKey(comp: PrimitiveComponent, arkName: string): string | undefined {
+  const Pascal = kebabToPascal(comp.name)
+  if (!arkName.startsWith(Pascal) || arkName.length <= Pascal.length) return undefined
+  const key = arkName.slice(Pascal.length)
+  if (!/^[A-Z]/.test(key)) return undefined
+  return key.charAt(0).toLowerCase() + key.slice(1)
 }
 
 /**
@@ -116,13 +130,20 @@ export function hasRootTranslations(arkDist: string, comp: string): boolean {
  */
 export function classifyExports(comp: PrimitiveComponent, exports: ArkExport[]) {
   const keep: ArkExport[] = []
-  // ark Context/Provider 值（-context.js / 非 root 的 -provider.js）：keep 全名面保留不变，
+  // ark Context 值 / 未映射为生成件的非 root Provider 值：keep 全名面保留不变，
   // 同时登记为成员面 extras——dot 键位 <X.Context>/<X.NodeProvider> 由 renderIndex 消费
   const contextMembers: ArkExport[] = []
   const rootComponentProps: string[] = []
   const partValueNames: string[] = []
   const warnings: string[] = []
+  // providerComponents 声明的 provider 件由生成器产出（withRootProvider + 本地 Props），
+  // 其 Ark 原件与 Props/BaseProps 不再进 keep，避免重名与原始基座类型外泄
+  const declaredProviderFiles = new Set(
+    Object.keys(comp.providerComponents ?? {}).map((part) => `${comp.name}-${camelToKebab(part)}`),
+  )
   for (const e of exports) {
+    // Ark 的 *BaseProps 是上游组合基座，不属于公共面（keepExtra 仍可显式捞回）
+    if (e.isType && e.name.endsWith('BaseProps')) continue
     const m = e.from.match(/^\.\/(.+)\.js$/)
     if (!m || m[1] === undefined) {
       keep.push(e) // '@zag-js/*'、'../collection/index.js' 等外部来源全收
@@ -130,6 +151,11 @@ export function classifyExports(comp: PrimitiveComponent, exports: ArkExport[]) 
     }
     const file = m[1]
     const isProvider = file.endsWith('-provider') && !file.endsWith('-root-provider')
+    if (isProvider && declaredProviderFiles.has(file)) {
+      // 声明为生成件后原件退出 keep，但运行时导出仍属已分类（unaccounted 校验豁免）
+      if (!e.isType) partValueNames.push(e.name)
+      continue
+    }
     if (file.startsWith('use-') || file.endsWith('-context') || isProvider) {
       keep.push(e)
       // hooks 不进成员面：'./*-context.js' 同文件导出 Context 值与其消费 hook

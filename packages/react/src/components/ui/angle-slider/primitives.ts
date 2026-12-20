@@ -11,7 +11,6 @@ export {
   AngleSliderContext,
   type AngleSliderContextProps,
   AngleSliderHiddenInput as HiddenInput,
-  type AngleSliderHiddenInputBaseProps,
   type AngleSliderHiddenInputProps as HiddenInputProps,
   type UseAngleSliderContext,
   type UseAngleSliderProps,

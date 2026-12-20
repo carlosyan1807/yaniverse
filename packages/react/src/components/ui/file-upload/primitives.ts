@@ -20,7 +20,6 @@ export {
   type FileUploadFileRejection,
   type FileUploadFileValidateDetails,
   FileUploadHiddenInput as HiddenInput,
-  type FileUploadHiddenInputBaseProps,
   type FileUploadHiddenInputProps as HiddenInputProps,
   type UseFileUploadContext,
   type UseFileUploadProps,

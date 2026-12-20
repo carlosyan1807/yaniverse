@@ -36,6 +36,8 @@ export function renderIndex(
   // registry customParts 声明超出 Ark 成员面的自定义槽（非 part 自定义槽）：并入成员面，
   // 获得 assign 键 / 具名导出 / 扫描豁免的完整成员待遇
   memberParts.push(...Object.keys(comp.customParts ?? {}).filter((s) => !memberParts.includes(s)))
+  // providerComponents 映射的 provider 件：生成器产出后按普通 part 同等待遇（assign 键 / 具名导出）
+  memberParts.push(...Object.keys(comp.providerComponents ?? {}).filter((s) => !memberParts.includes(s)))
   // index.ts 别名覆盖（registry aliases）：显式声明的 part 换公共键名（如 helperText → HintText）；
   // 无声明时走缺省规则 Part → `${Comp}${Part}`；RootProvider 特例由具名面处理
   const partPascal = (part: string) => comp.aliases?.[part] ?? kebabToPascal(part)
@@ -218,7 +220,7 @@ export function detectComposites(
     if (!files.includes(file)) continue
     customParts[part] = { from: `./${file}`, name: kebabToPascal(`${comp.name}-${camelToKebab(part)}`) }
     // 探测兜底正常工作；显式声明是一等公民——root 换源属 assign target 探测语义，不提示
-    if (part !== 'root' && !comp.customParts?.[part]) {
+    if (part !== 'root' && !comp.customParts?.[part] && comp.providerComponents?.[part] === undefined) {
       info(`${comp.name}: ${part} 替换件由文件探测接管（${file}）`)
     }
   }

@@ -16,7 +16,6 @@ export {
   type SignaturePadDrawEndDetails,
   type SignaturePadDrawingOptions,
   SignaturePadHiddenInput as HiddenInput,
-  type SignaturePadHiddenInputBaseProps,
   type SignaturePadHiddenInputProps as HiddenInputProps,
   type UseSignaturePadContext,
   type UseSignaturePadProps,

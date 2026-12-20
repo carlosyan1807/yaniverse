@@ -13,7 +13,6 @@ export {
   PinInputContext,
   type PinInputContextProps,
   PinInputHiddenInput as HiddenInput,
-  type PinInputHiddenInputBaseProps,
   type PinInputHiddenInputProps as HiddenInputProps,
   type PinInputValueChangeDetails,
   type PinInputValueInvalidDetails,

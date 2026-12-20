@@ -13,7 +13,6 @@ export {
   RadioGroupItemContext,
   type RadioGroupItemContextProps,
   RadioGroupItemHiddenInput as ItemHiddenInput,
-  type RadioGroupItemHiddenInputBaseProps,
   type RadioGroupItemHiddenInputProps as ItemHiddenInputProps,
   type RadioGroupValueChangeDetails,
   type UseRadioGroupContext,

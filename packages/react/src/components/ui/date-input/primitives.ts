@@ -15,7 +15,6 @@ export {
   type DateInputDateValue,
   type DateInputFocusChangeDetails,
   DateInputHiddenInput as HiddenInput,
-  type DateInputHiddenInputBaseProps,
   type DateInputHiddenInputProps as HiddenInputProps,
   type DateInputPlaceholderChangeDetails,
   DateInputSegmentContext,

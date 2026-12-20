@@ -28,8 +28,10 @@ import {
   classifyExports,
   hasDomRootProvider,
   hasRootTranslations,
+  isNonRootProviderExport,
   moduleExportOf,
   parseArkExports,
+  providerPartKey,
 } from './lib/ark-dts.ts'
 import { checkPartElements } from './lib/part-elements.ts'
 import { detectComposites, renderIndex } from './lib/render-index.ts'
@@ -273,6 +275,33 @@ for (const name of queue) {
     ...visualParts.filter((s) => s !== 'root' && s !== 'rootProvider'),
   ]
   memberParts.push(...Object.keys(comp.customParts ?? {}).filter((s) => !memberParts.includes(s)))
+  memberParts.push(...Object.keys(comp.providerComponents ?? {}).filter((s) => !memberParts.includes(s)))
+  // 非普通成员面的公共 provider 额外件：providerComponents 复用的槽件 + 未声明映射的 raw provider 别名件
+  const providerExtraParts = [
+    ...new Set([
+      ...Object.keys(comp.providerComponents ?? {}),
+      ...keep
+        .filter((e) => !e.isType && isNonRootProviderExport(e))
+        .map((e) => providerPartKey(comp, e.name))
+        .filter((part): part is string => part !== undefined),
+    ]),
+  ]
+  for (const [part, slot] of Object.entries(comp.providerComponents ?? {})) {
+    if (!parts.includes(slot)) {
+      errorCount++
+      fail(`${name}: providerComponents.${part} 指向不存在的 recipe 槽 ${slot}`)
+    }
+    if (!(kebabToPascal(part) in arkNamespace)) {
+      errorCount++
+      fail(`${name}: providerComponents.${part} 目标 ${PascalName}.${kebabToPascal(part)} 不在 Ark 命名空间`)
+    }
+  }
+  for (const part of providerExtraParts) {
+    if (!(kebabToPascal(part) in arkNamespace)) {
+      errorCount++
+      fail(`${name}: provider 额外件 ${part} 目标 ${PascalName}.${kebabToPascal(part)} 不在 Ark 命名空间`)
+    }
+  }
   for (const part of Object.keys(comp.customParts ?? {})) {
     const decl = comp.customParts?.[part]
     // binding/compositeOnly 形态无独立样式（前者走绑定目标槽，后者无样式槽），豁免 recipe 槽检查
@@ -286,6 +315,7 @@ for (const name of queue) {
     component: comp,
     dir,
     memberParts,
+    extraParts: providerExtraParts,
     tsxParts: new Set(Object.keys(detected.customParts)),
     requireRegistryElements: true,
   })

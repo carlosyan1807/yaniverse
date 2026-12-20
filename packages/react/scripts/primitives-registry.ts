@@ -57,6 +57,10 @@ export interface PrimitiveComponent {
   renames?: Record<string, string>
   /** 用 withProvider 渲染的槽（容器型槽，如 checkbox 的 group——位于 Root 之外，需自建样式上下文）；缺省 withContext */
   providerParts?: string[]
+  /** 非 Root Provider 件 → 复用的 recipe 槽（part key → slot，如 groupProvider → group）：
+   * 生成 `withRootProvider(<Comp>.<Part>, { styledPart: '<slot>' })` 与标准 part 成员面（值 + Props），不新增 recipe 槽；
+   * 未声明的 provider 值保留 Ark 原件，产出带 JSDoc 的本地别名（无 DOM 用 `@element none`） */
+  providerComponents?: Record<string, string>
   /** index.ts 复合成员排除（缺省：全部 part 成员）；亦压制同名 keep 通道导出（如内部中转的 ark 原件，Hidden* 同理但走正则） */
   omit?: string[]
 
@@ -160,6 +164,7 @@ export const REGISTRY: PrimitiveComponent[] = [
     form: 'ark',
     recipe: 'checkboxRecipe',
     providerParts: ['group'],
+    providerComponents: { groupProvider: 'group' },
     partElements: {
       rootProvider: 'none',
       control: 'div',
@@ -965,6 +970,9 @@ export const REGISTRY: PrimitiveComponent[] = [
         reason: '重命名输入框沿用原生 input 的 size 表现属性，宽度由 width 控制， machine 不消费',
       },
     ],
+    partComments: {
+      nodeProvider: '为节点子树提供节点上下文。',
+    },
     partElements: {
       root: 'div',
       rootProvider: 'none',
@@ -975,6 +983,7 @@ export const REGISTRY: PrimitiveComponent[] = [
       item: 'div',
       itemText: 'span',
       label: 'h3',
+      nodeProvider: 'none',
       nodeRenameInput: 'input',
       tree: 'div',
     },

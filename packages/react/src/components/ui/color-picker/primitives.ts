@@ -15,7 +15,6 @@ export {
   type ColorPickerFocusOutsideEvent,
   type ColorPickerFormatChangeDetails,
   ColorPickerHiddenInput as HiddenInput,
-  type ColorPickerHiddenInputBaseProps,
   type ColorPickerHiddenInputProps as HiddenInputProps,
   type ColorPickerInteractOutsideEvent,
   type ColorPickerOpenChangeDetails,

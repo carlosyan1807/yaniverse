@@ -12,7 +12,6 @@ export {
   type SliderContextProps,
   type SliderFocusChangeDetails,
   SliderHiddenInput as HiddenInput,
-  type SliderHiddenInputBaseProps,
   type SliderHiddenInputProps as HiddenInputProps,
   type SliderValueChangeDetails,
   type UseSliderContext,

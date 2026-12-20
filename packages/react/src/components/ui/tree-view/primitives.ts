@@ -26,8 +26,6 @@ export {
   TreeViewNodeContext,
   type TreeViewNodeContextProps,
   type TreeViewNodeProps as TreeViewRawNodeProps,
-  TreeViewNodeProvider,
-  type TreeViewNodeProviderBaseProps,
   type TreeViewNodeProviderProps,
   type TreeViewNodeState,
   type TreeViewRenameCompleteDetails,
@@ -48,6 +46,12 @@ export {
   type TreeCollection,
   type TreeNode,
 } from '../../collection/index.ts'
+/**
+ * 为节点子树提供节点上下文。
+ *
+ * @element none
+ */
+export const TreeViewNodeProvider = TreeView.NodeProvider
 
 const { withRootProvider, withProvider, withContext, useStyleContext, usePartProps } =
   createStyleContext(treeViewRecipe)

@@ -7,7 +7,7 @@
  */
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
-import { moduleExportOf } from './ark-dts.ts'
+import { isNonRootProviderExport, moduleExportOf, providerPartKey } from './ark-dts.ts'
 import { byName, kebabToPascal } from './strings.ts'
 
 /**
@@ -39,6 +39,18 @@ export function renderPrimitives(
   const itemType = comp.collectionItem ?? 'CollectionItem'
   const lines: string[] = ['"use client"', '']
   const pascalPart = (part: string) => kebabToPascal(part)
+  const emitPartComment = (part: string) => {
+    const description = comp.partComments?.[part]
+    const element = comp.partElements?.[part]
+    if (!description && !element) return
+    if (!description) {
+      lines.push(`/** @element ${element} */`)
+      return
+    }
+    lines.push('/**')
+    for (const line of description.split('\n')) lines.push(` * ${line}`.trimEnd())
+    lines.push(' *', ` * @element ${element ?? 'none'}`, ' */')
+  }
   // 冲突裁决登记（registry 条目 collisions 字段）：resolution 'recipe' 条目驱动 omitKeys 织入
   const withCollisionKeys = (interfaceName: string): string[] =>
     (comp.collisions ?? [])
@@ -74,6 +86,7 @@ export function renderPrimitives(
   // compositeOnly 纯复合槽不产占位件，不计入 ark import 需求
   const needsArk = (s: string) => {
     if (arkParts.has(s) || s === 'root' || s === 'rootProvider') return false
+    if (comp.providerComponents?.[s] !== undefined) return false
     const decl = comp.customParts?.[s]
     return !(decl !== undefined && typeof decl === 'object' && !('binding' in decl))
   }
@@ -106,12 +119,23 @@ export function renderPrimitives(
     lines.push(`} from '${from}'`)
   }
   emitExportBlock(collectionKeep, '../../collection/index.ts')
-  if (collectionKeep.length > 0 && arkKeep.length > 0) lines.push('')
-  emitExportBlock(arkKeep, `@ark-ui/react/${comp.name}`)
+  // 未声明为生成 part 的非 Root Provider 值：从 Ark bulk re-export 摘出，改发带 JSDoc 的本地别名
+  // （typedoc 从本地声明取注释；Ark 无 @element；其 Props 类型仍随 bulk re-export 保留原名）
+  const providerAliasValues = arkKeep.filter((e) => !e.isType && isNonRootProviderExport(e))
+  const bulkArkKeep = arkKeep.filter((e) => !providerAliasValues.includes(e))
+  if (collectionKeep.length > 0 && bulkArkKeep.length > 0) lines.push('')
+  emitExportBlock(bulkArkKeep, `@ark-ui/react/${comp.name}`)
+  for (const e of providerAliasValues) {
+    const part = providerPartKey(comp, e.name)
+    if (!part) continue
+    emitPartComment(part)
+    lines.push(`export const ${e.name} = ${Pascal}.${kebabToPascal(part)}`)
+  }
   lines.push('')
   // 按需解构包装器（createStyleContext 返回序：withRootProvider → withProvider → withContext）
   const usedWrappers = new Set(['withContext'])
   if (!hasRootPart || hasRootProvider) usedWrappers.add('withRootProvider')
+  if (Object.keys(comp.providerComponents ?? {}).length > 0) usedWrappers.add('withRootProvider')
   if (hasRootPart || comp.collection) usedWrappers.add('withProvider')
   // useStyleContext / usePartProps 恒解构并导出（primitives 域内，不进 index）：扩展件与本目录替换件
   // 用它读 StyleContext；usePartProps 用于「手动消费 part 时的 classNames / styles 通道合并」
@@ -128,18 +152,6 @@ export function renderPrimitives(
   const omitKeysOption = (interfaceName: string) => {
     const keys = withCollisionKeys(interfaceName)
     return keys.length > 0 ? `, [${keys.map((key) => `'${key}'`).join(', ')}] as const` : ''
-  }
-  const emitPartComment = (part: string) => {
-    const description = comp.partComments?.[part]
-    const element = comp.partElements?.[part]
-    if (!description && !element) return
-    if (!description) {
-      lines.push(`/** @element ${element} */`)
-      return
-    }
-    lines.push('/**')
-    for (const line of description.split('\n')) lines.push(` * ${line}`.trimEnd())
-    lines.push(' *', ` * @element ${element ?? 'none'}`, ' */')
   }
   if (hasRootProvider) {
     emitPartComment('rootProvider')
@@ -179,6 +191,14 @@ export function renderPrimitives(
   }
   for (const part of parts.filter((s) => s !== 'root' && s !== 'rootProvider')) {
     const PascalPart = kebabToPascal(part)
+    const providerSlot = comp.providerComponents?.[part]
+    if (providerSlot !== undefined) {
+      emitPartComment(part)
+      lines.push(
+        `export const ${PascalPart} = withRootProvider(${Pascal}.${PascalPart}, { styledPart: '${providerSlot}' })`,
+      )
+      continue
+    }
     const customPart = comp.customParts?.[part]
     // binding 形态：槽复用另一槽的绑定件（材料即目标件，无包装；样式走目标槽，无 recipe 槽要求）
     if (customPart !== undefined && typeof customPart === 'object') {

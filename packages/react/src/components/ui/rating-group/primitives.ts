@@ -13,7 +13,6 @@ export {
   RatingGroupContext,
   type RatingGroupContextProps,
   RatingGroupHiddenInput as HiddenInput,
-  type RatingGroupHiddenInputBaseProps,
   type RatingGroupHiddenInputProps as HiddenInputProps,
   type RatingGroupHoverChangeDetails,
   RatingGroupItemContext,

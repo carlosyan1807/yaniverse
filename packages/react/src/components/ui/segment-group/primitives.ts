@@ -14,7 +14,6 @@ export {
   SegmentGroupItemContext,
   type SegmentGroupItemContextProps,
   SegmentGroupItemHiddenInput as ItemHiddenInput,
-  type SegmentGroupItemHiddenInputBaseProps,
   type SegmentGroupItemHiddenInputProps as ItemHiddenInputProps,
   type SegmentGroupValueChangeDetails,
   type UseSegmentGroupContext,

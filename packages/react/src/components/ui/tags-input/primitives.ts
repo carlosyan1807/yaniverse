@@ -14,7 +14,6 @@ export {
   type TagsInputContextProps,
   type TagsInputFocusOutsideEvent,
   TagsInputHiddenInput as HiddenInput,
-  type TagsInputHiddenInputBaseProps,
   type TagsInputHiddenInputProps as HiddenInputProps,
   type TagsInputHighlightChangeDetails,
   type TagsInputInputValueChangeDetails,

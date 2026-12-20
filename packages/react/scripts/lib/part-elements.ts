@@ -15,6 +15,8 @@ interface CheckPartElementsOptions {
   component: PrimitiveComponent
   dir: string
   memberParts: string[]
+  /** 非普通成员面的公共 part（如无槽 provider 额外件）：同样要求元素登记/校验，但不进入 part 生成循环 */
+  extraParts?: string[]
   tsxParts: Set<string>
   requireRegistryElements: boolean
 }
@@ -81,6 +83,7 @@ export function checkPartElements({
   component,
   dir,
   memberParts,
+  extraParts = [],
   tsxParts,
   requireRegistryElements,
 }: CheckPartElementsOptions): ElementViolation[] {
@@ -103,7 +106,8 @@ export function checkPartElements({
     return violations
   }
 
-  const publicParts = memberParts.filter(
+  const validParts = new Set([...memberParts, ...extraParts])
+  const publicParts = [...memberParts, ...extraParts].filter(
     (part) => !(component.omit ?? []).includes(part) && !/hidden(?:Input|Select)$/i.test(part),
   )
 
@@ -114,7 +118,7 @@ export function checkPartElements({
   }
 
   for (const [part, element] of Object.entries(partElements)) {
-    if (!memberParts.includes(part)) {
+    if (!validParts.has(part)) {
       violations.push({ file: component.name, rule: 'element', detail: `partElements.${part} 不是该组件的公共 part` })
     }
     if (tsxParts.has(part)) {
@@ -137,7 +141,7 @@ export function checkPartElements({
   }
 
   for (const part of Object.keys(partComments)) {
-    if (!memberParts.includes(part)) {
+    if (!validParts.has(part)) {
       violations.push({ file: component.name, rule: 'element', detail: `partComments.${part} 不是该组件的公共 part` })
     }
     if (tsxParts.has(part)) {

@@ -19,7 +19,6 @@ export {
   type SelectContextProps,
   type SelectFocusOutsideEvent,
   SelectHiddenSelect as HiddenSelect,
-  type SelectHiddenSelectBaseProps,
   type SelectHiddenSelectProps as HiddenSelectProps,
   type SelectHighlightChangeDetails,
   type SelectInteractOutsideEvent,

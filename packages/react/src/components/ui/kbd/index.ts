@@ -27,7 +27,7 @@ export const Kbd: KbdComponent = Object.assign(KbdTarget, {
 })
 
 export { type KbdProps } from './kbd.tsx'
-export { KbdGroup, type KbdGroupChildrenProps, type KbdGroupKeyValuesProps, type KbdGroupProps } from './kbd-group.tsx'
+export { KbdGroup, type KbdGroupProps } from './kbd-group.tsx'
 export { KbdRoot, type KbdRootProps } from './kbd-root.tsx'
 export { KbdSeparator, type KbdSeparatorProps } from './kbd-separator.tsx'
 export { type KbdKeyDefinition, type KbdKeyName, type KbdKeyValue } from './keys.ts'
