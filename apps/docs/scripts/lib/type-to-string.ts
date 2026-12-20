@@ -2,11 +2,12 @@
  * typedoc type AST → 展示串。
  *
  * 单独成文件，是因为它是**唯一一处「输入 AST、输出给人看的字符串」**的纯函数族：
- * 不碰文件系统、不读 comment、不依赖任何组件知识，喂 TdType 就给 `string`。
+ * 不碰文件系统、不读 comment、不依赖任何组件知识，喂 typedoc type AST 就给 `string`。
  * 导航逻辑（找接口、排顺序）留在 `typedoc.ts`，两者互不引用。
  */
 
-import type { TdType } from './typedoc.ts'
+import type { JSONOutput } from 'typedoc'
+
 import { refName } from './typedoc.ts'
 
 /**
@@ -18,7 +19,7 @@ import { refName } from './typedoc.ts'
  *
  * 未覆盖形态 fallback 'object'，语料里出现会打一行 stderr 便于 P1 补形态。
  */
-export function typeToString(type: TdType | undefined): string {
+export function typeToString(type: JSONOutput.SomeType | undefined): string {
   if (!type) return 'unknown'
   let str: string
   switch (type.type) {
@@ -49,7 +50,7 @@ export function typeToString(type: TdType | undefined): string {
       const args = type.typeArguments ?? []
       // 实参全是未解析的类型参数（zag 的 `ValueChangeDetails<T>`）时省略尖括号：
       // 展示 `ValueChangeDetails<T>` 对读者没有信息量，而 `T` 也无法推断
-      const resolved = args.filter((arg) => !arg.refersToTypeParameter)
+      const resolved = args.filter((arg) => !(arg.type === 'reference' && arg.refersToTypeParameter))
       str =
         args.length === 0 || resolved.length === 0
           ? name
@@ -58,7 +59,7 @@ export function typeToString(type: TdType | undefined): string {
     }
     case 'typeOperator':
       // 形如 readonly T[] / keyof T——保留 operator 前缀
-      str = `${type.operator ?? ''} ${type.target ? typeToString(type.target as TdType) : 'unknown'}`.trim()
+      str = `${type.operator ?? ''} ${type.target ? typeToString(type.target) : 'unknown'}`.trim()
       break
     case 'reflection': {
       // 函数形态优先：zag 的 onStatusChange / onValueChange 等事件回调整段都在 signatures 里，
