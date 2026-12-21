@@ -35,10 +35,10 @@ export interface ExampleEntry {
 }
 
 /** 扫描配置根下的 `<component>/examples/*.tsx`；空文件/纯空白文件先忽略，同名按根顺序先到先得。 */
-export function scanExamples(): ExampleEntry[] {
+export function scanExamples(roots: readonly ExampleRoot[] = EXAMPLE_ROOTS): ExampleEntry[] {
   const entries = new Map<string, ExampleEntry>()
 
-  for (const root of EXAMPLE_ROOTS) {
+  for (const root of roots) {
     for (const componentDir of readdirSync(root.directory, { withFileTypes: true })) {
       if (!componentDir.isDirectory()) continue
 

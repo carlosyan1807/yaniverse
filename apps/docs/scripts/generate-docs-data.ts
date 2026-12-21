@@ -1,58 +1,61 @@
 /**
  * docs 组件数据生成器（typedoc 消费层）：组件页的 JSON 数据源。
  *
- * 组件清单单一事实源 = typedoc.json 的 entryPoints（每组件一个 index.ts）。
- * 本脚本从这里推导要产 catalog 的组件：entry 路径取 components/ui/<name>/index.ts
- * 的目录段，与 react 包 primitives-registry 对齐拿 recipe；接口面不手工列——
- * typedoc.gen.json 模块内 kind=256 且名字以组件前缀开头的 *Props 全收，
- * hand-written 组装体名（如 AvatarProps，仅当 RootProps 同在时视为别名）与
- * Context/Translations/Details/Use* 等非部件面自动排除。
+ * 组件清单单一事实源 = typedoc 产物根模块（typedoc.config.mjs 的 entryPoints；
+ * 每组件一个 index.ts）。part 归属不靠接口名前缀猜：`component-surface.ts` 用运行时
+ * 导出结构 + TypeScript props 符号解析公开面，typedoc 只负责接口内 prop 类型/注释。
  *
  * 提取维度与来源：
  * - variants：design recipe 源码运行时读取（recipe.variants / defaultVariants）；
+ *   recipe 按 design 导出约定 `camelCase(组件名)Recipe` 查找，是可选项——工具型组件
+ *   （portal 等）没有 recipe，variants 落空数组，文档面不以 primitives-registry 为准。
  *   轴的展示类型从 typedoc 的轴成员取（`boolean` / 字面量联合），轴描述走同一
  *   源码文件的 JSDoc（extend 链递归，共享基座上的注释也能带出来）。缺失时落空串。
- * - parts：接口序（`assignOrderedInterfaces` 的运行时装配序），一个接口一个 part；
- *   part 名 = 接口名剥组件前缀与 Props 后缀（ButtonProps → Root）
+ * - parts：index.ts 公开面（运行时引用 + TS props 符号）；主组件一条、Object.assign
+ *   成员组件各一条，真正不同的 .Root 保留、同引用 Root 合并在主组件里；独立组件 standalone
+ * - types：其余公开导出的 interface/type alias 源码原文（排除 part 直接 props 类型与
+ *   Context/use 家族；供 UI 类型链接/tooltip 直接展示，不重组代码）
  * - props：typedoc 全量 reflection JSON（`pnpm exec typedoc` 先产 typedoc.gen.json），
  *   本脚本只做薄消费：类型串拼装 + 按声明文件路径过滤掉 DOM/React 原生面。
  *   变体轴不落 props——轴的事实只在 variants 段，props 表由渲染层合成。
  * - 手写面（data-* 说明、zh 文案覆盖）不进 gen：overrides.<lang>.yaml 同目录手工维护，
  *   本脚本只做一次校验并在写错/引用不存在时报错退出。
  *
- * 各段实现拆在 `scripts/lib/`：`typedoc.ts` 导航、`type-to-string.ts` 类型渲染、
- * `recipe.ts` 轴、`parts.ts` part 注释、`props.ts` props、`overrides.ts` 覆盖层校验。
+ * 各段实现拆在 `scripts/lib/`：`component-surface.ts` 公开面组装、`ts-project.ts` TS 符号与
+ * 源码解析、`ts-fallback.ts` props 兜底、`typedoc.ts` 反射导航、`comment.ts` 注释解码、
+ * `type-to-string.ts` 类型渲染、`recipe.ts` 轴、`props.ts` props、`prop-model.ts` prop 契约、
+ * `overrides.ts` 覆盖层校验；框架路径/守卫在 `frameworks/react.ts`，共享类型在 `types.ts`。
  *
  * 前置：pnpm --filter @yaniverse/docs exec typedoc（产 .cache/typedoc.gen.json）
- * 用法：pnpm --filter @yaniverse/docs run gen:docs（= typedoc && tsx scripts/generate-docs-data.ts）
+ * 用法：pnpm --filter @yaniverse/docs run gen:docs（= typedoc && tsx scripts/generate-docs-data.ts）；
+ *        --check 只校验不写盘，--prune 清理仅含生成物的 orphan 目录。
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 /** design recipes 源码直读（tsx 运行，零 dist 依赖） */
+import { camelCase } from '@yaniverse/toolkit'
+
 import * as recipes from '../../../packages/design/src/recipes/index.ts'
-import { REGISTRY } from '../../../packages/react/scripts/primitives-registry.ts'
+import { isUtilityProp } from '../src/catalog/constants.ts'
 import { buildJsonSchema } from '../src/catalog/schema/components.ts'
 /** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
-import type { ComponentApi, ComponentApiPart, ComponentVariantAxis } from '../src/catalog/types.ts'
-import { isStandalonePart } from './lib/display-name.ts'
+import type { ComponentApi, ComponentApiPart } from '../src/catalog/types.ts'
+import { LOCALES } from '../src/lib/locales.ts'
+import { getComponentSurface } from './lib/component-surface.ts'
+import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
-import { extractPartComment, partName } from './lib/parts.ts'
-import { extractProps } from './lib/props.ts'
-import { extractAxisDescriptions, extractVariants } from './lib/recipe.ts'
-import { typeToString } from './lib/type-to-string.ts'
-import { assignOrderedInterfaces, collectInterfaces, findInterface, getTypedocComponents } from './lib/typedoc.ts'
+import { extractAxisTypes, extractProps } from './lib/props.ts'
+import { extractAxisDescriptions, extractVariants, formatStringLiteral } from './lib/recipe.ts'
+import { createTypedocReader } from './lib/typedoc.ts'
+import type { CatalogOutputConfig, ComponentFramework } from './lib/types.ts'
 
-const outDir = path.resolve(import.meta.dirname, '../src/catalog/react/components')
-fs.mkdirSync(outDir, { recursive: true })
+const DOCS_ROOT = path.resolve(import.meta.dirname, '..')
 
-/** 覆盖层语言后缀集合：`content/i18n/*.json` 的文件名即 Starlight 语言代码（BCP 47） */
-const i18nDir = path.resolve(import.meta.dirname, '../src/content/i18n')
-const validLangs = fs
-  .readdirSync(i18nDir)
-  .filter((file) => file.endsWith('.json'))
-  .map((file) => file.slice(0, -'.json'.length))
+/** 覆盖层语言后缀集合：统一来自 locales.ts，不依赖 content/i18n 目录文件名。 */
+const validLangs = Object.values(LOCALES).map((locale) => locale.lang)
 
 /**
  * `@element` 的取值格式：`none` 或裸小写标签名。
@@ -72,116 +75,245 @@ function normalizeElement(raw: string, comp: string, part: string): string {
   return value
 }
 
-/**
- * 变体轴的展示类型：从 typedoc 里承载 recipe 的接口取（`boolean` / 字面量联合）。
- *
- * 不靠值域猜：`true` / `false` 两个值域键既可能是 boolean 轴，也可能真的是字符串，
- * 只有 typedoc 的静态类型不会误判。接口按 part 序找第一个含轴名的（即 Root 面），
- * 找不到时回退 `'a' | 'b'` 拼联合。
- */
-function axisTypeMap(modName: string, interfaces: string[], variants: ComponentVariantAxis[]): Record<string, string> {
-  const axisNames = new Set(variants.map((axis) => axis.axis))
-  for (const interfaceName of interfaces) {
-    const types: Record<string, string> = {}
-    for (const prop of findInterface(modName, interfaceName).children ?? []) {
-      if (axisNames.has(prop.name)) types[prop.name] = typeToString(prop.type)
-    }
-    if (Object.keys(types).length > 0) return types
+/** 单文件原子替换；不跨组件事务。 */
+function writeFileAtomic(filePath: string, content: string): void {
+  const tempPath = `${filePath}.${process.pid}.tmp`
+  try {
+    fs.writeFileSync(tempPath, content, 'utf-8')
+    fs.renameSync(tempPath, filePath)
+  } catch (error) {
+    fs.rmSync(tempPath, { force: true })
+    throw error
   }
-  return {}
 }
 
-// REGISTRY 对齐：form 标记 + recipe 名（REGISTRY 是全量注册表，缺项即报错）
-const registryEntries = new Map(REGISTRY.map((entry) => [entry.name, entry]))
+interface Orphan {
+  name: string
+  dir: string
+  hasManualFiles: boolean
+}
 
-/** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
-const docs: { component: string; doc: ComponentApi }[] = []
+function hasManualFiles(dirPath: string, catalogFile: string): boolean {
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name === catalogFile) continue
+    if (entry.isDirectory() && !hasManualFiles(path.join(dirPath, entry.name), catalogFile)) continue
+    return true
+  }
+  return false
+}
 
-for (const comp of getTypedocComponents()) {
-  const registryEntry = registryEntries.get(comp)
-  if (!registryEntry) throw new Error(`gen:docs 组件 ${comp} 不在 primitives-registry，先在 react 包注册`)
-  const { form, recipe: recipeName } = registryEntry
-  if (!recipeName || form === 'manual') throw new Error(`gen:docs 组件 ${comp} 无 recipe（manual 形态），不属于文档面`)
+function findOrphans(expected: ReadonlySet<string>, catalog: CatalogOutputConfig): Orphan[] {
+  const outDir = catalog.catalogDir
+  if (!fs.existsSync(outDir)) return []
+  return fs
+    .readdirSync(outDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !expected.has(entry.name))
+    .map((entry) => {
+      const dir = path.join(outDir, entry.name)
+      return { name: entry.name, dir, hasManualFiles: hasManualFiles(dir, catalog.catalogFile) }
+    })
+    .sort((left, right) => left.name.localeCompare(right.name, 'en'))
+}
 
-  const recipe = (
-    recipes as unknown as Record<
-      string,
-      {
-        slots?: Record<string, unknown>
-        variants?: Record<string, Record<string, unknown>>
-        defaultVariants?: Record<string, unknown>
+function reportOrphans(orphans: readonly Orphan[], prune: boolean): void {
+  for (const orphan of orphans) {
+    if (prune && !orphan.hasManualFiles) {
+      fs.rmSync(orphan.dir, { recursive: true, force: true })
+      console.log(`✓ 清理 orphan 目录 ${orphan.name}/（仅生成物）`)
+    } else if (orphan.hasManualFiles) {
+      console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里，且含手写文件，未删除`)
+    } else {
+      console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里（仅生成物，可用 gen:docs:prune 清理）`)
+    }
+  }
+}
+
+function checkJsonFile(filePath: string, expected: unknown, problems: string[]): void {
+  const shown = path.relative(DOCS_ROOT, filePath).split(path.sep).join('/')
+  if (!fs.existsSync(filePath)) {
+    problems.push(`${shown}：文件不存在`)
+    return
+  }
+  let actual: unknown
+  try {
+    actual = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    problems.push(`${shown}：JSON 解析失败（${message}）`)
+    return
+  }
+  if (!isDeepStrictEqual(actual, expected)) {
+    problems.push(`${shown}：内容与当前源码提取结果不一致`)
+  }
+}
+
+interface RecipeLike {
+  slots?: Record<string, unknown>
+  variants?: Record<string, Record<string, unknown>>
+  defaultVariants?: Record<string, unknown>
+}
+
+function isRecipeLike(value: unknown): value is RecipeLike {
+  return (typeof value === 'object' && value !== null) || typeof value === 'function'
+}
+
+function getRecipe(recipeName: string): RecipeLike | undefined {
+  if (!Object.hasOwn(recipes, recipeName)) return undefined
+  const value: unknown = Reflect.get(recipes, recipeName)
+  return isRecipeLike(value) ? value : undefined
+}
+
+interface GenerateOptions {
+  check: boolean
+  prune: boolean
+}
+
+async function generateDocs(
+  framework: ComponentFramework,
+  catalog: CatalogOutputConfig,
+  options: GenerateOptions,
+): Promise<void> {
+  const outDir = catalog.catalogDir
+  if (!options.check) fs.mkdirSync(outDir, { recursive: true })
+  const reader = createTypedocReader(framework.typedocJson)
+
+  /** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
+  const docs: { component: string; doc: ComponentApi }[] = []
+  let fallbackCount = 0
+
+  for (const comp of reader.getComponents()) {
+    const recipeName = `${camelCase(comp)}Recipe`
+    const recipe = getRecipe(recipeName)
+    const variants = recipe ? extractVariants(recipe) : []
+    if (recipe) {
+      const recipePath = path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`)
+      let axisDescriptions: Record<string, string>
+      try {
+        axisDescriptions = extractAxisDescriptions(recipePath, recipeName)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        throw new Error(`gen:docs ${comp}: 读取 recipe 描述失败（${recipePath}，recipe=${recipeName}）：${message}`, {
+          cause: error,
+        })
       }
-    >
-  )[recipeName]
-  if (!recipe) throw new Error(`gen:docs recipe 不存在：${recipeName}`)
+      for (const axis of variants) {
+        const description = axisDescriptions[axis.axis]
+        if (description) axis.description = description
+      }
+    }
 
-  const variants = extractVariants(recipe)
-  const axisDescriptions = extractAxisDescriptions(
-    path.resolve(import.meta.dirname, `../../../packages/design/src/recipes/${comp}.ts`),
-    recipeName,
+    const surface = await getComponentSurface(framework, comp)
+    const axisTypes = extractAxisTypes(
+      reader,
+      comp,
+      surface.parts.map((part) => part.propsNames),
+      new Set(variants.map((axis) => axis.axis)),
+    )
+    for (const axis of variants) {
+      axis.type =
+        axisTypes[axis.axis] ??
+        (axis.values.length > 0 ? axis.values.map((value) => formatStringLiteral(value)).join(' | ') : '')
+      // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
+      if (axis.type === 'boolean') {
+        for (const value of ['true', 'false']) {
+          if (!axis.values.includes(value)) axis.values.push(value)
+        }
+      }
+    }
+
+    const parts: ComponentApiPart[] = []
+    for (const part of surface.parts) {
+      const extracted = extractProps({
+        reader,
+        framework,
+        component: comp,
+        propsNames: part.propsNames,
+        exportName: part.exportName,
+      })
+      if (extracted.usedFallback) fallbackCount += 1
+      parts.push({
+        name: part.name,
+        ...(part.element !== undefined ? { element: normalizeElement(part.element, comp, part.name) } : {}),
+        ...(part.standalone ? { standalone: true } : {}),
+        description: part.description,
+        props: extracted.props,
+      })
+    }
+    const types = surface.types
+
+    const missingElement = parts.filter((part) => part.element === undefined).map((part) => part.name)
+    if (missingElement.length > 0) {
+      console.warn(`⚠ ${comp}: 以下 part 没有 @element —— ${missingElement.join(', ')}`)
+    }
+
+    docs.push({ component: comp, doc: { component: comp, variants, parts, types } })
+    const counts = parts.map((part) => `${part.name}:${part.props.length}${part.element ? `(${part.element})` : ''}`)
+    console.log(
+      `✓ ${comp}/${catalog.catalogFile}  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}] types=${Object.keys(types).length}`,
+    )
+  }
+
+  // 覆盖层校验先行：引用完整性基于本次提取物（内存），失败则不落盘，避免坏产物上线。
+  validateOverrides(
+    catalog,
+    validLangs,
+    docs.map((item) => item.doc),
   )
-  for (const axis of variants) {
-    const description = axisDescriptions[axis.axis]
-    if (description) axis.description = description
-  }
 
-  const interfaces = await assignOrderedInterfaces(comp, collectInterfaces(comp, comp))
-  const axisTypes = axisTypeMap(comp, interfaces, variants)
-  for (const axis of variants) {
-    axis.type =
-      axisTypes[axis.axis] ?? (axis.values.length > 0 ? axis.values.map((value) => `'${value}'`).join(' | ') : '')
-    // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
-    if (axis.type === 'boolean') {
-      for (const value of ['true', 'false']) {
-        if (!axis.values.includes(value)) axis.values.push(value)
-      }
+  const expected = new Set(docs.map((item) => item.component))
+  const orphans = findOrphans(expected, catalog)
+  const schema = buildJsonSchema()
+
+  if (options.check) {
+    const problems: string[] = []
+    for (const { component, doc } of docs) {
+      checkJsonFile(path.join(outDir, component, catalog.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
     }
-  }
-
-  const parts: ComponentApiPart[] = interfaces.map((iface) => {
-    const name = partName(iface, comp)
-    const comment = extractPartComment(comp, name)
-    return {
-      name,
-      ...(comment.element ? { element: normalizeElement(comment.element, comp, name) } : {}),
-      ...(isStandalonePart(iface, comp) ? { standalone: true } : {}),
-      description: comment.text,
-      props: extractProps(comp, iface),
+    checkJsonFile(catalog.schemaPath, JSON.parse(JSON.stringify(schema)), problems)
+    reportOrphans(orphans, false)
+    if (problems.length > 0) {
+      console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
+      for (const problem of problems) console.error(`  - ${problem}`)
+      throw new Error('gen:docs --check 失败：先运行 pnpm --filter @yaniverse/docs gen:docs 更新 catalog')
     }
-  })
-
-  const missingElement = parts.filter((part) => part.element === undefined).map((part) => part.name)
-  if (missingElement.length > 0) {
-    console.warn(`⚠ ${comp}: 以下 part 没有 @element —— ${missingElement.join(', ')}`)
+    console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + schema）`)
+  } else {
+    // 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
+    for (const { component, doc } of docs) {
+      const compDir = path.join(outDir, component)
+      fs.mkdirSync(compDir, { recursive: true })
+      writeFileAtomic(path.join(compDir, catalog.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
+    }
+    reportOrphans(orphans, options.prune)
+    writeFileAtomic(catalog.schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
+    console.log('✓ schema/components.json')
   }
 
-  docs.push({ component: comp, doc: { component: comp, variants, parts } })
-  const counts = parts.map((part) => `${part.name}:${part.props.length}${part.element ? `(${part.element})` : ''}`)
-  console.log(`✓ ${comp}/react.json  variants=${variants.map((v) => v.axis).join(',')} parts[${counts.join(' | ')}]`)
-}
-
-// 覆盖层校验先行：引用完整性基于本次提取物（内存），失败则不落盘，避免坏产物上线。
-validateOverrides(
-  outDir,
-  validLangs,
-  docs.map((item) => item.doc),
-)
-
-// 原子落盘：全部组件提取成功后才写（中途失败不会留下新旧混杂的产物）
-for (const { component, doc } of docs) {
-  const compDir = path.join(outDir, component)
-  fs.mkdirSync(compDir, { recursive: true })
-  fs.writeFileSync(path.join(compDir, 'react.json'), `${JSON.stringify(doc, null, 2)}\n`, 'utf-8')
-}
-
-// 孤儿产物：entryPoints 删了但旧目录还在。overrides/examples 是手写件，不自动删，只提示。
-const expected = new Set(docs.map((item) => item.component))
-for (const entry of fs.readdirSync(outDir, { withFileTypes: true })) {
-  if (entry.isDirectory() && !expected.has(entry.name)) {
-    console.warn(`⚠ ${entry.name}/ 不在 typedoc 组件清单里（旧产物？确认后手动删除，可能含手写 overrides/examples）`)
+  const allParts = docs.flatMap(({ doc }) => doc.parts)
+  const allProps = allParts.flatMap((part) => part.props)
+  const stats = {
+    components: docs.length,
+    parts: allParts.length,
+    props: allProps.length,
+    types: docs.reduce((count, { doc }) => count + Object.keys(doc.types).length, 0),
+    fallback: fallbackCount,
+    emptyProps: allParts.filter((part) => part.props.length === 0).length,
+    missingElement: allParts.filter((part) => part.element === undefined).length,
+    missingPartDescription: allParts.filter((part) => part.description === '').length,
+    missingPropDescription: allProps.filter((prop) => prop.description === '' && !isUtilityProp(prop.name)).length,
   }
+  console.log(`ℹ 提取统计 ${JSON.stringify(stats)}`)
 }
 
-const schemaPath = path.resolve(import.meta.dirname, '../src/catalog/schema/components.json')
-fs.writeFileSync(schemaPath, `${JSON.stringify(buildJsonSchema(), null, 2)}\n`, 'utf-8')
-console.log('✓ schema/components.json')
+async function main(): Promise<void> {
+  const args = new Set(process.argv.slice(2))
+  const check = args.has('--check')
+  const prune = args.has('--prune')
+  if (check && prune) throw new Error('gen:docs 的 --check 与 --prune 不能同时使用')
+  await generateDocs(reactFramework, reactCatalog, { check, prune })
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})

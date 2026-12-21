@@ -5,8 +5,10 @@
  * - `components/api/component-api.astro`：渲染每个 part 的 `###` 标题与表格；
  * - `middlewares/component-api-toc.ts`：把这批标题补进 ToC 与 route headings。
  *
- * 标题规则沿用旧插件：Root → 组件名（`Select`）；独立组件（button 的 `IconButton`，
- * 不在 `Object.assign` 装配体内）→ part 名；其余 → `Component.Part`。
+ * 标题规则：主组件（part 名 = 组件 PascalCase 名）→ 组件名（`Select` / `Avatar`）；
+ * 独立组件（button 的 `IconButton`，不在 `Object.assign` 装配体内）→ part 名；
+ * 其余成员 → `Component.Part`（真正不同的 Root 也是 `Avatar.Root`，同引用 Root 已在
+ * 生成物里合进主组件，不出重复 API）。
  *
  * slug 是 kebab-case，对外就是锚点契约（`#select` / `#select-root-provider`）——它和跨页引用、外链绑定，
  * 改动等于破坏链接；标题文本可以改，slug 不能随手动。
@@ -33,7 +35,7 @@ export const API_SECTION_PARENT_LEVEL = 2
 
 /** 一个 part 在 API 段里的标题与锚点 */
 export interface ApiSection {
-  /** catalog part 名（`Root` / `Image` / `IconButton`） */
+  /** catalog part 名（`Avatar` / `Root` / `Image` / `IconButton`） */
   part: string
   /** 标题文本（h3 文本与 ToC 文案同源） */
   title: string
@@ -46,7 +48,15 @@ export interface ApiSection {
 function titleOf(component: string, part: ComponentDocPart): string {
   if (part.standalone) return part.name
   const base = pascalCase(component)
-  return part.name === 'Root' ? base : `${base}.${part.name}`
+  return part.name === base ? part.name : `${base}.${part.name}`
+}
+
+/**
+ * 变体轴行落在哪个 part：真正不同的 `.Root` 承载轴（Avatar / ItemContent），
+ * 其余（同引用 Root 合并进主组件、或本来就没有 Root）由主组件承载。
+ */
+export function variantAxisHost(doc: ComponentDoc): string {
+  return doc.parts.some((part) => part.name === 'Root') ? 'Root' : pascalCase(doc.component)
 }
 
 /** 合并后的页面数据 → API 段清单（顺序 = catalog 的 part 顺序） */

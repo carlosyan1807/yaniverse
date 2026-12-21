@@ -4,7 +4,7 @@
 # 源码 JSDoc 本来就是中文的（classNames / styles 等）不必在这里重复——
 # 一旦重复，源码改了注释而这里忘了跟，页面就会撒谎。
 parts:
-  Root:
+  Chip:
     dataAttrs:
       - attr: data-chip-root
         description: 根节点标记，供样式与测试定位。

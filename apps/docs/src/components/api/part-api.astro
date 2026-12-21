@@ -17,7 +17,7 @@ import PropsTable from './props-table.astro'
 interface Props {
   /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
   target: ComponentDocPart
-  /** 页面级变体轴：props 表在 Root 上把它们合成轴行 */
+  /** 页面级变体轴：已由 component-api 按承载 part 过滤，props 表合成轴行 */
   variants: ComponentVariantAxis[]
 }
 

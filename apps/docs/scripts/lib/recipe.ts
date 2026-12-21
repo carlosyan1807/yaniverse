@@ -13,6 +13,17 @@ import ts from 'typescript'
 
 import type { ComponentVariantAxis } from '../../src/catalog/types.ts'
 
+/** 单引号字符串字面量统一转义；轴默认值与轴值 fallback 共用。 */
+export function formatStringLiteral(value: string): string {
+  const escaped = value
+    .replaceAll('\\', '\\\\')
+    .replaceAll("'", "\\'")
+    .replaceAll('\n', '\\n')
+    .replaceAll('\r', '\\r')
+    .replaceAll('\t', '\\t')
+  return `'${escaped}'`
+}
+
 /**
  * 轴默认值为源码文本，与 prop 的 `@defaultValue` 同形态：
  * 字符串字面量加单引号并转义，number / boolean 原样；无默认值为缺省。
@@ -21,15 +32,7 @@ import type { ComponentVariantAxis } from '../../src/catalog/types.ts'
  */
 function formatDefaultValue(value: unknown, axis: string): string | undefined {
   if (value === undefined || value === null) return undefined
-  if (typeof value === 'string') {
-    const escaped = value
-      .replaceAll('\\', '\\\\')
-      .replaceAll("'", "\\'")
-      .replaceAll('\n', '\\n')
-      .replaceAll('\r', '\\r')
-      .replaceAll('\t', '\\t')
-    return `'${escaped}'`
-  }
+  if (typeof value === 'string') return formatStringLiteral(value)
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
   throw new Error(`recipe 轴「${axis}」的默认值不是字面量（${typeof value}），无法作为变体键`)
 }
@@ -37,8 +40,9 @@ function formatDefaultValue(value: unknown, axis: string): string | undefined {
 /** recipe variants × defaultVariants → 轴清单 */
 export function extractVariants(recipe: {
   variants?: Record<string, Record<string, unknown>>
+  defaultVariants?: Record<string, unknown>
 }): ComponentVariantAxis[] {
-  const defaultVariants = (recipe as { defaultVariants?: Record<string, unknown> }).defaultVariants ?? {}
+  const defaultVariants = recipe.defaultVariants ?? {}
   return Object.entries(recipe.variants ?? {}).map(([axis, values]) => {
     const defaultValue = formatDefaultValue(defaultVariants[axis], axis)
     return {

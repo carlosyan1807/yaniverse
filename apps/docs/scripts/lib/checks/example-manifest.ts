@@ -2,10 +2,11 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { EXAMPLE_MANIFEST_PATH, renderExampleManifest } from '#/lib/examples/manifest.ts'
 
-import type { DocsCheck } from './types.ts'
+import type { Check } from './types.ts'
 
 export const exampleManifestCheck = {
-  name: 'example manifest',
+  id: 'example-manifest',
+  description: '校验示例清单与当前示例源码同步',
   run() {
     if (!existsSync(EXAMPLE_MANIFEST_PATH)) {
       throw new Error('缺少示例清单：运行 pnpm --filter @yaniverse/docs gen:examples')
@@ -16,4 +17,4 @@ export const exampleManifestCheck = {
       throw new Error('示例清单已过期：运行 pnpm --filter @yaniverse/docs gen:examples')
     }
   },
-} satisfies DocsCheck
+} satisfies Check

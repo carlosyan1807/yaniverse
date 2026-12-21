@@ -14,7 +14,7 @@
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro'
 
 import { loadComponentDoc } from '#/catalog/loaders.ts'
-import { API_SECTION_LEVEL, pageComponent, sectionsOf } from '#/lib/api-sections.ts'
+import { API_SECTION_LEVEL, pageComponent, sectionsOf, variantAxisHost } from '#/lib/api-sections.ts'
 
 import PartApi from './part-api.astro'
 import PartElement from './part-element.astro'
@@ -28,6 +28,7 @@ if (!component) {
 const doc = loadComponentDoc(component, route.lang)
 const sections = sectionsOf(doc)
 const [first] = sections
+const axisHost = variantAxisHost(doc)
 
 // 每个 section 对应的 part 数据在这里一次解析，向下传对象；视图不再自己加载 catalog。
 /** 元素标记的说明：鼠标提示挂 title，读屏描述挂 aria-describedby */
@@ -73,6 +74,6 @@ if (!route.headings.some((heading) => heading.slug === first.slug)) {
         {description}
       </span>
     )}
-    <PartApi target={target} variants={doc.variants} />
+    <PartApi target={target} variants={target.name === axisHost ? doc.variants : []} />
   </>
 ))}

@@ -8,7 +8,8 @@
  * 产物是纯数据（零框架依赖），`.astro` 与 React island 共用同一份 `iconBodies`。
  */
 
-import { writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { extractIconRecords } from '../../../packages/design/scripts/extract-icons.ts'
@@ -40,6 +41,13 @@ const HEADER = `/**
 
 const OUTPUT_PATH = resolve(import.meta.dirname, '../src/components/icons/icon-set.gen.ts')
 
+/** 与仓库 Biome 格式一致的单引号字面量；内容含单引号时退回 JSON 双引号。 */
+function quote(value: string): string {
+  if (value.includes("'")) return JSON.stringify(value)
+  const escaped = value.replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll('\r', '\\r').replaceAll('\t', '\\t')
+  return `'${escaped}'`
+}
+
 async function main(): Promise<void> {
   const records = await extractIconRecords(DOCS_ICON_NAMES)
 
@@ -47,8 +55,8 @@ async function main(): Promise<void> {
     .toSorted((a, b) => a.fullName.localeCompare(b.fullName))
     .map(
       (record) =>
-        `  ${JSON.stringify(record.fullName)}: {\n` +
-        `    body: ${JSON.stringify(record.body)},\n` +
+        `  ${quote(record.fullName)}: {\n` +
+        `    body: ${quote(record.body)},\n` +
         `    w: ${record.w},\n` +
         `    h: ${record.h},\n` +
         `  },`,
@@ -57,8 +65,18 @@ async function main(): Promise<void> {
 
   const content = `${HEADER}\n/** 图标原始数据（按 iconify 全名索引）。 */\nexport const iconBodies = {\n${entries}\n} as const\n`
 
+  if (existsSync(OUTPUT_PATH)) {
+    const previous = await readFile(OUTPUT_PATH, 'utf8')
+    if (previous === content) {
+      console.info(`[icons] ${records.length} 个图标无变化`)
+      return
+    }
+  }
   await writeFile(OUTPUT_PATH, content, 'utf8')
   console.info(`[icons] 写入 ${records.length} 个图标 → ${OUTPUT_PATH}`)
 }
 
-void main()
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})

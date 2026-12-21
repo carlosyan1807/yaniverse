@@ -5,6 +5,9 @@ import { relative, resolve, sep } from 'node:path'
 import { LOCALES } from '#/lib/locales.ts'
 import { componentFromPageId } from '#/lib/page-route.ts'
 
+import { reactCatalog } from './lib/frameworks/react.ts'
+import type { CatalogOutputConfig } from './lib/types.ts'
+
 /**
  * 生成全站页面的 lastUpdated 清单（本地维护，CI 不跑）。
  *
@@ -58,12 +61,12 @@ function localeLangOf(pageId: string): string {
 }
 
 /** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides + 示例源码。 */
-function sourcesFor(pageId: string, file: string): string[] {
+function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
 
-  const componentDirectory = resolve(CATALOG_DIR, 'react', 'components', component)
-  const sources = [file, resolve(componentDirectory, 'react.json')]
+  const componentDirectory = resolve(catalog.catalogDir, component)
+  const sources = [file, resolve(componentDirectory, catalog.catalogFile)]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)
   const examplesDir = resolve(componentDirectory, 'examples')
@@ -77,13 +80,22 @@ function sourcesFor(pageId: string, file: string): string[] {
 
 function dirtyFiles(): Set<string> {
   const dirty = new Set<string>()
-  const output = git(['status', '--porcelain=v1', '--untracked-files=all'])
-  for (const line of output.split('\n')) {
-    if (!line) continue
-    const path = line.slice(3).trim()
-    if (!path) continue
-    const target = path.includes(' -> ') ? (path.split(' -> ').at(-1) ?? path) : path
-    dirty.add(resolve(ROOT, target))
+  const output = execFileSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+  const entries = output.split('\0').filter(Boolean)
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index]
+    if (!entry || entry.length < 4) continue
+    const status = entry.slice(0, 2)
+    dirty.add(resolve(ROOT, entry.slice(3)))
+    // -z 下 R/C 条目会跟一个额外 token（重命名/复制的另一端），一并记为 dirty。
+    if (status.includes('R') || status.includes('C')) {
+      const other = entries[index + 1]
+      if (other) dirty.add(resolve(ROOT, other))
+      index += 1
+    }
   }
   return dirty
 }
@@ -116,7 +128,7 @@ function newestSourceTime(sources: string[], dirty: Set<string>, now: number): n
   return newest || now
 }
 
-function main(): void {
+function generateTimestamps(catalog: CatalogOutputConfig): void {
   if (git(['rev-parse', '--is-shallow-repository']) === 'true') {
     throw new Error('generate-timestamps 需要完整 git 历史：先执行 git fetch --unshallow')
   }
@@ -128,7 +140,7 @@ function main(): void {
 
   for (const file of collectContentFiles(DOCS_DIR).sort()) {
     const pageId = pageIdOf(file)
-    const sources = sourcesFor(pageId, file)
+    const sources = sourcesFor(pageId, file, catalog)
     const sourceTime = newestSourceTime(sources, dirty, now)
     const previousTime = previous?.pages[pageId] ? Date.parse(previous.pages[pageId] as string) : Number.NaN
     const time = Math.max(sourceTime, Number.isFinite(previousTime) ? previousTime : 0)
@@ -151,4 +163,11 @@ function main(): void {
   console.log(`[timestamps] ${Object.keys(sortedPages).length} 页 → ${toRepoPath(MANIFEST_PATH)}`)
 }
 
-main()
+async function main(): Promise<void> {
+  generateTimestamps(reactCatalog)
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})
