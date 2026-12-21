@@ -28,16 +28,28 @@ export interface ComponentProp {
   deprecated?: string
 }
 
-/** 一个 part 的提取事实（①层）。name 是 Pascal 形态的 part 名，即 `Component.Name` 的后半段。 */
+/**
+ * 一个 part 的提取事实（①层）。name 是 part 键：
+ * - 主组件：组件 PascalCase 名（`Avatar` / `Select`）；
+ * - `Object.assign` 成员：成员键（`Root` / `Content` / `RootProvider`）；
+ * - 独立组件：导出名（`IconButton`，且 standalone=true）。
+ * 展示标题由 api-sections.ts 按「主组件/独立组件 → name，其余 → Component.Name」拼。
+ */
 export interface ComponentApiPart {
   name: string
   /** 渲染元素，来自源码 JSDoc 的 `@element`（`div` / `span` / `none` …）；未标注时缺省 */
   element?: string
-  /** 组件目录里的独立组件（不在 `Component` 的 Object.assign 装配体内，如 button 的 IconButton） */
+  /** 组件目录里的独立组件（不在主组件的 Object.assign 装配体内，如 button 的 IconButton） */
   standalone?: boolean
-  /** part 级注释（组件 JSDoc；无独立 `.tsx` 的 part 取 registry 的 partComments）；空串表示源码没写 */
+  /** part 级注释（组件目标声明上的 JSDoc）；空串表示源码没写 */
   description: string
   props: ComponentProp[]
+}
+
+/** 一个类型声明的提取事实（①层）：源码原文，供 UI 直接展示。 */
+export interface ComponentTypeDecl {
+  /** 声明源码文本（interface / type alias 原样摘录，不做语法重组） */
+  code: string
 }
 
 /** recipe 变体轴（①层）。 */
@@ -56,6 +68,11 @@ export interface ComponentApi {
   component: string
   variants: ComponentVariantAxis[]
   parts: ComponentApiPart[]
+  /**
+   * 类型名 → 源码声明原文：公开导出的 interface/type alias，排除各 part 的直接 props
+   * 类型与 Context/use 家族，供 UI 的类型链接/tooltip 直接展示
+   */
+  types: Record<string, ComponentTypeDecl>
 }
 
 /** `data-*` 属性的说明（②层，提取不到，只能手写）。 */
