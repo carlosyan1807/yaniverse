@@ -4,7 +4,7 @@
 # 反过来说，ark/zag 的英文原文本来就在 api.json 里，这里不必重复——
 # 重复意味着上游改了措辞而这里没跟，页面就会撒谎。
 parts:
-  Root:
+  Chip:
     dataAttrs:
       - attr: data-chip-root
         description: Marks the root node for styling and testing hooks.
