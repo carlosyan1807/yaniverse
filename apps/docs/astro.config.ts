@@ -3,6 +3,7 @@ import react from '@astrojs/react'
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
+import codeblocks from 'starlight-codeblocks'
 
 import { createDesignPlugin } from '@yaniverse/design/plugins/vite'
 

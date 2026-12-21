@@ -83,7 +83,9 @@ const codeBodyId = hasToggle ? uid('example-code') : undefined
       style={`--example-code-preview-lines: ${PREVIEW_LINES}`}
       class="group/code relative overflow-hidden rounded-b-lg border border-seam bg-(--ec-codeBg)">
       <div data-example-code-body id={codeBodyId} class="relative">
-        <slot name="code">{isNotNil(localizedSource) && <Code lang="tsx" code={localizedSource} {...rest} />}</slot>
+        <slot name="code">
+          {isNotNil(localizedSource) && <Code showLineNumbers lang="tsx" code={localizedSource} {...rest} />}
+        </slot>
         {hasToggle && (
           <div
             data-example-code-fade

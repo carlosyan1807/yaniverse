@@ -1,3 +1,5 @@
+// @ts-check
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -20,30 +22,40 @@ import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
 // EC 会把本文件打包进 dist 后再加载，此时 import.meta.url 指向产物目录（src/ 不存在）；
 // 用 cwd 解析——文档站命令都由 pnpm --filter 在 apps/docs 下执行。
 const i18nDir = resolve(process.cwd(), 'src/content/i18n')
+/** @type {Map<string, string>} */
 const collapseHintLabels = new Map()
-for (const [locale, file] of [
+for (const [locale, file] of /** @type {const} */ ([
   ['zh', 'zh-CN.json'],
   ['en', 'en.json'],
-]) {
+])) {
+  /** @type {Record<string, string>} */
   const i18n = JSON.parse(readFileSync(resolve(i18nDir, file), 'utf-8'))
-  collapseHintLabels.set(locale, i18n['expressiveCode.collapseLines'])
-  pluginCollapsibleSectionsTexts.overrideTexts(locale, {
-    collapsedLines: i18n['expressiveCode.collapsedLines'],
-  })
+  const collapseLabel = i18n['expressiveCode.collapseLines']
+  const collapsedLines = i18n['expressiveCode.collapsedLines']
+  if (collapseLabel) collapseHintLabels.set(locale, collapseLabel)
+  if (collapsedLines) pluginCollapsibleSectionsTexts.overrideTexts(locale, { collapsedLines })
 }
+
+/**
+ * @typedef {Parameters<typeof defineEcConfig>[0]} StarlightEcOptions
+ * @typedef {Exclude<NonNullable<StarlightEcOptions['plugins']>[number], unknown[]>} EcPlugin
+ */
 
 /**
  * 折叠区展开后的「收起」提示。
  *
  * EC 展开后会把摘要文案隐藏，只剩图标；这里在渲染阶段往摘要行补一个真实文本节点，
  * 文案仍从站点 i18n 读取，避开伪元素不可复制/读屏拿不到的问题。
+ *
+ * @returns {EcPlugin}
  */
 function pluginCollapseHint() {
   return {
     name: 'Yaniverse collapse hint',
     hooks: {
       postprocessRenderedBlock: ({ renderData, locale }) => {
-        const label = collapseHintLabels.get(locale.toLowerCase().split('-')[0]) ?? collapseHintLabels.get('en')
+        const lang = locale.toLowerCase().split('-')[0] ?? 'en'
+        const label = collapseHintLabels.get(lang) ?? collapseHintLabels.get('en')
         if (!label) return
         const summaries = [
           ...selectAll('.ec-section.collapsible-start summary', renderData.blockAst),
@@ -69,10 +81,15 @@ export default defineEcConfig({
   plugins: [
     pluginLineNumbers(),
     pluginCollapsibleSections(),
-    pluginCodeblocks({ hiddenLines: false, permalinks: false }),
+    pluginCodeblocks({
+      hiddenLines: false,
+      permalinks: false,
+      inlineHighlighting: { defaultLanguage: 'tsx' },
+      lineStates: { prefix: false },
+    }),
     pluginCollapseHint(),
   ],
-  defaultProps: { collapseStyle: 'collapsible-auto' },
+  defaultProps: { collapseStyle: 'collapsible-auto', showLineNumbers: false },
   styleOverrides: {
     // Starlight 默认把圆角压成 0；EC 的 pre 外圆角是 borderRadius + borderWidth，
     // 减掉 1px 边框后与 Example/Stage 的 rounded-lg（0.5rem）对齐。
