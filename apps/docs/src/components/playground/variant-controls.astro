@@ -20,6 +20,7 @@ import { loadComponentDoc } from '#/catalog/loaders.ts'
 import Stage from '#/components/playground/stage.astro'
 import { VariantBridge } from '#/components/playground/variant-bridge.tsx'
 import SegmentGroup from '#/components/ui/segment-group.astro'
+import { variantAxisHost } from '#/lib/api-sections.ts'
 
 /**
  * 纯字面量联合 → 候选值：`'horizontal' | 'vertical'` → `['horizontal', 'vertical']`。
@@ -91,7 +92,7 @@ function parseDefaultLiteral(code: string, where: string): string {
 }
 
 interface ExtraAxis {
-  /** demo 根组件（`Root`）上的 prop 名；不在 Root 的 props 里会直接抛错 */
+  /** 变体轴宿主 part（不同值 `.Root` 或主组件）上的 prop 名；不在其 props 里会直接抛错 */
   prop: string
   /** 候选值；省略时从 prop 类型的字面量联合推导，推不出来则必填 */
   values?: string[]
@@ -119,7 +120,8 @@ interface Props {
 const { component, extra = [], splitter = false, stageClass } = Astro.props
 const lang = Astro.locals.starlightRoute.lang
 const doc = loadComponentDoc(component, lang)
-const rootPart = doc.parts.find((part) => part.name === 'Root')
+const axisHostName = variantAxisHost(doc)
+const rootPart = doc.parts.find((part) => part.name === axisHostName)
 
 // extra 是手写的：这里对着合并结果校验轴名（不与 recipe 轴或其他 extra 重复）、
 // prop 存在、默认值落在候选值内，并把 prop 的类型取出来供字面量联合解析用。
@@ -140,8 +142,8 @@ const resolvedExtra = extra.map((axis) => {
   const prop = rootPart?.props.find((item) => item.name === axis.prop)
   if (!prop) {
     throw new Error(
-      `[variant-controls] ${component} 的 Root 上没有 prop「${axis.prop}」；` +
-        `可用：${rootPart?.props.map((item) => item.name).join(', ') ?? '（Root 不存在）'}`,
+      `[variant-controls] ${component} 的 ${axisHostName} 上没有 prop「${axis.prop}」；` +
+        `可用：${rootPart?.props.map((item) => item.name).join(', ') ?? '（承载 part 不存在）'}`,
     )
   }
   const values = axis.values ?? literalUnion(prop.type)

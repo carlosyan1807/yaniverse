@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import type { DocsCheck } from './types.ts'
+import type { Check } from './types.ts'
 
 /**
  * 校验 @astrojs/markdown-satteri 在 lockfile 中只有一个版本。
@@ -12,7 +12,8 @@ import type { DocsCheck } from './types.ts'
  * 不会报错（我们用的仍是旧类型）。
  */
 export const satteriVersionCheck = {
-  name: 'satteri-version',
+  id: 'satteri-version',
+  description: '校验 @astrojs/markdown-satteri 在 lockfile 中只有一个版本',
   run() {
     // 本文件在 apps/docs/scripts/lib/checks/ 下，往上五级是仓库根。
     const lockfile = resolve(import.meta.dirname, '../../../../../pnpm-lock.yaml')
@@ -31,4 +32,4 @@ export const satteriVersionCheck = {
       )
     }
   },
-} satisfies DocsCheck
+} satisfies Check

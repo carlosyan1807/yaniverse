@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { LOCALES } from '#/lib/locales.ts'
 
-import type { DocsCheck } from './types.ts'
+import type { Check } from './types.ts'
 
 /**
  * 校验 i18n 文件的清单、键集合与占位符一致性。
@@ -44,7 +44,8 @@ function readMessages(file: string): Messages {
 }
 
 export const i18nCheck = {
-  name: 'i18n',
+  id: 'i18n',
+  description: '校验 i18n 文件清单、键集合与占位符一致性',
   run() {
     const errors: string[] = []
     const locales = Object.entries(LOCALES).map(([key, locale]) => ({ key, ...locale }))
@@ -113,4 +114,4 @@ export const i18nCheck = {
 
     if (errors.length > 0) throw new Error(errors.join('\n'))
   },
-} satisfies DocsCheck
+} satisfies Check

@@ -27,7 +27,7 @@ import TypeDescCell from './cells/type-desc-cell.astro'
 interface Props {
   /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
   target: ComponentDocPart
-  /** 页面级变体轴：在 Root 上合成轴行，其余 part 不展示 */
+  /** 页面级变体轴：仅承载 recipe 的 part 收到，其余 part 为空 */
   variants: ComponentVariantAxis[]
 }
 
@@ -46,22 +46,19 @@ const columns = [
 
 type Prop = (typeof target.props)[number]
 
-/** 变体轴只在承载 recipe 的 part（Root）上生效；别的 part 类型面也继承了轴名，但不生效。 */
-const axisRows =
-  target.name === 'Root'
-    ? variants.map((axis) => ({
-        sortName: axis.axis,
-        required: false,
-        row: {
-          name: { Component: NameCell, props: { name: axis.axis, optional: true, isRecipeAxis: true } },
-          default: { Component: DefaultCell, props: { value: axis.defaultValue } },
-          typeDescription: {
-            Component: TypeDescCell,
-            props: { type: axis.type, description: axis.description },
-          },
-        },
-      }))
-    : []
+/** 变体轴只在承载 recipe 的 part 上生效（component-api 已按 host 过滤后传入）。 */
+const axisRows = variants.map((axis) => ({
+  sortName: axis.axis,
+  required: false,
+  row: {
+    name: { Component: NameCell, props: { name: axis.axis, optional: true, isRecipeAxis: true } },
+    default: { Component: DefaultCell, props: { value: axis.defaultValue } },
+    typeDescription: {
+      Component: TypeDescCell,
+      props: { type: axis.type, description: axis.description },
+    },
+  },
+}))
 
 const toPropRow = (prop: Prop) => ({
   name: {
