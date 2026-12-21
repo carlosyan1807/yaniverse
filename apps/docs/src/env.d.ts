@@ -34,3 +34,14 @@ declare module 'virtual:starlight/user-config' {
   const config: import('@astrojs/starlight/types').StarlightConfig
   export default config
 }
+
+// ===== 3. routeMiddleware 注入的页面级数据 =====
+//
+// rendered-markdown 中间件只在命中 markdown collection entry 时写入；没有预渲染
+// Markdown 的页面保持 undefined，由读取方决定报错或跳过。
+declare namespace App {
+  interface Locals {
+    /** 当前页面所需字段 key → 预渲染 Markdown HTML（仅服务端） */
+    renderedMarkdown?: import('#/lib/collections/markdown/types.ts').MarkdownHtmlMap
+  }
+}

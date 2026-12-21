@@ -8,9 +8,11 @@
  * 标题与 ToC 不在这里：`component-api.astro` 用 `<AnchorHeading>` 输出 `###`，
  * `middlewares/component-api-toc.ts` 把同一批标题补进 ToC。本组件只负责标题下面的内容。
  */
+import { isNonEmptyString } from '@yaniverse/toolkit/predicate'
+
+import { partDescriptionHtml, renderedMarkdownOf } from '#/lib/collections/markdown/component-keys.ts'
 import type { ComponentDocPart, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
 
-import Prose from '../ui/prose.astro'
 import DataAttrsTable from './data-attrs-table.astro'
 import PropsTable from './props-table.astro'
 
@@ -22,12 +24,11 @@ interface Props {
 }
 
 const { target, variants } = Astro.props
+const partDescription = partDescriptionHtml(renderedMarkdownOf(Astro.locals), target.name)
 ---
 
-{target.description !== '' && (
-  <div class="mb-4">
-    <Prose class="text-ink-dim" text={target.description} />
-  </div>
+{isNonEmptyString(partDescription) && (
+  <div class="mt-2 mb-4 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={partDescription} />
 )}
 <PropsTable target={target} variants={variants} />
 <DataAttrsTable target={target} />

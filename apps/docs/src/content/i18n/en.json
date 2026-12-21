@@ -14,9 +14,9 @@
   "component.stage.resizeLabel": "Resize panels",
   "component.part.element.tooltip": "This part renders as a <{{element}}> element.",
   "component.part.element.none": "This part renders no DOM element.",
-  "component.props.asChild": "Use the provided child element as the default rendered element, combining their `props` and behavior.",
-  "component.props.classNames": "An object keyed by child part names, overriding each child’s `className`.",
-  "component.props.styles": "An object keyed by child part names, overriding each child’s inline `style`.",
+  "component.props.asChild": "Use the provided child element as the default rendered element, combining their props and behavior.",
+  "component.props.classNames": "An object keyed by child part names, overriding each child’s className.",
+  "component.props.styles": "An object keyed by child part names, overriding each child’s inline style.",
   "expressiveCode.collapsedLines": "{lineCount} collapsed {lineCount;1=line;lines}",
   "expressiveCode.collapseLines": "Collapse"
 }

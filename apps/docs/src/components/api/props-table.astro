@@ -4,7 +4,7 @@
  *
  * 数据是 `component-api` → `part-api` 传下来的 `ComponentDocPart`（react.json + overrides
  * 的合并结果）；本组件不解析路由、不加载 catalog，只把数据摊成单元格。
- * 这里是「内容层」：决定每一格放什么（名字 + 标记、类型 code、默认值、描述 prose），
+ * 这里是「内容层」：决定每一格放什么（名字 + 标记、类型 code、默认值、描述 HTML），
  * 表格结构由 `#/components/ui/table.astro` 负责。
  *
  * 列固定三列：名字 / 默认值 / 类型+描述（同格上下堆叠）。
@@ -15,6 +15,11 @@
  * `asChild` / `classNames` / `styles` 等通用 prop 收进表尾折叠区——它们在每个组件上的
  * 语义完全相同，摊开只会把同一句话重复 N 遍；名单在 `lib/loaders/components/constants.ts` 维护。
  */
+import {
+  propDescriptionHtml,
+  renderedMarkdownOf,
+  variantDescriptionHtml,
+} from '#/lib/collections/markdown/component-keys.ts'
 import type { UtilityProp } from '#/lib/loaders/components/constants.ts'
 import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
 import type { ComponentDocPart, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
@@ -33,6 +38,7 @@ interface Props {
 
 const { target, variants } = Astro.props
 const t = Astro.locals.t
+const html = renderedMarkdownOf(Astro.locals)
 
 // 类型和描述同格，但表头是两个词条拼出来的：i18n 只提供名词，分隔符属于版面。
 const columns = [
@@ -55,12 +61,17 @@ const axisRows = variants.map((axis) => ({
     default: { Component: DefaultCell, props: { value: axis.defaultValue } },
     typeDescription: {
       Component: TypeDescCell,
-      props: { type: axis.type, description: axis.description },
+      props: { type: axis.type, descriptionHtml: variantDescriptionHtml(html, axis.axis) },
     },
   },
 }))
 
-const toPropRow = (prop: Prop) => ({
+interface DescriptionProps {
+  descriptionHtml?: string
+  descriptionText?: string
+}
+
+const toPropRow = (prop: Prop, description: DescriptionProps) => ({
   name: {
     Component: NameCell,
     props: {
@@ -73,7 +84,7 @@ const toPropRow = (prop: Prop) => ({
   default: { Component: DefaultCell, props: { value: prop.defaultValue } },
   typeDescription: {
     Component: TypeDescCell,
-    props: { type: prop.type, description: prop.description },
+    props: { type: prop.type, ...description },
   },
 })
 
@@ -82,20 +93,25 @@ const primaryRows = [
   ...axisRows,
   ...target.props
     .filter((prop) => !isUtilityProp(prop.name))
-    .map((prop) => ({ sortName: prop.name, required: !prop.optional, row: toPropRow(prop) })),
+    .map((prop) => ({
+      sortName: prop.name,
+      required: !prop.optional,
+      row: toPropRow(prop, { descriptionHtml: propDescriptionHtml(html, target.name, prop.name) }),
+    })),
 ]
   .sort((a, b) => Number(b.required) - Number(a.required) || a.sortName.localeCompare(b.sortName, 'en'))
   .map((item) => item.row)
 
 // 通用 prop 的文案是横切面文案：gen 侧不落（见 `constants.ts`），默认取 i18n；
-// overrides 覆盖时合并值非空，优先展示覆盖值。
-const toUtilityRow = (prop: Prop & { name: UtilityProp }) => ({
-  ...toPropRow(prop),
-  typeDescription: {
-    Component: TypeDescCell,
-    props: { type: prop.type, description: prop.description || t(`component.props.${prop.name}`) },
-  },
-})
+// overrides 覆盖时合并值非空，优先展示覆盖值。i18n 回退文案尚未迁入 catalog overrides（0070 后续），
+// 暂按纯文本展示（不渲染 Markdown）。
+const toUtilityRow = (prop: Prop & { name: UtilityProp }) => {
+  const description: DescriptionProps =
+    prop.description !== ''
+      ? { descriptionHtml: propDescriptionHtml(html, target.name, prop.name) }
+      : { descriptionText: t(`component.props.${prop.name}`) }
+  return toPropRow(prop, description)
+}
 
 // 常用组合/透传 props 收进折叠区：要看的人点开就有，不看的版面干净。
 const utilityRows = target.props
