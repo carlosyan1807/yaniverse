@@ -1,5 +1,5 @@
-import { loadComponentDoc } from '#/catalog/loaders.ts'
 import { pageComponent } from '#/lib/api-sections.ts'
+import { loadComponentDoc } from '#/lib/loaders/components/loader.ts'
 
 import { localizeExampleSource } from './localize.ts'
 import { exampleSources } from './sources.ts'

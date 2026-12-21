@@ -15,7 +15,7 @@
  */
 import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
-import type { ComponentDoc, ComponentDocPart } from '#/catalog/types.ts'
+import type { ComponentDoc, ComponentDocPart } from '#/lib/loaders/components/types.ts'
 
 import { componentFromPageId } from './page-route.ts'
 

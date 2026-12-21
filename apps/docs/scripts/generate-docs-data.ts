@@ -38,12 +38,13 @@ import { isDeepStrictEqual } from 'node:util'
 /** design recipes 源码直读（tsx 运行，零 dist 依赖） */
 import { camelCase } from '@yaniverse/toolkit'
 
+import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
+import { buildJsonSchema } from '#/lib/loaders/components/overrides-schema.ts'
+/** 类型单源：与前端消费件共享 lib/loaders/components/types.ts */
+import type { ComponentApi, ComponentApiPart } from '#/lib/loaders/components/types.ts'
+import { LOCALES } from '#/lib/locales.ts'
+
 import * as recipes from '../../../packages/design/src/recipes/index.ts'
-import { isUtilityProp } from '../src/catalog/constants.ts'
-import { buildJsonSchema } from '../src/catalog/schema/components.ts'
-/** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
-import type { ComponentApi, ComponentApiPart } from '../src/catalog/types.ts'
-import { LOCALES } from '../src/lib/locales.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
 import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'

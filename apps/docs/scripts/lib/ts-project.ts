@@ -8,7 +8,8 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentTypeDecl } from '#/lib/loaders/components/types.ts'
+
 import type { ComponentFramework, ComponentPropsTypeRef, TypeScriptModuleContext } from './types.ts'
 
 interface TsContext {

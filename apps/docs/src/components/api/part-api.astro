@@ -8,7 +8,7 @@
  * 标题与 ToC 不在这里：`component-api.astro` 用 `<AnchorHeading>` 输出 `###`，
  * `middlewares/component-api-toc.ts` 把同一批标题补进 ToC。本组件只负责标题下面的内容。
  */
-import type { ComponentDocPart, ComponentVariantAxis } from '#/catalog/types.ts'
+import type { ComponentDocPart, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
 
 import Prose from '../ui/prose.astro'
 import DataAttrsTable from './data-attrs-table.astro'

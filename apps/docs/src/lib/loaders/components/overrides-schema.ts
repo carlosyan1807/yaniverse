@@ -11,7 +11,7 @@
  */
 import { z } from 'astro/zod'
 
-import type { ComponentOverrides } from '../types.ts'
+import type { ComponentOverrides } from './types.ts'
 
 const PropPatch = z
   .object({

@@ -4,7 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp } from '#/lib/loaders/components/types.ts'
+
 import { finalizeComponentProps } from './prop-model.ts'
 import { extractProps } from './props.ts'
 import { extractVariants, formatStringLiteral } from './recipe.ts'

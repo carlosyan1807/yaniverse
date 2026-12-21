@@ -8,7 +8,8 @@ import path from 'node:path'
 
 import { isArray, isFunction, isObject } from '@yaniverse/toolkit'
 
-import type { ComponentPropOrigin } from '../../../src/catalog/types.ts'
+import type { ComponentPropOrigin } from '#/lib/loaders/components/types.ts'
+
 import type {
   CatalogOutputConfig,
   ComponentFramework,

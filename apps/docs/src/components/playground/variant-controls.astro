@@ -16,11 +16,11 @@
 
 import { cn } from '@yaniverse/design/styling'
 
-import { loadComponentDoc } from '#/catalog/loaders.ts'
 import Stage from '#/components/playground/stage.astro'
 import { VariantBridge } from '#/components/playground/variant-bridge.tsx'
 import SegmentGroup from '#/components/ui/segment-group.astro'
 import { variantAxisHost } from '#/lib/api-sections.ts'
+import { loadComponentDoc } from '#/lib/loaders/components/loader.ts'
 
 /**
  * 纯字面量联合 → 候选值：`'horizontal' | 'vertical'` → `['horizontal', 'vertical']`。

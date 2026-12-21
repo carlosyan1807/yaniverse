@@ -16,8 +16,9 @@ import path from 'node:path'
 
 import { parse as parseYaml } from 'yaml'
 
-import { OverridesSchema } from '../../src/catalog/schema/components.ts'
-import type { ComponentApi, ComponentOverrides } from '../../src/catalog/types.ts'
+import { OverridesSchema } from '#/lib/loaders/components/overrides-schema.ts'
+import type { ComponentApi, ComponentOverrides } from '#/lib/loaders/components/types.ts'
+
 import type { CatalogOutputConfig } from './types.ts'
 
 /** 组件 catalog JSON 里参与引用校验的两个索引 */

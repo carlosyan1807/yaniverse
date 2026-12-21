@@ -5,7 +5,8 @@
 
 import ts from 'typescript'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp } from '#/lib/loaders/components/types.ts'
+
 import { normalizeDefaultValue } from './comment.ts'
 import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
 import { getModuleContext, readJsDoc, resolveAlias, resolvePropsForExport, tagValue } from './ts-project.ts'

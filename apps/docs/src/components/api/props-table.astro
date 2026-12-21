@@ -13,11 +13,11 @@
  * 与组件 props 一起按名字排序；轴行带 `isRecipeAxis` 标记，视觉怎么呈现由 name 单元格决定。
  *
  * `asChild` / `classNames` / `styles` 等通用 prop 收进表尾折叠区——它们在每个组件上的
- * 语义完全相同，摊开只会把同一句话重复 N 遍；名单在 `catalog/constants.ts` 维护。
+ * 语义完全相同，摊开只会把同一句话重复 N 遍；名单在 `lib/loaders/components/constants.ts` 维护。
  */
-import type { UtilityProp } from '#/catalog/constants.ts'
-import { isUtilityProp } from '#/catalog/constants.ts'
-import type { ComponentDocPart, ComponentVariantAxis } from '#/catalog/types.ts'
+import type { UtilityProp } from '#/lib/loaders/components/constants.ts'
+import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
+import type { ComponentDocPart, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
 
 import Table from '../ui/table.astro'
 import DefaultCell from './cells/default-cell.astro'

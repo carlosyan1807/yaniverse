@@ -2,8 +2,8 @@
  * prop 模型：单个 prop 的归一化、最终契约校验与排序，TypeDoc 反射路径与 TS fallback 共用。
  */
 
-import { isHiddenProp, isUtilityProp } from '../../src/catalog/constants.ts'
-import type { ComponentProp, ComponentPropOrigin } from '../../src/catalog/types.ts'
+import { isHiddenProp, isUtilityProp } from '#/lib/loaders/components/constants.ts'
+import type { ComponentProp, ComponentPropOrigin } from '#/lib/loaders/components/types.ts'
 
 export class ComponentPropContractError extends Error {}
 

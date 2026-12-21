@@ -14,8 +14,8 @@
 import { defineMiddleware } from 'astro:middleware'
 import type { MarkdownHeading } from 'astro'
 
-import { loadComponentDoc } from '#/catalog/loaders.ts'
 import { API_SECTION_ID, API_SECTION_LEVEL, pageComponent, sectionsOf } from '#/lib/api-sections.ts'
+import { loadComponentDoc } from '#/lib/loaders/components/loader.ts'
 
 /** `TocItem` 的结构镜像（Starlight 没把类型从包入口导出） */
 interface TocItemLike {

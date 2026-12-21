@@ -9,7 +9,7 @@
 import type { JSONOutput } from 'typedoc'
 import type { Symbol as TypeScriptSymbol, TypeChecker as TypeScriptTypeChecker } from 'typescript'
 
-import type { ComponentPropOrigin, ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentPropOrigin, ComponentTypeDecl } from '#/lib/loaders/components/types.ts'
 
 /** 声明来源分类器：框架适配器按文件路径判定 own/ark/zag。 */
 export type ComponentPropOriginClassifier = (fileName: string) => ComponentPropOrigin | undefined
