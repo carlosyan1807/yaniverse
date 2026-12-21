@@ -23,7 +23,7 @@ export interface RecipeCollisionReport {
 
 /**
  * 从 recipe variant keys 与 Ark 组件宿主 props 的静态类型自动发现冲突键。
- * 生成器与 `check-recipe-collisions` 共用这一份探测，结果按 part alias 归组。
+ * 生成器与 `recipe-collisions` 检查共用这一份探测，结果按 part alias 归组。
  */
 export function detectRecipeCollisions(
   arkDist: string,

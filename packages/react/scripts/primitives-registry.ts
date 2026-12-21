@@ -4,7 +4,7 @@
  * 组件形态不落表：按 Ark 包存在性与目录产物形态自动派生（`scripts/lib/component-form.ts`）：
  * - `ark`    —— Ark 行为组件的薄封装，primitives.ts / index.ts 由 gen-primitives.ts 生成，
  *               禁止手改（生成即覆盖，特殊逻辑一律上移复合子组件层或注册表声明）。
- * - `custom` —— 自创展示型组件（Ark 无对应物），永不生成，全量纳入 check-custom-components 校验。
+ * - `custom` —— 自创展示型组件（Ark 无对应物），永不生成，全量纳入 check:custom-components 规范检查。
  * Ark 升级新增同名组件撞上既有自创件时，`gen-primitives --audit` 报撞名，人工决策迁移或保持。
  * 口径纪律：re-export 清单由生成器按 Ark d.ts 来源文件机械分类，组件间完全一致；
  * collection 转发符号（createListCollection 等）按 Ark 官方形态随组件桶导出。
@@ -13,7 +13,7 @@
  * - `<comp>-<part>.tsx` —— 替换件文件，index 成员面自动换源；探测命中未显式声明时 💡 提示；
  * - `<comp>.tsx` / `<comp>-root.tsx` —— Object.assign 的 target（厚位正名 / 薄封装升格首层）；
  * - `@element` 由 Ark 组件声明自动探测（无 DOM 落 none）；有独立 `.tsx` 的 part 注释写在 `.tsx`；
- * - recipe 不落表：统一按组件目录名 camelCase + `Recipe` 推导（`scripts/lib/recipe-name.ts`）；
+ * - recipe 不落表：统一按组件目录名 camelCase + `Recipe` 推导（`scripts/lib/shared.ts`）；
  * - customParts 显式声明自定义槽占位元素；`*.legacy.tsx`/stories 静默排除。
  * - recipe 轴与宿主 props 冲突由类型探测自动判定；仅集中安全策略（`scripts/lib/recipe-collisions.ts`）放行的键织入 omitKeys。
  */
@@ -217,7 +217,7 @@ export const REGISTRY: PrimitiveComponent[] = [
     },
   },
 
-  // ── custom（自创组件，永不生成）：全量纳入 check-custom-components 校验 ──
+  // ── custom（自创组件，永不生成）：全量纳入 check:custom-components 规范检查 ──
   { name: 'badge', rootKey: 'anchor' },
   { name: 'breadcrumb' },
   { name: 'button' },

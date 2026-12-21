@@ -1,26 +1,20 @@
-/**
- * 自创组件规范检查 —— KB `components/_format` 的机械兜底。
- *
- * 范围：registry 中派生为 custom 的全部自创组件（不再维护 conformed 标记）。
- * 语义：登记即承诺合规——本脚本对登记组件做静态断言，违规即 exit 1；
- * 未改造存量不在范围（避免长期红灯）。
- *
- * 与 gen-primitives.ts 的关系：只共享 `primitives-registry.ts` 名单数据，不共享逻辑
- * （生成器负责 ark 产物生成，本脚本负责手写件规范，互不牵制）。
- *
- * 用法：tsx scripts/check-custom-components.ts
- */
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { componentFormOf } from './lib/component-form.ts'
-import { checkPartElements } from './lib/part-elements.ts'
-import { recipeNameOf } from './lib/recipe-name.ts'
-import { fail, ok } from './lib/report.ts'
-import type { PrimitiveComponent } from './primitives-registry.ts'
-import { REGISTRY } from './primitives-registry.ts'
+import type { PrimitiveComponent } from '../../primitives-registry.ts'
+import { REGISTRY } from '../../primitives-registry.ts'
+import { componentFormOf } from '../component-form.ts'
+import { checkPartElements } from '../part-elements.ts'
+import { recipeNameOf, UI_DIR } from '../shared.ts'
+import type { Check } from './types.ts'
 
-const UI_DIR = path.resolve(import.meta.dirname, '../src/components/ui')
+/**
+ * 自创组件规范检查 —— KB `components/_format` 的机械兜底。
+ *
+ * 范围：按 componentFormOf 派生为 custom 的全部自创组件（不落注册表标记）。
+ * 语义：登记即承诺合规——对登记组件做静态断言，违规即失败；
+ * 未改造存量不在范围（避免长期红灯）。
+ */
 
 /** 命名禁令：材料层用短名（Root/Part），公共面用 `Xxx` + `XxxPart`，禁止自造类别名 */
 const BANNED_SYMBOLS: Array<{ pattern: RegExp; why: string }> = [
@@ -58,10 +52,7 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
   }
 
   const files = sourceFiles(dir)
-  for (const violation of checkPartElements({
-    component: comp,
-    dir,
-  })) {
+  for (const violation of checkPartElements({ component: comp, dir })) {
     report(violation.file, violation.rule, violation.detail)
   }
   for (const file of files) {
@@ -152,15 +143,19 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
   return out
 }
 
-const targets = REGISTRY.filter((comp) => componentFormOf(comp.name) === 'custom')
-const violations = targets.flatMap(checkComponent)
-
-if (violations.length > 0) {
-  fail(`自创组件规范检查未通过（${violations.length} 项违规）`)
-  for (const v of violations) {
-    console.error(`  ${v.component}/${v.file}  [${v.rule}]  ${v.detail}`)
-  }
-  process.exit(1)
-}
-
-ok(`自创组件规范检查通过（${targets.length} 个：${targets.map((c) => c.name).join(', ')}）`)
+export const customComponentsCheck = {
+  id: 'custom-components',
+  description: '校验自创组件规范（命名 / 材料层 / 公共面）',
+  run() {
+    const targets = REGISTRY.filter((comp) => componentFormOf(comp.name) === 'custom')
+    const violations = targets.flatMap(checkComponent)
+    if (violations.length > 0) {
+      throw new Error(
+        [
+          `自创组件规范检查未通过（${violations.length} 项违规）`,
+          ...violations.map((v) => `  ${v.component}/${v.file}  [${v.rule}]  ${v.detail}`),
+        ].join('\n'),
+      )
+    }
+  },
+} satisfies Check

@@ -10,7 +10,7 @@ import type { ComponentSurface } from './component-surface.ts'
 import type { PrimitiveRows } from './primitive-rows.ts'
 import type { IndexMember } from './render-index.ts'
 import { renderIndex } from './render-index.ts'
-import { info, warn } from './report.ts'
+import { info, warn } from './shared.ts'
 
 /** index 替换件来源：camelCase part → `<comp>-<part>.tsx` 导出符号 */
 export type CustomParts = Record<string, { from: string; name: string }>

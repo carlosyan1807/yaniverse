@@ -13,7 +13,7 @@ import ts from 'typescript'
 import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
 import type { PrimitiveComponent } from '../primitives-registry.ts'
-import { warn } from './report.ts'
+import { warn } from './shared.ts'
 
 export interface ArkExport {
   name: string

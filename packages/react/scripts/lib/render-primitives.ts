@@ -10,8 +10,7 @@ import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
 import type { PrimitiveRow, PrimitiveRows, PrimitiveSource, PrimitiveWrapper } from './primitive-rows.ts'
-import { recipeNameOf } from './recipe-name.ts'
-import { byName } from './sort.ts'
+import { byName, recipeNameOf } from './shared.ts'
 
 export function renderPrimitives(
   comp: PrimitiveComponent,

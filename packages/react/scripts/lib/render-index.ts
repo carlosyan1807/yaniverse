@@ -10,7 +10,7 @@ import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
 import type { TranslationsModule } from './primitive-rows.ts'
-import { byName } from './sort.ts'
+import { byName } from './shared.ts'
 
 /** index 成员：part 为公共键（已应用 aliases），name/from 为实际来源符号与模块 */
 export interface IndexMember {
