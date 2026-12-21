@@ -24,8 +24,8 @@ export const Sizes = meta.story({ render: SizeExample })
 export const Variants = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={variants}
-      cols={intents}
+      rows={{ name: 'variant', values: variants }}
+      cols={{ name: 'intent', values: intents }}
       renderCell={(variant, intent) => <Avatar fallback="John Doe" {...args} variant={variant} intent={intent} />}
     />
   ),

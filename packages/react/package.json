@@ -79,13 +79,15 @@
     "test:all": "vitest run",
     "dev": "NODE_OPTIONS=--conditions=yaniverse storybook dev -p 6006 -c ./src/stories/config",
     "build-storybook": "NODE_OPTIONS=--conditions=yaniverse storybook build -c ./src/stories/config",
-    "check:components": "tsx scripts/check-custom-components.ts",
-    "check:use-client": "tsx scripts/check-use-client.ts",
-    "check:part-conditions": "tsx scripts/check-part-conditions.ts",
+    "check": "tsx --conditions=yaniverse scripts/check.ts",
+    "check:use-client": "tsx --conditions=yaniverse scripts/check.ts use-client",
+    "check:custom-components": "tsx --conditions=yaniverse scripts/check.ts custom-components",
+    "check:part-elements": "tsx --conditions=yaniverse scripts/check.ts part-elements",
+    "check:recipe-collisions": "tsx --conditions=yaniverse scripts/check.ts recipe-collisions",
+    "report:part-conditions": "tsx --conditions=yaniverse scripts/check.ts part-conditions",
     "gen:primitives": "tsx --conditions=yaniverse scripts/gen-primitives.ts",
     "gen:icons": "tsx scripts/generate-icons.ts && pnpm biome check --write src/components/icons/icon-set.gen.tsx",
-    "prepublishOnly": "pnpm build",
-    "check:collisions": "tsx scripts/check-recipe-collisions.ts"
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.1",

@@ -37,7 +37,6 @@ export {
   TreeViewNodeContext,
   type TreeViewNodeContextProps,
   TreeViewNodeProvider,
-  type TreeViewNodeProviderBaseProps,
   type TreeViewNodeProviderProps,
   type TreeViewNodeState,
   type TreeViewRenameCompleteDetails,

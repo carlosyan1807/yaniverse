@@ -13,7 +13,6 @@ export {
   PinInputContext,
   type PinInputContextProps,
   PinInputHiddenInput as HiddenInput,
-  type PinInputHiddenInputBaseProps,
   type PinInputHiddenInputProps as HiddenInputProps,
   type PinInputValueChangeDetails,
   type PinInputValueInvalidDetails,
@@ -29,7 +28,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(PinInput.RootProvider, { styledPart: 'root' })
 export const Root = withTranslations(withProvider(PinInput.Root, 'root'), 'pinInput', pinInputTranslations)
 /** @element div */

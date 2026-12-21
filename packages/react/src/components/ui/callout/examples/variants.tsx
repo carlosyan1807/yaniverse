@@ -11,8 +11,8 @@ const intentOptions = getKeys(calloutRecipe.variants.intent)
 export default function Example(props: CalloutProps) {
   return (
     <StoryGrid
-      rows={intentOptions}
-      cols={variantOptions}
+      rows={{ name: 'intent', values: intentOptions }}
+      cols={{ name: 'variant', values: variantOptions }}
       renderCell={(intent, variant) => (
         <Callout {...props} description={`${variant}/${intent}`} intent={intent} variant={variant} />
       )}

@@ -30,8 +30,8 @@ export const Disabled = meta.story({ render: DisabledExample })
 export const Variants = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={variants}
-      cols={orientations}
+      rows={{ name: 'variant', values: variants }}
+      cols={{ name: 'orientation', values: orientations }}
       renderCell={(variant, orientation) => (
         <BasicExample className="h-56 w-96" {...args} variant={variant} orientation={orientation} />
       )}
@@ -41,8 +41,8 @@ export const Variants = meta.story({
 export const Fit = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={fits}
-      cols={orientations}
+      rows={{ name: 'fit', values: fits }}
+      cols={{ name: 'orientation', values: orientations }}
       renderCell={(fit, orientation) => (
         <BasicExample className="h-56 w-96" {...args} fit={fit} orientation={orientation} />
       )}
@@ -52,8 +52,8 @@ export const Fit = meta.story({
 export const IndicatorFit = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={indicatorFits}
-      cols={orientations}
+      rows={{ name: 'indicatorFit', values: indicatorFits }}
+      cols={{ name: 'orientation', values: orientations }}
       renderCell={(indicatorFit, orientation) => (
         <BasicExample className="h-56 w-96" {...args} indicatorFit={indicatorFit} orientation={orientation} />
       )}
@@ -63,8 +63,8 @@ export const IndicatorFit = meta.story({
 export const Sizes = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={sizes}
-      cols={orientations}
+      rows={{ name: 'size', values: sizes }}
+      cols={{ name: 'orientation', values: orientations }}
       renderCell={(size, orientation) => (
         <BasicExample className="h-56 w-96" {...args} size={size} orientation={orientation} />
       )}
@@ -74,8 +74,8 @@ export const Sizes = meta.story({
 export const Rounded = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={roundedOptions}
-      cols={orientations}
+      rows={{ name: 'rounded', values: roundedOptions }}
+      cols={{ name: 'orientation', values: orientations }}
       renderCell={(rounded, orientation) => (
         <BasicExample className="h-56 w-96" {...args} rounded={rounded} orientation={orientation} />
       )}

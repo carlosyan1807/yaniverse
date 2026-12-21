@@ -27,7 +27,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Progress.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(Progress.Root, 'root'), 'progress', progressTranslations)

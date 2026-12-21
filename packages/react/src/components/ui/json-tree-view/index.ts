@@ -22,6 +22,7 @@ export {
   type RootProps as JsonTreeViewProps,
   RootProvider as JsonTreeViewRootProvider,
   type RootProviderProps as JsonTreeViewRootProviderProps,
+  type Translations as JsonTreeViewTranslations,
   Tree as JsonTreeViewTree,
   type TreeProps as JsonTreeViewTreeProps,
 } from './primitives.ts'

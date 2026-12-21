@@ -29,7 +29,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Editable.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(Editable.Root, 'root'), 'editable', editableTranslations)

@@ -16,7 +16,6 @@
     "changeset": "changeset",
     "check": "biome check",
     "check:imports": "tsx scripts/check-import-extensions.ts",
-    "check:use-client": "pnpm --filter @yaniverse/react check:use-client",
     "smoke:consumer": "tsx scripts/consumer-smoke.ts",
     "format": "biome format --write",
     "lint": "biome lint",

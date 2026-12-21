@@ -29,8 +29,8 @@ export const Basic = meta.story({ render: BasicExample })
 export const Variants = meta.story({
   render: (args) => (
     <StoryGrid
-      rows={variants}
-      cols={intents}
+      rows={{ name: 'variant', values: variants }}
+      cols={{ name: 'intent', values: intents }}
       renderCell={(variant, intent) => <BasicExample {...args} variant={variant} intent={intent} />}
     />
   ),

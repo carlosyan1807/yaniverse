@@ -22,7 +22,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element fieldset */
 export const RootProvider = withRootProvider(Fieldset.RootProvider, { styledPart: 'root' })
 /** @element fieldset */
 export const Root = withProvider(Fieldset.Root, 'root')

@@ -12,7 +12,6 @@ export {
   SwitchContext,
   type SwitchContextProps,
   SwitchHiddenInput as HiddenInput,
-  type SwitchHiddenInputBaseProps,
   type SwitchHiddenInputProps as HiddenInputProps,
   type UseSwitchContext,
   type UseSwitchProps,

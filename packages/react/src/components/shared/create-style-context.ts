@@ -187,7 +187,7 @@ export function createStyleContext<TRecipe extends RecipeFn>(recipe: TRecipe, op
    * 当前根 part 的额外 class/style 走 `className`/`style`）。
    *
    * `omitKeys`：recipe 轴与宿主原生 props 同名冲突时（如 HTML input 的 `size`），
-   * 传冲突键集把宿主声明摘除，recipe 轴接管该键（登记表见 scripts/primitives-registry.ts 的 collisions 字段）。
+   * 传冲突键集把宿主声明摘除，recipe 轴接管该键（由 scripts/lib/recipe-collisions.ts 类型探测 + 集中策略判定）。
    */
   function withProvider<TComponent extends ElementType, TOmit extends PropertyKey = never>(
     Component: TComponent,

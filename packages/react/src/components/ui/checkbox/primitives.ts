@@ -12,11 +12,7 @@ export {
   type CheckboxCheckedState,
   CheckboxContext,
   type CheckboxContextProps,
-  CheckboxGroupProvider,
-  type CheckboxGroupProviderBaseProps,
-  type CheckboxGroupProviderProps,
   CheckboxHiddenInput as HiddenInput,
-  type CheckboxHiddenInputBaseProps,
   type CheckboxHiddenInputProps as HiddenInputProps,
   type UseCheckboxContext,
   type UseCheckboxGroupContext,
@@ -35,7 +31,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element label */
 export const RootProvider = withRootProvider(Checkbox.RootProvider, { styledPart: 'root' })
 export const Root = withProvider(Checkbox.Root, 'root')
 /** @element div */
@@ -44,6 +40,7 @@ export const Group = withProvider(Checkbox.Group, 'group')
 export const Indicator = withContext(Checkbox.Indicator, 'indicator')
 /** @element span */
 export const Label = withContext(Checkbox.Label, 'label')
+export const GroupProvider = withRootProvider(Checkbox.GroupProvider, { styledPart: 'group' })
 
 export interface RootProviderProps extends ComponentProps<typeof RootProvider> {}
 export interface RootProps extends ComponentProps<typeof Root> {}
@@ -51,5 +48,6 @@ export interface ControlProps extends ComponentProps<typeof Control> {}
 export interface GroupProps extends ComponentProps<typeof Group> {}
 export interface IndicatorProps extends ComponentProps<typeof Indicator> {}
 export interface LabelProps extends ComponentProps<typeof Label> {}
+export interface GroupProviderProps extends ComponentProps<typeof GroupProvider> {}
 
 export const partAttrs = createPartAttrs(checkboxRecipe, 'checkbox')

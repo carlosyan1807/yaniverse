@@ -27,7 +27,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Carousel.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(Carousel.Root, 'root'), 'carousel', carouselTranslations)
