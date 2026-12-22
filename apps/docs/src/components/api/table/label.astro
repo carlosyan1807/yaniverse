@@ -1,0 +1,12 @@
+---
+/**
+ * API 表格字段标签：仅小屏视觉显示，读屏依赖表头 columnheader。
+ */
+interface Props {
+  text: string
+}
+
+const { text } = Astro.props
+---
+
+<span class="hidden font-semibold text-ink-dim max-sm:block" aria-hidden="true">{text}</span>

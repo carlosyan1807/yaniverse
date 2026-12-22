@@ -30,7 +30,11 @@ const hasDeprecated = Boolean(deprecated)
 ---
 
 <span class="flex items-baseline gap-2">
-  <code class:list={[{ 'line-through opacity-60': hasDeprecated }]}>{displayName}</code>
+  <span class="min-w-0">
+    <code class:list={['max-w-full min-w-0 wrap-anywhere', { 'line-through opacity-60': hasDeprecated }]}
+      >{displayName}</code
+    ></span
+  >
   {(isRecipeAxis || hasSince || hasDeprecated) && (
     <span class="inline-flex gap-1 align-middle whitespace-nowrap">
       {isRecipeAxis && (

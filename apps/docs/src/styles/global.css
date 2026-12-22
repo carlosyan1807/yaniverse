@@ -101,96 +101,13 @@
 }
 
 /*
- * 文档表格视觉契约（MDX Markdown 表格与 API grid 表格共享）。
- *
- * 这里有意接管 Starlight 默认的 Markdown 表格单元格视觉；MDX 的 th/td 与 API 的
- * `.api-table-cell` 共用同一组声明。保留 `.not-content` 守卫，避免影响 example
- * 预览区。API 表格特有布局（grid 行列、固定列宽、表头字号/颜色、顶部对齐）留在
- * table.astro / part-api.astro，不属于共享部分。
+ * Markdown 表格：在 Starlight 默认单元格样式之上补任意位置换行，避免长文本或
+ * 行内 code 撑破表格。API grid 表格样式直写在 components/api/table 的类上，
+ * 视觉值与 Starlight 默认表格对齐。
  */
 @layer components {
-  .sl-markdown-content :is(th, td):not(:where(.not-content *)),
-  .api-table-cell {
+  .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
     overflow-wrap: anywhere;
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid var(--sl-color-gray-5);
-  }
-
-  .api-table-cell {
-    min-width: 0;
-  }
-
-  .api-table-cell code {
-    /* display: inline-block; */
-    max-width: 100%;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .api-table-cell-label {
-    display: none;
-  }
-
-  .api-table-row {
-    display: grid;
-    grid-template-columns: var(--api-table-columns);
-    align-items: stretch;
-  }
-
-  /*
-   * 隔离 Starlight 正文流对相邻块的 margin-top 注入：API 表格用 div/role 承载，
-   * 若不归零，row/cell 会拿到 `--sl-content-gap-y` 的上边距，导致列错位。
-   */
-  .api-table,
-  .api-table > div,
-  .api-table [role="rowgroup"],
-  .api-table-row,
-  .api-table-cell {
-    margin: 0;
-  }
-
-  .sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)),
-  .api-table-cell:first-child {
-    padding-inline-start: 0;
-  }
-
-  .sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)),
-  .api-table-cell:last-child {
-    padding-inline-end: 0;
-  }
-
-  @media (width < 40rem) {
-    .api-table-header-row {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      padding: 0;
-      margin: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .api-table-row:not(.api-table-header-row) {
-      display: block;
-      border-bottom: 1px solid var(--sl-color-gray-5);
-    }
-
-    .api-table .api-table-cell,
-    .api-table .api-table-cell:first-child,
-    .api-table .api-table-cell:last-child {
-      padding: 0.5rem 0;
-      border-bottom: 0;
-    }
-
-    .api-table-cell-label {
-      display: block;
-      margin-bottom: 0.125rem;
-      color: var(--sl-color-gray-3);
-      font-size: var(--sl-text-xs);
-      font-weight: 600;
-    }
   }
 }
 

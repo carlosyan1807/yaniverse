@@ -6,6 +6,7 @@
  * 堆叠后长类型只影响自身折行，描述拿到整列宽度。
  */
 import Code from '../../ui/code.astro'
+import Label from './label.astro'
 
 interface Props {
   type: string
@@ -16,13 +17,29 @@ interface Props {
 }
 
 const { type, descriptionHtml, descriptionText } = Astro.props
+const t = Astro.locals.t
+const typeLabel = t('component.table.type')
+const descriptionLabel = t('component.table.description')
+const fieldClass =
+  'max-sm:grid max-sm:grid-cols-[var(--api-table-label-width)_minmax(0,1fr)] max-sm:items-baseline max-sm:gap-x-3'
 ---
 
-<div>
-  <Code code={type} />
+<div class="min-w-0">
+  <div class={fieldClass}>
+    <Label text={typeLabel} />
+    <div class="min-w-0 pe-1.5">
+      <Code code={type} class="wrap-anywhere" />
+    </div>
+  </div>
   {descriptionHtml ? (
-    <div class="mt-2 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={descriptionHtml} />
+    <div class:list={[fieldClass, 'mt-2']}>
+      <Label text={descriptionLabel} />
+      <div class="min-w-0 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={descriptionHtml} />
+    </div>
   ) : descriptionText ? (
-    <p class="mt-2 text-ink-dim">{descriptionText}</p>
+    <div class:list={[fieldClass, 'mt-2']}>
+      <Label text={descriptionLabel} />
+      <p class="min-w-0 text-ink-dim">{descriptionText}</p>
+    </div>
   ) : null}
 </div>
