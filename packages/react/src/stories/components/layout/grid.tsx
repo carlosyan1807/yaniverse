@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 
 import { cn } from '@yaniverse/design/styling'
 
-export interface StoryGridAxis<T extends string = string> {
+interface StoryGridAxis<T extends string = string> {
   name?: string
   values: readonly T[]
 }

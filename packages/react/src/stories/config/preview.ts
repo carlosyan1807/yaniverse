@@ -3,15 +3,13 @@ import addonDocs from '@storybook/addon-docs'
 import addonVitest from '@storybook/addon-vitest'
 import { definePreview } from '@storybook/react-vite'
 
-import { DocsContainer } from '#/stories/components/index.ts'
-
-import { StoryLayout, ThemeDecorator } from './decorators.tsx'
+import { DocsContainer, withLayout, withTheme } from '#/stories/components/index.ts'
 
 import '../styles/index.css'
 
 export default definePreview({
   addons: [addonA11y(), addonDocs(), addonVitest()],
-  decorators: [ThemeDecorator, StoryLayout],
+  decorators: [withTheme, withLayout],
   tags: ['autodocs'],
   globalTypes: {
     theme: {
