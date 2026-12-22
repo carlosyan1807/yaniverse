@@ -56,11 +56,7 @@ export interface PrimitiveComponent {
 export const REGISTRY: PrimitiveComponent[] = [
   { name: 'accordion' },
   { name: 'angle-slider' },
-  {
-    name: 'avatar',
-    customParts: { group: 'div', groupCount: { binding: 'root' } },
-    providerParts: ['group'],
-  },
+  { name: 'avatar' },
   { name: 'carousel' },
   { name: 'clipboard' },
   {
@@ -218,6 +214,7 @@ export const REGISTRY: PrimitiveComponent[] = [
   },
 
   // ── custom（自创组件，永不生成）：全量纳入 check:custom-components 规范检查 ──
+  { name: 'avatar-group' },
   { name: 'badge', rootKey: 'anchor' },
   { name: 'breadcrumb' },
   { name: 'button' },

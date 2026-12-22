@@ -33,25 +33,3 @@ parts:
     dataAttrs:
       - attr: data-avatar-image
         description: Marks the image node.
-  Group:
-    dataAttrs:
-      - attr: data-avatar-group
-        description: Marks the group node.
-    props:
-      classNames:
-        description: Per-slot `className` overrides, keyed by part name.
-      styles:
-        description: Per-slot `style` overrides, keyed by part name.
-  GroupCount:
-    dataAttrs:
-      - attr: data-avatar-group-count
-        description: Marks the count node.
-    props:
-      classNames:
-        description: Per-slot `className` overrides, keyed by part name.
-      styles:
-        description: Per-slot `style` overrides, keyed by part name.
-      ids:
-        description: Element `id` values inside the avatar, useful for composition.
-      onStatusChange:
-        description: Called when the image loading status changes.
