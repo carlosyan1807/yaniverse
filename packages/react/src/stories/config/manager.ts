@@ -1,7 +1,7 @@
 import type { State } from 'storybook/manager-api'
 import { addons } from 'storybook/manager-api'
 
-import { capitalize } from '@yaniverse/toolkit/string'
+import { pascalCase } from '@yaniverse/toolkit/string'
 
 addons.setConfig({
   layoutCustomisations: {
@@ -18,8 +18,7 @@ addons.setConfig({
   sidebar: {
     renderLabel: ({ name, type }) => {
       if (type === 'group' && name === 'ui') return `${name.toUpperCase()}`
-      if (type === 'component') return `${capitalize(name)}`
-      // if (type === 'docs') return '📚 文档'
+      if (type === 'component') return `${pascalCase(name)}`
       if (type === 'root' && name === 'components') return 'Components'
       return name
     },

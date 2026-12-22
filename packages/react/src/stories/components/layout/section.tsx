@@ -2,15 +2,10 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '@yaniverse/design/styling'
 
-// 模板约束：description 里枚举 recipe 轴名时照抄 xxxOptions 数组的顺序与拼写；
-// recipe 变轴时连带改 description（与 KB 档案更新同一批，不另设生成器）。
-
-type SectionProps = {
+export interface StorySectionProps extends ComponentProps<'section'> {
   title?: string
   description?: string
 }
-
-export type StorySectionProps = ComponentProps<'section'> & SectionProps
 
 export function StorySection(props: StorySectionProps) {
   const { title, description, children, className, ...restProps } = props
@@ -27,17 +22,5 @@ export function StorySection(props: StorySectionProps) {
       ) : null}
       {children}
     </section>
-  )
-}
-
-export type StoryRowProps = ComponentProps<'div'>
-
-export function StoryRow(props: StoryRowProps) {
-  const { children, className, ...restProps } = props
-
-  return (
-    <div className={cn('flex flex-wrap items-start gap-8', className)} {...restProps}>
-      {children}
-    </div>
   )
 }
