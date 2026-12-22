@@ -4,7 +4,7 @@
  *
  * props 表的 prop 名、recipe 轴名与 data 属性表的属性名共用这一件；名称按纯文本
  * 输出为 `<code>`，不经过 Markdown。内容语义归调用方（决定哪些标记出现），本组件
- * 只负责呈现，由 table.astro 以动态组件方式渲染。`table.astro` 不认识这些标记。
+ * 只负责呈现，单元格布局由调用方决定。
  */
 import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
 
@@ -12,13 +12,13 @@ interface Props {
   /** 标识符原文（不含反引号与 ? 后缀） */
   name: string
   /** 可选标记，展示为名后的 `?` */
-  optional?: boolean
+  optional?: boolean | undefined
   /** recipe 变体轴（info 图标 + tooltip） */
-  isRecipeAxis?: boolean
+  isRecipeAxis?: boolean | undefined
   /** `@since` 版本号；非空才展示 */
-  since?: string
+  since?: string | undefined
   /** `@deprecated` 说明文本；非空即按弃用渲染 */
-  deprecated?: string
+  deprecated?: string | undefined
 }
 
 const { name, optional = false, isRecipeAxis = false, since, deprecated } = Astro.props

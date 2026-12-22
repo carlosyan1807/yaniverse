@@ -9,7 +9,7 @@ import Code from '../../ui/code.astro'
 
 interface Props {
   /** 默认值源码文本；缺省表示没有默认值 */
-  value?: string
+  value?: string | undefined
 }
 
 const { value } = Astro.props

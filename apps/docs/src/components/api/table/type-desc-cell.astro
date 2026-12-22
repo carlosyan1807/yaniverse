@@ -10,16 +10,16 @@ import Code from '../../ui/code.astro'
 interface Props {
   type: string
   /** catalog/overrides 预渲染的描述 HTML */
-  descriptionHtml?: string
+  descriptionHtml?: string | undefined
   /** 过渡：asChild/classNames/styles 的 i18n 回退纯文本（尚未迁入 catalog overrides） */
-  descriptionText?: string
+  descriptionText?: string | undefined
 }
 
 const { type, descriptionHtml, descriptionText } = Astro.props
 ---
 
 <div>
-  <Code code={type} class="wrap-break-word" />
+  <Code code={type} />
   {descriptionHtml ? (
     <div class="mt-2 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={descriptionHtml} />
   ) : descriptionText ? (

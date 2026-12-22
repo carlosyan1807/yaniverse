@@ -1,20 +1,35 @@
 ---
 /**
- * 一个 part 的 API 块：注释 + props 表 + data 属性表（构建期渲染，零客户端 JS）。
+ * 一个 part 的 API 块：注释 + props 表 + data 属性表（构建期渲染，只有一个折叠交互脚本）。
  *
  * 数据由 `component-api.astro` 传入（合并后的 `ComponentDocPart`）：本组件不解析路由、
  * 不加载 catalog，只做编排；两张表同样只接收数据，视图与数据源彻底解耦。
+ *
+ * 列固定为 props 三列（名字 / 默认值 / 类型+描述）与 dataAttrs 两列（属性 / 说明）。
+ * props 里的变体轴按外观旋钮混排，通用 prop 收进表尾折叠区。
  *
  * 标题与 ToC 不在这里：`component-api.astro` 用 `<AnchorHeading>` 输出 `###`，
  * `middlewares/component-api-toc.ts` 把同一批标题补进 ToC。本组件只负责标题下面的内容。
  */
 import { isNonEmptyString } from '@yaniverse/toolkit/predicate'
 
-import { partDescriptionHtml, renderedMarkdownOf } from '#/lib/collections/markdown/component-keys.ts'
+import {
+  dataAttrDescriptionHtml,
+  partDescriptionHtml,
+  propDescriptionHtml,
+  renderedMarkdownOf,
+  variantDescriptionHtml,
+} from '#/lib/collections/markdown/component-keys.ts'
+import type { UtilityProp } from '#/lib/loaders/components/constants.ts'
+import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
 import type { ComponentDocPart, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
+import { uid } from '#/lib/uid.ts'
 
-import DataAttrsTable from './data-attrs-table.astro'
-import PropsTable from './props-table.astro'
+import TableCell from './table/cell.astro'
+import DefaultCell from './table/default-cell.astro'
+import NameCell from './table/name-cell.astro'
+import Table from './table/table.astro'
+import TypeDescCell from './table/type-desc-cell.astro'
 
 interface Props {
   /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
@@ -23,12 +38,217 @@ interface Props {
   variants: ComponentVariantAxis[]
 }
 
+interface DescriptionProps {
+  descriptionHtml?: string
+  descriptionText?: string
+}
+
+type Prop = (typeof target.props)[number]
+
+type PrimaryRow =
+  | {
+      kind: 'axis'
+      sortName: string
+      required: false
+      axis: ComponentVariantAxis
+      descriptionHtml: string
+    }
+  | {
+      kind: 'prop'
+      sortName: string
+      required: boolean
+      prop: Prop
+      descriptionHtml: string
+    }
+
 const { target, variants } = Astro.props
-const partDescription = partDescriptionHtml(renderedMarkdownOf(Astro.locals), target.name)
+const t = Astro.locals.t
+const html = renderedMarkdownOf(Astro.locals)
+const partDescription = partDescriptionHtml(html, target.name)
+const nameLabel = t('component.table.name')
+const defaultLabel = t('component.table.default')
+const typeDescLabel = `${t('component.table.type')} / ${t('component.table.description')}`
+const attributeLabel = t('component.table.attribute')
+const descriptionLabel = t('component.table.description')
+
+const propsColumns = [
+  { label: nameLabel, width: '10rem' },
+  { label: defaultLabel, width: '8rem', nowrap: true },
+  { label: typeDescLabel },
+]
+
+const dataAttrColumns = [{ label: attributeLabel, width: '14rem' }, { label: descriptionLabel }]
+
+const axisRows: PrimaryRow[] = variants.map((axis) => ({
+  kind: 'axis',
+  sortName: axis.axis,
+  required: false,
+  axis,
+  descriptionHtml: variantDescriptionHtml(html, axis.axis),
+}))
+
+const propRows: PrimaryRow[] = target.props
+  .filter((prop) => !isUtilityProp(prop.name))
+  .map((prop) => ({
+    kind: 'prop',
+    sortName: prop.name,
+    required: !prop.optional,
+    prop,
+    descriptionHtml: propDescriptionHtml(html, target.name, prop.name),
+  }))
+
+// 必填 props 置顶；其余 props 与变体轴按名字混排，读者先看必填项，再按名字找其余项。
+const primaryRows = [...axisRows, ...propRows].sort(
+  (a, b) => Number(b.required) - Number(a.required) || a.sortName.localeCompare(b.sortName, 'en'),
+)
+
+const utilityRows = target.props.filter((prop): prop is Prop & { name: UtilityProp } => isUtilityProp(prop.name))
+
+// 通用 prop 的文案是横切面文案：gen 侧不落（见 `constants.ts`），默认取 i18n；
+// overrides 覆盖时合并值非空，优先展示覆盖值。i18n 回退文案尚未迁入 catalog overrides（0070 后续），
+// 暂按纯文本展示（不渲染 Markdown）。
+const utilityDescription = (prop: Prop & { name: UtilityProp }): DescriptionProps =>
+  prop.description !== ''
+    ? { descriptionHtml: propDescriptionHtml(html, target.name, prop.name) }
+    : { descriptionText: t(`component.props.${prop.name}`) }
+
+const hasPropsTable = primaryRows.length > 0 || utilityRows.length > 0
+const utilityGroupId = uid('table-group')
 ---
 
 {isNonEmptyString(partDescription) && (
   <div class="mt-2 mb-4 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={partDescription} />
 )}
-<PropsTable target={target} variants={variants} />
-<DataAttrsTable target={target} />
+
+{hasPropsTable && (
+  <Table columns={propsColumns}>
+    {primaryRows.length > 0 && (
+      <div role="rowgroup">
+        {primaryRows.map((row) => (
+          <div role="row" class="api-table-row">
+            {row.kind === 'axis' ? (
+              <>
+                <TableCell label={nameLabel}>
+                  <NameCell name={row.axis.axis} optional isRecipeAxis />
+                </TableCell>
+                <TableCell label={defaultLabel}>
+                  <DefaultCell value={row.axis.defaultValue} />
+                </TableCell>
+                <TableCell label={typeDescLabel}>
+                  <TypeDescCell type={row.axis.type} descriptionHtml={row.descriptionHtml} />
+                </TableCell>
+              </>
+            ) : (
+              <>
+                <TableCell label={nameLabel}>
+                  <NameCell
+                    name={row.prop.name}
+                    optional={row.prop.optional}
+                    since={row.prop.since}
+                    deprecated={row.prop.deprecated}
+                  />
+                </TableCell>
+                <TableCell label={defaultLabel}>
+                  <DefaultCell value={row.prop.defaultValue} />
+                </TableCell>
+                <TableCell label={typeDescLabel}>
+                  <TypeDescCell type={row.prop.type} descriptionHtml={row.descriptionHtml} />
+                </TableCell>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {utilityRows.length > 0 && (
+      <>
+        <div role="rowgroup">
+          <div role="row" class="api-table-row">
+            <div role="cell" class="api-table-cell py-0" aria-colspan={propsColumns.length} style="grid-column: 1 / -1">
+              <button
+                type="button"
+                class:list={[
+                  'group cursor-pointer ',
+                  'flex items-center gap-1',
+                  'w-full h-9 text-left',
+                  'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
+                ]}
+                data-row-toggle-btn
+                aria-controls={utilityGroupId}
+                aria-expanded="false">
+                <svg
+                  class="size-3.5 shrink-0 transition-transform group-aria-expanded:rotate-90"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+                <span>{t('component.props.utilities')}</span>
+                <span>({utilityRows.length})</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          id={utilityGroupId}
+          data-expanded="false"
+          class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] data-[expanded=true]:grid-rows-[1fr] data-[expanded=true]:opacity-100"
+          inert>
+          <div role="rowgroup" class="overflow-hidden">
+            {utilityRows.map((prop) => (
+              <div role="row" class="api-table-row">
+                <TableCell label={nameLabel}>
+                  <NameCell name={prop.name} optional={prop.optional} since={prop.since} deprecated={prop.deprecated} />
+                </TableCell>
+                <TableCell label={defaultLabel}>
+                  <DefaultCell value={prop.defaultValue} />
+                </TableCell>
+                <TableCell label={typeDescLabel}>
+                  <TypeDescCell type={prop.type} {...utilityDescription(prop)} />
+                </TableCell>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    )}
+  </Table>
+)}
+
+{target.dataAttrs.length > 0 && (
+  <Table columns={dataAttrColumns}>
+    <div role="rowgroup">
+      {target.dataAttrs.map((attr, index) => (
+        <div role="row" class="api-table-row">
+          <TableCell label={attributeLabel}>
+            <NameCell name={attr.attr} />
+          </TableCell>
+          <TableCell label={descriptionLabel} class="text-ink-dim">
+            <Fragment set:html={dataAttrDescriptionHtml(html, target.name, index)} />
+          </TableCell>
+        </div>
+      ))}
+    </div>
+  </Table>
+)}
+
+<script>
+document.querySelectorAll<HTMLElement>('[data-row-toggle-btn]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const next = button.getAttribute('aria-expanded') !== 'true'
+    button.setAttribute('aria-expanded', String(next))
+
+    const target = button.getAttribute('aria-controls')
+    const group = target ? document.getElementById(target) : null
+    if (!group) return
+
+    group.toggleAttribute('inert', !next)
+    group.dataset.expanded = String(next)
+  })
+})
+</script>

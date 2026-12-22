@@ -1,5 +1,5 @@
 /**
- * 跨层共享的 props 名单（生成器 `scripts/lib/props.ts` 与渲染件 `props-table.astro` 共用）。
+ * 跨层共享的 props 名单（生成器 `scripts/lib/props.ts` 与渲染件 `part-api.astro` 共用）。
  *
  * 名单是 `as const` 数组而不是 Set：消费方靠类型守卫收窄出字面量类型，名单增删会同时
  * 反映到 `HiddenProp` / `UtilityProp` 上（i18n 键、`t()` 调用、gen 过滤都跟类型走），
