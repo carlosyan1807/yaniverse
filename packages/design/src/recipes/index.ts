@@ -2,6 +2,7 @@ export { type Intent } from '../presets/index.ts'
 export { type AccordionParts, type AccordionVariantProps, accordionRecipe } from './accordion.ts'
 export { type AngleSliderParts, type AngleSliderVariantProps, angleSliderRecipe } from './angle-slider.ts'
 export { type AvatarParts, type AvatarVariantProps, avatarRecipe } from './avatar.ts'
+export { type AvatarGroupParts, type AvatarGroupVariantProps, avatarGroupRecipe } from './avatar-group.ts'
 export { type BadgeParts, type BadgeVariantProps, badgeRecipe } from './badge.ts'
 export { type BreadcrumbParts, type BreadcrumbVariantProps, breadcrumbRecipe } from './breadcrumb.ts'
 export {

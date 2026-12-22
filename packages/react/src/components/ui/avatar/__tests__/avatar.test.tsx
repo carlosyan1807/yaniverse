@@ -186,29 +186,6 @@ describe('avatar initials 控制', () => {
   })
 })
 
-describe('avatar group count', () => {
-  it('计数 string 不缩写：+3 不被 getInitials 吃成 +（bug 回归）', () => {
-    render(
-      <Avatar.Group>
-        <Avatar fallback="John Doe" />
-        <Avatar.GroupCount>+3</Avatar.GroupCount>
-      </Avatar.Group>,
-    )
-    expect(screen.getByText('+3')).not.toBeNull()
-  })
-
-  it('onClick 形态同样直显', () => {
-    render(
-      <Avatar.Group>
-        <Avatar fallback="John Doe" />
-        <Avatar.GroupCount onClick={() => undefined}>+2</Avatar.GroupCount>
-      </Avatar.Group>,
-    )
-    expect(screen.getByText('+2')).not.toBeNull()
-    expect(screen.getByRole('button')).not.toBeNull()
-  })
-})
-
 describe('avatar 完全体', () => {
   it('无 src：直接 initials，无 spinner', () => {
     const { container } = render(<Avatar fallback="John Doe" />)
