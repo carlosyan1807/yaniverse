@@ -17,14 +17,14 @@
     },
     {
       "axis": "size",
-      "type": "'xl' | 'md' | 'tiny' | 'xs' | 'sm' | 'lg' | 'xl2'",
+      "type": "'md' | 'xl' | 'tiny' | 'xs' | 'sm' | 'lg' | 'xl2'",
       "values": ["tiny", "xs", "sm", "md", "lg", "xl", "xl2"],
       "defaultValue": "'md'",
-      "description": "尺寸，控制头像直径与组内重叠量。"
+      "description": "尺寸，控制头像直径与字号。"
     },
     {
       "axis": "rounded",
-      "type": "'xl' | 'md' | 'sm' | 'lg' | 'none' | 'full'",
+      "type": "'md' | 'xl' | 'sm' | 'lg' | 'none' | 'full'",
       "values": ["none", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "'xl'",
       "description": "圆角，控制头像轮廓的圆润程度。"
@@ -32,9 +32,88 @@
   ],
   "parts": [
     {
+      "name": "Avatar",
+      "element": "div",
+      "description": "根据图片加载状态自动组合 `Avatar.Image` 与 `Avatar.Fallback`。",
+      "props": [
+        {
+          "name": "alt",
+          "origin": "own",
+          "type": "string",
+          "optional": true,
+          "description": "图片替代文本；缺省时使用字符串 fallback。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "delayMs",
+          "origin": "own",
+          "type": "number",
+          "optional": true,
+          "defaultValue": "300",
+          "description": "加载指示器的延迟毫秒数；仅加载分支生效。\n错误或无 `src` 时立即显示回退内容。"
+        },
+        {
+          "name": "fallback",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "回退内容；字符串按姓名处理并自动取首字母。"
+        },
+        {
+          "name": "ids",
+          "origin": "zag",
+          "type": "ElementIds",
+          "optional": true,
+          "description": "The ids of the elements in the avatar. Useful for composition."
+        },
+        {
+          "name": "initials",
+          "origin": "own",
+          "type": "false | GetInitialsOptions",
+          "optional": true,
+          "description": "字符串 fallback 的缩写控制；仅字符串生效。\n`false` 直显；对象透传 `getInitials` 选项。"
+        },
+        {
+          "name": "loadingIndicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "<Spinner />",
+          "description": "加载指示器；仅加载分支生效。\n传 `null` 可只保留占位、不显示图标。"
+        },
+        {
+          "name": "onStatusChange",
+          "origin": "zag",
+          "type": "(details: StatusChangeDetails) => void",
+          "optional": true,
+          "description": "Functional called when the image loading status changes."
+        },
+        {
+          "name": "src",
+          "origin": "own",
+          "type": "string",
+          "optional": true,
+          "description": "图片地址；缺省时只渲染回退内容。"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
       "name": "Root",
       "element": "div",
-      "description": "放在 `Avatar.Group` 中时继承组的尺寸等变体；显式传入的 props 覆盖组默认值。",
+      "description": "放在 `AvatarGroup` 中时继承组的 variant / intent / 尺寸 / 圆角默认值；\n显式传入的 props 覆盖组默认值。",
       "props": [
         {
           "name": "asChild",
@@ -46,7 +125,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -67,7 +146,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
           "optional": true,
           "description": ""
         }
@@ -88,14 +167,14 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
+          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -165,83 +244,11 @@
           "description": "图片解码方式；`async` 可避免解码阻塞首帧。"
         }
       ]
-    },
-    {
-      "name": "Group",
-      "element": "div",
-      "description": "横向叠排子头像，并统一设置尺寸等变体；子头像显式 props 可覆盖。\n\n叠排顺序与 DOM 顺序一致（后压前；RTL 自动镜像）。",
-      "props": [
-        {
-          "name": "asChild",
-          "origin": "ark",
-          "type": "boolean",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "classNames",
-          "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "styles",
-          "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
-          "optional": true,
-          "description": ""
-        }
-      ]
-    },
-    {
-      "name": "GroupCount",
-      "element": "div",
-      "description": "传入 `onClick` 时渲染为 `<button>`。\n\n用于在头像组末尾显示剩余数量（如 `+3`）；内容由 `children` 提供。",
-      "props": [
-        {
-          "name": "asChild",
-          "origin": "ark",
-          "type": "boolean",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "classNames",
-          "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', ClassNameValue>>",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "ids",
-          "origin": "zag",
-          "type": "ElementIds",
-          "optional": true,
-          "description": "The ids of the elements in the avatar. Useful for composition."
-        },
-        {
-          "name": "onClick",
-          "origin": "own",
-          "type": "MouseEventHandler<HTMLButtonElement>",
-          "optional": true,
-          "description": "点击回调；传入时渲染为原生 `<button type=\"button\">`，否则使用默认的 `<div>` 根元素。"
-        },
-        {
-          "name": "onStatusChange",
-          "origin": "zag",
-          "type": "(details: StatusChangeDetails) => void",
-          "optional": true,
-          "description": "Functional called when the image loading status changes."
-        },
-        {
-          "name": "styles",
-          "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback' | 'group', CSSProperties>>",
-          "optional": true,
-          "description": ""
-        }
-      ]
     }
-  ]
+  ],
+  "types": {
+    "AvatarStatusChangeDetails": {
+      "code": "export interface StatusChangeDetails {\n  status: LoadStatus;\n}"
+    }
+  }
 }

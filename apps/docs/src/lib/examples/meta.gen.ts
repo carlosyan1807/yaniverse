@@ -8,7 +8,6 @@ export const exampleMeta = {
   react: {
     'avatar-basic': '#/catalog/react/components/avatar/examples/basic.tsx',
     'avatar-fallback': '#/catalog/react/components/avatar/examples/fallback.tsx',
-    'avatar-group': '#/catalog/react/components/avatar/examples/group.tsx',
     'avatar-variants': '#/catalog/react/components/avatar/examples/variants.tsx',
     'chip-basic': '#/catalog/react/components/chip/examples/basic.tsx',
     'chip-variants': '#/catalog/react/components/chip/examples/variants.tsx',
