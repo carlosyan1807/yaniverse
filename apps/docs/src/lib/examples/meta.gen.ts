@@ -1,7 +1,7 @@
 /**
  * 示例清单（构建期生成，请勿手动编辑）
  *
- * 生成：pnpm --filter @yaniverse/docs gen:examples；Vite 插件在 dev/build 也会刷新。
+ * 生成：pnpm --filter @yaniverse/docs gen examples；Vite 插件在 dev/build 也会刷新。
  */
 
 export const exampleMeta = {

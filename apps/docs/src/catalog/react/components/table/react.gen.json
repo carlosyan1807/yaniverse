@@ -3,7 +3,7 @@
   "variants": [
     {
       "axis": "density",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "密度，控制行高与单元格留白。"
@@ -17,21 +17,21 @@
     },
     {
       "axis": "selectedIntent",
-      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "type": "'danger' | 'info' | 'neutral' | 'primary' | 'success' | 'warning'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "'info'",
       "description": "选中行的语义意图，控制选中状态的色系。"
     },
     {
       "axis": "selectedStyle",
-      "type": "'subtle' | 'outline' | 'surface' | 'none'",
+      "type": "'none' | 'outline' | 'subtle' | 'surface'",
       "values": ["subtle", "outline", "surface", "none"],
       "defaultValue": "'surface'",
       "description": "选中行的视觉样式，控制底色与描边的组合。"
     },
     {
       "axis": "pinned",
-      "type": "'start' | 'end'",
+      "type": "'end' | 'start'",
       "values": ["start", "end"],
       "description": "固定列方向，控制列在横向滚动时的停靠侧。"
     },
@@ -59,7 +59,7 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Table",
       "element": "div",
       "description": "提供表壳、圆角与内边距；`translations` 供子件读取文案。",
       "props": [
@@ -73,14 +73,14 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', ClassNameValue>>",
+          "type": "Partial<Record<'body' | 'caption' | 'cell' | 'columnHeader' | 'columnHeaderAside' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderReveal' | 'content' | 'empty' | 'emptyCell' | 'emptyContent' | 'expandTrigger' | 'footer' | 'header' | 'loading' | 'root' | 'row' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'body' | 'caption' | 'footer' | 'header' | 'content' | 'cell' | 'row' | 'empty' | 'loading' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderAside' | 'expandTrigger' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc' | 'emptyCell' | 'emptyContent' | 'columnHeader' | 'columnHeaderReveal', CSSProperties>>",
+          "type": "Partial<Record<'body' | 'caption' | 'cell' | 'columnHeader' | 'columnHeaderAside' | 'columnHeaderContent' | 'columnHeaderMain' | 'columnHeaderReveal' | 'content' | 'empty' | 'emptyCell' | 'emptyContent' | 'expandTrigger' | 'footer' | 'header' | 'loading' | 'root' | 'row' | 'sortIndicator' | 'sortIndicatorAsc' | 'sortIndicatorDesc', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -324,7 +324,7 @@
         {
           "name": "children",
           "origin": "own",
-          "type": "ReactNode | (state: TableExpandTriggerState) => ReactNode",
+          "type": "(state: TableExpandTriggerState) => ReactNode | ReactNode",
           "optional": true,
           "description": "按钮内容；缺省 plus/minus。函数形态收 `{ isExpanded }`，可按状态换图标。"
         },
@@ -516,7 +516,7 @@
         {
           "name": "children",
           "origin": "own",
-          "type": "ReactNode | (sorted: TableSortDirection) => ReactNode",
+          "type": "(sorted: TableSortDirection) => ReactNode | ReactNode",
           "optional": true,
           "description": "自定义结构。传函数可拿到当前方向自行分支（单图标旋转 / 换形状）：\n\n```tsx\n<Table.SortIndicator sorted=\"asc\">\n  {(sorted) => (sorted === 'asc' ? <IconArrowUp /> : <IconArrowDown />)}\n</Table.SortIndicator>\n```\n\n传节点即完全接管（不再渲染默认双箭头）；缺席走默认双箭头。"
         },
@@ -650,5 +650,19 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "TableExpandTriggerState": {
+      "code": "export interface TableExpandTriggerState {\n  /** 当前行展开态（应用层据此换图标） */\n  isExpanded: boolean\n}"
+    },
+    "TableRevealVisibility": {
+      "code": "export type TableRevealVisibility = 'auto' | 'always'"
+    },
+    "TableSortDirection": {
+      "code": "export type TableSortDirection = false | 'asc' | 'desc'"
+    },
+    "TableTranslations": {
+      "code": "export interface TableTranslations {\n  /** 空态占位文案 */\n  empty?: string\n  /** 加载遮罩文案 */\n  loading?: string\n  /** 行展开触发器的双态文案（`Table.ExpandTrigger` 的 aria-label 缺省） */\n  expand?: { expand: string; collapse: string }\n}"
+    }
+  }
 }

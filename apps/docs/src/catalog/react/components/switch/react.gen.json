@@ -3,14 +3,14 @@
   "variants": [
     {
       "axis": "intent",
-      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "type": "'danger' | 'info' | 'neutral' | 'primary' | 'success' | 'warning'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "'primary'",
       "description": "开关语义意图，控制选中态颜色。"
     },
     {
       "axis": "size",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "开关尺寸，控制轨道、滑块与文字大小。"
@@ -18,7 +18,7 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Switch",
       "element": "label",
       "description": "自动注入隐藏原生输入，用于表单提交与可访问性。",
       "props": [
@@ -39,7 +39,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "type": "Partial<Record<'control' | 'label' | 'root' | 'thumb', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -102,14 +102,14 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "type": "Partial<Record<'control' | 'label' | 'root' | 'thumb', CSSProperties>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "value",
           "origin": "zag",
-          "type": "string | number",
+          "type": "number | string",
           "optional": true,
           "description": "The value of switch input. Useful for form submission."
         }
@@ -130,14 +130,14 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', ClassNameValue>>",
+          "type": "Partial<Record<'control' | 'label' | 'root' | 'thumb', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'control' | 'thumb', CSSProperties>>",
+          "type": "Partial<Record<'control' | 'label' | 'root' | 'thumb', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -192,5 +192,10 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "SwitchCheckedChangeDetails": {
+      "code": "export interface CheckedChangeDetails {\n  checked: boolean;\n}"
+    }
+  }
 }

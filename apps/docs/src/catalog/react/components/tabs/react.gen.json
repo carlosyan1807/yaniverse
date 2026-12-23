@@ -17,21 +17,21 @@
     },
     {
       "axis": "indicatorFit",
-      "type": "'inset' | 'flush'",
+      "type": "'flush' | 'inset'",
       "values": ["inset", "flush"],
       "defaultValue": "'inset'",
       "description": "指示器贴合方式，控制其与外框的相对尺寸。"
     },
     {
       "axis": "size",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "尺寸，控制高度与字号。"
     },
     {
       "axis": "rounded",
-      "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
+      "type": "'full' | 'lg' | 'md' | 'none' | 'sm'",
       "values": ["none", "sm", "md", "lg", "full"],
       "defaultValue": "'md'",
       "description": "圆角，控制列表、触发器与指示器的边角。"
@@ -39,14 +39,14 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Tabs",
       "element": "div",
       "description": "",
       "props": [
         {
           "name": "activationMode",
           "origin": "zag",
-          "type": "'manual' | 'automatic'",
+          "type": "'automatic' | 'manual'",
           "optional": true,
           "description": "The activation mode of the tabs. Can be `manual` or `automatic`\n- `manual`: Tabs are activated when clicked or press `enter` key.\n- `automatic`: Tabs are activated when receiving focus"
         },
@@ -60,7 +60,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "type": "Partial<Record<'content' | 'indicator' | 'list' | 'root' | 'trigger', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -151,7 +151,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "type": "Partial<Record<'content' | 'indicator' | 'list' | 'root' | 'trigger', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -180,7 +180,7 @@
     },
     {
       "name": "RootProvider",
-      "element": "none",
+      "element": "div",
       "description": "",
       "props": [
         {
@@ -193,7 +193,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', ClassNameValue>>",
+          "type": "Partial<Record<'content' | 'indicator' | 'list' | 'root' | 'trigger', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -214,7 +214,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'list' | 'indicator' | 'trigger', CSSProperties>>",
+          "type": "Partial<Record<'content' | 'indicator' | 'list' | 'root' | 'trigger', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -284,7 +284,7 @@
         {
           "name": "indicator",
           "origin": "own",
-          "type": "false | IndicatorProps",
+          "type": "IndicatorProps | false",
           "optional": true,
           "description": "自定义指示器配置；`false` 关闭内置指示器。"
         }
@@ -318,5 +318,16 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "TabsFocusChangeDetails": {
+      "code": "export interface FocusChangeDetails {\n  focusedValue: string;\n}"
+    },
+    "TabsTranslations": {
+      "code": "export interface TabsTranslations extends Translations {}"
+    },
+    "TabsValueChangeDetails": {
+      "code": "export interface ValueChangeDetails {\n  value: string;\n}"
+    }
+  }
 }

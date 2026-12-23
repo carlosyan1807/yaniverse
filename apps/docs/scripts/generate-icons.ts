@@ -1,7 +1,7 @@
 /**
  * docs 站图标 codegen：从 design 提取库取原始 SVG 数据，产纯数据产物。
  *
- * 直跑：pnpm --filter @yaniverse/docs gen:icons
+ * 直跑：pnpm --filter @yaniverse/docs gen icons
  * 链路：design extractIconRecords（iconify 提取）→ 写盘；
  * docs 只持自己的清单与产物头，渲染由 icons/icon.astro 负责。
  *
@@ -32,7 +32,7 @@ const DOCS_ICON_NAMES = [
 const HEADER = `/**
  * docs 站内置图标数据（构建期生成，请勿手动编辑）
  *
- * 生成：pnpm --filter @yaniverse/docs gen:icons（来源：design 提取库 + DOCS_ICON_NAMES）
+ * 生成：pnpm --filter @yaniverse/docs gen icons（来源：design 提取库 + DOCS_ICON_NAMES）
  * 定位：文档站 UI 挂件图标的原始 SVG 数据，供 icons/icon.astro 渲染。
  */
 `

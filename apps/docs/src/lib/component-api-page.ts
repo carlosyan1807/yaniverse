@@ -93,7 +93,9 @@ function toAxisRow(html: MarkdownHtmlMap, axis: ComponentVariantAxis): Component
  */
 export function buildComponentApiPage(doc: ComponentDoc, html: MarkdownHtmlMap): ComponentApiPage {
   if (doc.parts.length === 0) {
-    throw new Error(`[component-api] catalog 里没有「${doc.component}」的 parts，先跑 gen:docs`)
+    throw new Error(
+      `[component-api] catalog 里没有「${doc.component}」的 parts，先跑 pnpm --filter @yaniverse/docs gen`,
+    )
   }
 
   const sections = sectionsOf(doc)

@@ -6,7 +6,7 @@
  * 避免第二份手写联合类型漂移。三项的 includes 查找成本可以忽略。
  *
  * 两个名单分开是因为语义不同：
- * - `HIDDEN_PROPS`：**完全不进数据**。组件之间语义完全一致，进 `react.json` 只是把同一句话
+ * - `HIDDEN_PROPS`：**完全不进数据**。组件之间语义完全一致，进 `react.gen.json` 只是把同一句话
  *   在每个组件里重复一遍（`className` 拼到根节点）。
  * - `UTILITY_PROPS`：**进数据但默认收进折叠区**。它们是「组合/透传」类能力，说明文案是
  *   横切面文案，在框架级 `overrides.<lang>.yaml` 的 `componentProps.<name>` 一处维护；

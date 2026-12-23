@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../schema/components.json
+# yaml-language-server: $schema=../../../schema/components.gen.json
 #
 # 中文页的覆盖层：只写「提取物不是中文」的条目。
 parts:

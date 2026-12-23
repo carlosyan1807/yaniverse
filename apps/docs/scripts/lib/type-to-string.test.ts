@@ -122,3 +122,52 @@ test('typeToString renders operators and reflection call/object shapes, rejectin
   assert.equal(type({ type: 'reflection', declaration: {} }), 'object')
   assert.throws(() => type({ type: 'bogus' }), /未覆盖的 typedoc type 形态/)
 })
+
+test('typeToString renders tuple members, rest, template, indexed access, query and mapped types', () => {
+  assert.equal(
+    type({
+      type: 'tuple',
+      elements: [
+        { type: 'intrinsic', name: 'string' },
+        { type: 'namedTupleMember', name: 'value', isOptional: true, element: { type: 'intrinsic', name: 'number' } },
+      ],
+    }),
+    '[string, value?: number]',
+  )
+  assert.equal(
+    type({
+      type: 'tuple',
+      elements: [{ type: 'rest', elementType: { type: 'array', elementType: { type: 'intrinsic', name: 'string' } } }],
+    }),
+    '[...string[]]',
+  )
+  assert.equal(
+    type({
+      type: 'templateLiteral',
+      head: 'data-',
+      tail: [[{ type: 'intrinsic', name: 'string' }, '-x']],
+    }),
+    `data-\${string}-x`,
+  )
+  assert.equal(
+    type({
+      type: 'indexedAccess',
+      objectType: { type: 'reference', name: 'Foo' },
+      indexType: { type: 'typeOperator', operator: 'keyof', target: { type: 'reference', name: 'Bar' } },
+    }),
+    'Foo[keyof Bar]',
+  )
+  assert.equal(type({ type: 'query', queryType: { type: 'reference', name: 'CONST' } }), 'typeof CONST')
+  assert.equal(
+    type({
+      type: 'mapped',
+      parameter: 'K',
+      parameterType: { type: 'reference', name: 'Keys' },
+      templateType: { type: 'reference', name: 'Value' },
+      readonlyModifier: '+',
+      optionalModifier: '+',
+      nameType: { type: 'intrinsic', name: 'string' },
+    }),
+    '{ readonly [K in Keys as string]?: Value }',
+  )
+})

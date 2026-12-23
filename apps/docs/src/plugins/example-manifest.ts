@@ -26,7 +26,7 @@ const isExampleFile = (file: string): boolean =>
  * 生成 `ExampleName` 的构建期清单（同时给 IDE/tsc 与运行时元数据用）。
  *
  * 生成物要能被 `tsc`/`astro check` 看到，不能只依赖 dev server 的写盘：
- * `gen:examples` 显式生成，`check` 校验是否过期。
+ * `gen examples` 显式生成，`check` 校验是否过期。
  */
 export function exampleManifest() {
   return {

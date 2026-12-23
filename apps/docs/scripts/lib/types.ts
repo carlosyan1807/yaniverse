@@ -39,6 +39,10 @@ export interface ComponentSurface {
 export interface ComponentFramework {
   /** UI 组件源码根目录（TS checker 与运行时 import 共用） */
   componentDir: string
+  /** TypeDoc 根模块来源目录（仓库相对 POSIX）；undefined 表示只取所有非域根模块 */
+  componentSourceDir?: string
+  /** 组件域的 TypeDoc 入口（当前收录的组件）；域入口由 `domainApis[].tsEntry` 补充 */
+  componentEntryPoints?: readonly string[]
   tsconfigPath: string
   typedocJson: string
   loadRuntimeModule(component: string): Promise<Record<string, unknown>>
@@ -54,7 +58,7 @@ export interface CatalogOutputConfig {
   framework: string
   /** 该框架的组件 catalog 目录（每个组件一个子目录） */
   catalogDir: string
-  /** 组件数据文件名（如 react.json） */
+  /** 组件数据文件名（如 react.gen.json） */
   catalogFile: string
   /** 生成的 zod schema JSON 输出路径 */
   schemaPath: string
@@ -72,6 +76,20 @@ export interface CatalogOutputConfig {
   frameworkReportRoot: string
   /** 该框架的示例扫描根，供 example texts 校验按配置扫描 */
   exampleRoots: readonly { directory: string; framework: string }[]
+  /** 非组件域的公开面输出（hooks/utils 等）：按域聚合单 JSON */
+  domainApis?: readonly DomainApiConfig[]
+}
+
+/** 非组件域（hooks/utils）的数据输出配置。 */
+export interface DomainApiConfig {
+  /** 域名（产物子目录名，如 hooks / utils） */
+  name: string
+  /** TypeDoc 根模块入口源文件（仓库相对 POSIX） */
+  sourceFile: string
+  /** TS 模块入口绝对路径（公开类型源码提取用） */
+  tsEntry: string
+  /** 产物 JSON 绝对路径 */
+  outputPath: string
 }
 
 /** 解析组件 props 类型的结果：TS 类型符号 + 可对齐 typedoc 的公开导出名。 */
@@ -89,10 +107,17 @@ export interface TypeScriptModuleContext {
   heritageProps: Map<TypeScriptSymbol, TypeScriptSymbol>
 }
 
-/** typedoc JSON 读取器的只读接口（具体 JSON 解析与缓存由 `typedoc.ts` 的工厂实现）。 */
+/** TypeDoc 根模块：entryPoints 公共根变化时 name 可能含路径，sourceFile 用于按来源识别域/组件。 */
+export interface TypedocRootModule {
+  name: string
+  sourceFile: string
+  reflection: JSONOutput.DeclarationReflection
+}
+
+/** typedoc JSON 读取器的只读接口（具体 JSON 解析与缓存由 `typedoc/reader.ts` 的工厂实现）。 */
 export interface TypedocReader {
   getRoot(): JSONOutput.ProjectReflection
-  getComponents(): string[]
+  getModules(): TypedocRootModule[]
   resolveReflectionById(id: number): JSONOutput.SomeReflection | undefined
   findPropsReflection(modName: string, names: readonly string[]): JSONOutput.DeclarationReflection
   findComponentReflection(modName: string, exportName: string): JSONOutput.DeclarationReflection

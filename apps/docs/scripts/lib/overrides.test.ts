@@ -9,19 +9,19 @@ import type { ComponentApi } from '#/lib/loaders/components/types.ts'
 import { validateOverrides } from './overrides.ts'
 import type { CatalogOutputConfig } from './types.ts'
 
-const DIRECTIVE = '# yaml-language-server: $schema=../../../schema/components.json'
-const FRAMEWORK_DIRECTIVE = '# yaml-language-server: $schema=../schema/framework.json'
+const DIRECTIVE = '# yaml-language-server: $schema=../../../schema/components.gen.json'
+const FRAMEWORK_DIRECTIVE = '# yaml-language-server: $schema=../schema/framework.gen.json'
 
 function createCatalog(root: string): CatalogOutputConfig {
   return {
     framework: 'react',
     catalogDir: path.join(root, 'components'),
-    catalogFile: 'react.json',
-    schemaPath: path.join(root, 'schema', 'components.json'),
+    catalogFile: 'react.gen.json',
+    schemaPath: path.join(root, 'schema', 'components.gen.json'),
     schemaDirective: DIRECTIVE,
     reportRoot: 'catalog',
     frameworkOverridesDir: path.join(root, 'framework'),
-    frameworkSchemaPath: path.join(root, 'schema', 'framework.json'),
+    frameworkSchemaPath: path.join(root, 'schema', 'framework.gen.json'),
     frameworkSchemaDirective: FRAMEWORK_DIRECTIVE,
     frameworkReportRoot: 'catalog/framework',
     exampleRoots: [],
@@ -143,7 +143,7 @@ test('validateOverrides requires the component catalog when resolving references
     return true
   })
   assert.equal(result, true)
-  assert.match(output, /同目录没有 react\.json/)
+  assert.match(output, /同目录没有 react\.gen\.json/)
 })
 
 test('validateOverrides accepts valid framework shared overrides', (t) => {

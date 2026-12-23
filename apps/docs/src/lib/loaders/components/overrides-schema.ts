@@ -3,7 +3,7 @@
  *
  * 两个消费者：
  * - `scripts/generate-docs-data.ts`：gen 时先 `safeParse` 一遍，写错键就报错退出；
- *   再把 `toJSONSchema()` 落成 `schema/components.json` / `schema/framework.json`，供编辑器补全。
+ *   再把 `toJSONSchema()` 落成 `schema/components.gen.json` / `schema/framework.gen.json`，供编辑器补全。
  * - 渲染件：合并前不再校验（gen 已把过关），直接走类型断言。
  *
  * zod 4 的 `toJSONSchema` 是内置能力，`.strict()` 会落成 `additionalProperties: false`——
@@ -61,7 +61,7 @@ export const OverridesSchema = z
   })
   .strict() as unknown as z.ZodType<ComponentOverrides>
 
-/** `schema/components.json` 的内容形态（编辑器 `$schema` 指向它）。 */
+/** `schema/components.gen.json` 的内容形态（编辑器 `$schema` 指向它）。 */
 export function buildJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(OverridesSchema, { io: 'output' }) as Record<string, unknown>
 }
@@ -79,7 +79,7 @@ export const FrameworkOverridesSchema = z
   })
   .strict() as unknown as z.ZodType<FrameworkOverrides>
 
-/** `schema/framework.json` 的内容形态（编辑器 `$schema` 指向它）。 */
+/** `schema/framework.gen.json` 的内容形态（编辑器 `$schema` 指向它）。 */
 export function buildFrameworkJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(FrameworkOverridesSchema, { io: 'output' }) as Record<string, unknown>
 }

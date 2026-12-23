@@ -1,7 +1,7 @@
 /**
  * 文本与 union 类型的确定性排序。
  *
- * 产物（`react.json` 的 props/types、timestamps 清单等）必须跨机器、跨分支稳定，
+ * 产物（`react.gen.json` 的 props/types、timestamps 清单等）必须跨机器、跨分支稳定，
  * 不能依赖 `localeCompare` 的 ICU/locale 行为；统一用码点比较，数字字面量按数值，
  * `undefined` / `null` 置尾。
  */

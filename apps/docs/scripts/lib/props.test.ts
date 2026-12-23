@@ -4,13 +4,13 @@ import test from 'node:test'
 import type { JSONOutput } from 'typedoc'
 
 import { extractProps } from './props.ts'
-import { UnresolvedReflectionError } from './typedoc.ts'
+import { UnresolvedReflectionError } from './typedoc/reader.ts'
 import type { ComponentFramework, RuntimeComponentValue, TypedocReader } from './types.ts'
 
 const framework: ComponentFramework = {
   componentDir: '/repo/packages/react/src/components/ui',
   tsconfigPath: '/repo/packages/react/tsconfig.json',
-  typedocJson: '/repo/apps/docs/.cache/typedoc.gen.json',
+  typedocJson: '/repo/apps/docs/.cache/typedoc/react.gen.json',
   loadRuntimeModule: async () => ({}),
   isComponentValue: (value: unknown): value is RuntimeComponentValue => typeof value === 'function',
   isPublicExportName: () => true,
@@ -28,7 +28,7 @@ function readerWith(
 ): TypedocReader {
   return {
     getRoot: () => ({ children: [] }) as unknown as JSONOutput.ProjectReflection,
-    getComponents: () => ['alpha'],
+    getModules: () => [],
     resolveReflectionById: () => undefined,
     findPropsReflection: () => {
       if (!propsReflection) throw new UnresolvedReflectionError('missing props')

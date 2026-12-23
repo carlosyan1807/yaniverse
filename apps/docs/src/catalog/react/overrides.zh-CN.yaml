@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schema/framework.json
+# yaml-language-server: $schema=../schema/framework.gen.json
 componentProps:
   asChild:
     description: 使用提供的子元素作为默认渲染元素，合并两者的 `props` 与行为。

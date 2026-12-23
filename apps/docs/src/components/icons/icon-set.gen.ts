@@ -1,7 +1,7 @@
 /**
  * docs 站内置图标数据（构建期生成，请勿手动编辑）
  *
- * 生成：pnpm --filter @yaniverse/docs gen:icons（来源：design 提取库 + DOCS_ICON_NAMES）
+ * 生成：pnpm --filter @yaniverse/docs gen icons（来源：design 提取库 + DOCS_ICON_NAMES）
  * 定位：文档站 UI 挂件图标的原始 SVG 数据，供 icons/icon.astro 渲染。
  */
 

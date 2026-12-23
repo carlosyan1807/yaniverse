@@ -3,7 +3,7 @@
   "variants": [
     {
       "axis": "intent",
-      "type": "'neutral' | 'danger'",
+      "type": "'danger' | 'neutral'",
       "values": ["neutral", "danger"],
       "defaultValue": "'neutral'",
       "description": "颜色意图，控制菜单表面、边框与文字颜色。"
@@ -17,14 +17,14 @@
     },
     {
       "axis": "itemInset",
-      "type": "'inset' | 'flush'",
+      "type": "'flush' | 'inset'",
       "values": ["inset", "flush"],
       "defaultValue": "'inset'",
       "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
     },
     {
       "axis": "size",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "菜单尺寸，控制字号与行内边距。"
@@ -32,7 +32,7 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Menu",
       "element": "none",
       "description": "提供菜单状态与变体上下文\n\n嵌套子菜单的 variants 会在这里合并后向下透传。",
       "props": [
@@ -60,7 +60,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -144,7 +144,7 @@
         {
           "name": "initialFocusEl",
           "origin": "zag",
-          "type": "() => false | MaybeElement",
+          "type": "() => MaybeElement | false",
           "optional": true,
           "description": "The element to focus when the menu opens.\nReturn `false` to skip moving focus, or `null` to use the default."
         },
@@ -277,7 +277,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -319,7 +319,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', ClassNameValue>>",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -375,7 +375,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'content' | 'separator' | 'indicator' | 'positioner' | 'trigger' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel' | 'arrowTip' | 'contextTrigger' | 'triggerItem' | 'triggerItemIndicator' | 'radioItem' | 'checkboxItem' | 'radioItemGroup' | 'arrow', CSSProperties>>",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -453,7 +453,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -489,7 +489,7 @@
         {
           "name": "indicatorSide",
           "origin": "own",
-          "type": "'start' | 'end'",
+          "type": "'end' | 'start'",
           "optional": true,
           "defaultValue": "'start'",
           "description": "选中指示所在边道。"
@@ -511,7 +511,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -624,7 +624,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -666,7 +666,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -772,7 +772,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -808,7 +808,7 @@
         {
           "name": "indicatorSide",
           "origin": "own",
-          "type": "'start' | 'end'",
+          "type": "'end' | 'start'",
           "optional": true,
           "defaultValue": "'start'",
           "description": "选中指示所在边道。"
@@ -823,7 +823,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -936,7 +936,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -965,7 +965,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -978,5 +978,31 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "MenuFocusOutsideEvent": {
+      "code": "export type FocusOutsideEvent = CustomEvent<EventDetails<FocusEvent>>;"
+    },
+    "MenuHighlightChangeDetails": {
+      "code": "export interface HighlightChangeDetails {\n  /**\n   * The value of the highlighted menu item\n   */\n  highlightedValue: string | null;\n}"
+    },
+    "MenuInteractOutsideEvent": {
+      "code": "export type InteractOutsideEvent = PointerDownOutsideEvent | FocusOutsideEvent;"
+    },
+    "MenuOpenChangeDetails": {
+      "code": "export interface OpenChangeDetails {\n  /**\n   * Whether the menu is open\n   */\n  open: boolean;\n}"
+    },
+    "MenuPointerDownOutsideEvent": {
+      "code": "export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>;"
+    },
+    "MenuSelectionDetails": {
+      "code": "export interface SelectionDetails {\n  /**\n   * The value of the selected menu item\n   */\n  value: string;\n  /**\n   * The modifier keys held when the item was activated\n   */\n  modifiers: ModifierKeys;\n}"
+    },
+    "MenuTriggerValueChangeDetails": {
+      "code": "export interface TriggerValueChangeDetails {\n  /**\n   * The value of the trigger\n   */\n  value: string | null;\n  /**\n   * The trigger element\n   */\n  triggerElement: HTMLElement | null;\n}"
+    },
+    "MenuValueChangeDetails": {
+      "code": "export interface ValueChangeDetails {\n    value: string;\n}"
+    }
+  }
 }
