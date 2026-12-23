@@ -60,7 +60,7 @@ function localeLangOf(pageId: string): string {
   return locale
 }
 
-/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides + 示例源码。 */
+/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的组件级/框架级 overrides + 示例源码。 */
 function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
@@ -69,6 +69,8 @@ function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig):
   const sources = [file, resolve(componentDirectory, catalog.catalogFile)]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)
+  const frameworkOverrides = resolve(catalog.frameworkOverridesDir, `overrides.${localeLangOf(pageId)}.yaml`)
+  if (existsSync(frameworkOverrides)) sources.push(frameworkOverrides)
   const examplesDir = resolve(componentDirectory, 'examples')
   if (existsSync(examplesDir)) {
     for (const entry of readdirSync(examplesDir, { withFileTypes: true })) {

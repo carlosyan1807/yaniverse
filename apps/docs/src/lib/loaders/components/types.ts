@@ -85,7 +85,18 @@ export interface ComponentDataAttr {
 export type ComponentExampleTexts = Record<string, Record<string, string>>
 
 /**
- * 人工覆写（②层）。按 part 分段，逐字段浅覆盖。
+ * 框架级共享覆写（②层）：跨组件共享的 prop 文案。
+ *
+ * 与组件级 `overrides.<lang>.yaml` 分开存放；同一 prop 名在 `componentProps`
+ * 里只维护一份，合并时由组件级覆写覆盖。
+ */
+export interface FrameworkOverrides {
+  /** prop 名 → 共享文案；对所有含该 prop 的组件/part 生效 */
+  componentProps?: Record<string, { description: string }>
+}
+
+/**
+ * 组件级人工覆写（②层）。按 part 分段，逐字段浅覆盖。
  *
  * `name` / `axis` / variant 的 `type` 不在可覆盖面内——`name`/`axis` 是查找键，
  * 改了等于新增一条而不是覆盖一条；`type` 来自 recipe 事实，不随文案覆写变化。

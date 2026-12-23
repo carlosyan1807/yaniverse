@@ -4,10 +4,14 @@
  * 不依赖 Vite `import.meta.glob`、Node fs 或 YAML 解析：Vite 侧 loader 与
  * Astro content loader 各自负责读取原始文件，再把解析后的两份数据交给这里。
  */
-import type { ComponentApi, ComponentDoc, ComponentOverrides } from './types.ts'
+import type { ComponentApi, ComponentDoc, ComponentOverrides, FrameworkOverrides } from './types.ts'
 
 /** 逐字段浅合并：只覆盖写了的键，其余沿用提取物。`name` / `axis` 是查找键，不在覆盖面内。 */
-export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrides | undefined): ComponentDoc {
+export function mergeComponentDoc(
+  api: ComponentApi,
+  overrides: ComponentOverrides | undefined,
+  frameworkOverrides?: FrameworkOverrides,
+): ComponentDoc {
   return {
     component: api.component,
     examples: overrides?.examples ?? {},
@@ -26,7 +30,14 @@ export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrid
         description: patch?.description ?? part.description,
         props: part.props.map((prop) => {
           const propPatch = patch?.props?.[prop.name]
-          return propPatch ? { ...prop, ...propPatch } : prop
+          const sharedDescription = frameworkOverrides?.componentProps?.[prop.name]?.description
+          if (!propPatch && sharedDescription === undefined) return prop
+          return {
+            ...prop,
+            ...propPatch,
+            // 优先级：组件级 overrides > 框架级共享 overrides > 提取物源码描述
+            description: propPatch?.description ?? sharedDescription ?? prop.description,
+          }
         }),
         dataAttrs: patch?.dataAttrs ?? [],
       }

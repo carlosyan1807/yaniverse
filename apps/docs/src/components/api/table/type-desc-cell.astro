@@ -11,12 +11,10 @@ import Label from './label.astro'
 interface Props {
   type: string
   /** catalog/overrides 预渲染的描述 HTML */
-  descriptionHtml?: string | undefined
-  /** 过渡：asChild/classNames/styles 的 i18n 回退纯文本（尚未迁入 catalog overrides） */
-  descriptionText?: string | undefined
+  description?: string | undefined
 }
 
-const { type, descriptionHtml, descriptionText } = Astro.props
+const { type, description } = Astro.props
 const t = Astro.locals.t
 const typeLabel = t('component.table.type')
 const descriptionLabel = t('component.table.description')
@@ -31,15 +29,10 @@ const fieldClass =
       <Code code={type} class="wrap-anywhere" />
     </div>
   </div>
-  {descriptionHtml ? (
+  {description ? (
     <div class:list={[fieldClass, 'mt-2']}>
       <Label text={descriptionLabel} />
-      <div class="min-w-0 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={descriptionHtml} />
-    </div>
-  ) : descriptionText ? (
-    <div class:list={[fieldClass, 'mt-2']}>
-      <Label text={descriptionLabel} />
-      <p class="min-w-0 text-ink-dim">{descriptionText}</p>
+      <div class="min-w-0 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={description} />
     </div>
   ) : null}
 </div>

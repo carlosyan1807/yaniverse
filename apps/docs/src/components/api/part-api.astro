@@ -38,11 +38,6 @@ interface Props {
   variants: ComponentVariantAxis[]
 }
 
-interface DescriptionProps {
-  descriptionHtml?: string
-  descriptionText?: string
-}
-
 type Prop = (typeof target.props)[number]
 
 type PrimaryRow =
@@ -51,14 +46,14 @@ type PrimaryRow =
       sortName: string
       required: false
       axis: ComponentVariantAxis
-      descriptionHtml: string
+      description: string
     }
   | {
       kind: 'prop'
       sortName: string
       required: boolean
       prop: Prop
-      descriptionHtml: string
+      description: string
     }
 
 const { target, variants } = Astro.props
@@ -84,7 +79,7 @@ const axisRows: PrimaryRow[] = variants.map((axis) => ({
   sortName: axis.axis,
   required: false,
   axis,
-  descriptionHtml: variantDescriptionHtml(html, axis.axis),
+  description: variantDescriptionHtml(html, axis.axis),
 }))
 
 const propRows: PrimaryRow[] = target.props
@@ -94,7 +89,7 @@ const propRows: PrimaryRow[] = target.props
     sortName: prop.name,
     required: !prop.optional,
     prop,
-    descriptionHtml: propDescriptionHtml(html, target.name, prop.name),
+    description: propDescriptionHtml(html, target.name, prop.name),
   }))
 
 // 必填 props 置顶；其余 props 与变体轴按名字混排，读者先看必填项，再按名字找其余项。
@@ -104,18 +99,10 @@ const primaryRows = [...axisRows, ...propRows].sort(
 
 const utilityRows = target.props.filter((prop): prop is Prop & { name: UtilityProp } => isUtilityProp(prop.name))
 
-// 通用 prop 的文案是横切面文案：gen 侧不落（见 `constants.ts`），默认取 i18n；
-// overrides 覆盖时合并值非空，优先展示覆盖值。i18n 回退文案尚未迁入 catalog overrides（0070 后续），
-// 暂按纯文本展示（不渲染 Markdown）。
-const utilityDescription = (prop: Prop & { name: UtilityProp }): DescriptionProps =>
-  prop.description !== ''
-    ? { descriptionHtml: propDescriptionHtml(html, target.name, prop.name) }
-    : { descriptionText: t(`component.props.${prop.name}`) }
-
 const hasPropsTable = primaryRows.length > 0 || utilityRows.length > 0
 const utilityGroupId = uid('table-group')
 const tableRowClass =
-  'api-table-row m-0 grid grid-cols-[var(--api-table-columns)] items-stretch max-sm:block max-sm:border-b max-sm:border-seam'
+  'm-0 grid grid-cols-[var(--api-table-columns)] items-stretch max-sm:block max-sm:border-b max-sm:border-seam'
 ---
 
 {isNonEmptyString(partDescription) && (
@@ -137,7 +124,7 @@ const tableRowClass =
                   <DefaultCell value={row.axis.defaultValue} />
                 </TableCell>
                 <TableCell>
-                  <TypeDescCell type={row.axis.type} descriptionHtml={row.descriptionHtml} />
+                  <TypeDescCell type={row.axis.type} description={row.description} />
                 </TableCell>
               </>
             ) : (
@@ -154,7 +141,7 @@ const tableRowClass =
                   <DefaultCell value={row.prop.defaultValue} />
                 </TableCell>
                 <TableCell>
-                  <TypeDescCell type={row.prop.type} descriptionHtml={row.descriptionHtml} />
+                  <TypeDescCell type={row.prop.type} description={row.description} />
                 </TableCell>
               </>
             )}
@@ -169,7 +156,7 @@ const tableRowClass =
           <div role="row" class={tableRowClass}>
             <div
               role="cell"
-              class="api-table-cell m-0 min-w-0 border-b border-seam py-0 wrap-anywhere max-sm:border-b-0 max-sm:px-0"
+              class="m-0 min-w-0 border-b border-seam py-0 wrap-anywhere max-sm:border-b-0 max-sm:px-0"
               aria-colspan={propsColumns.length}
               style="grid-column: 1 / -1">
               <button
@@ -215,7 +202,7 @@ const tableRowClass =
                   <DefaultCell value={prop.defaultValue} />
                 </TableCell>
                 <TableCell>
-                  <TypeDescCell type={prop.type} {...utilityDescription(prop)} />
+                  <TypeDescCell type={prop.type} description={propDescriptionHtml(html, target.name, prop.name)} />
                 </TableCell>
               </div>
             ))}

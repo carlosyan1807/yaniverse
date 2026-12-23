@@ -24,6 +24,8 @@ const REACT_TSCONFIG = path.join(REPO_ROOT, 'packages/react/tsconfig.json')
 const REACT_TYPEDOC_JSON = path.resolve(DOCS_ROOT, '.cache/typedoc.gen.json')
 const REACT_CATALOG_DIR = path.resolve(DOCS_ROOT, 'src/catalog/react/components')
 const REACT_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/components.json')
+const REACT_FRAMEWORK_OVERRIDES_DIR = path.resolve(DOCS_ROOT, 'src/catalog/react')
+const REACT_FRAMEWORK_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/framework.json')
 
 let reactPromise: Promise<void> | undefined
 
@@ -106,5 +108,9 @@ export const reactCatalog: CatalogOutputConfig = {
   schemaPath: REACT_SCHEMA_PATH,
   schemaDirective: '# yaml-language-server: $schema=../../../schema/components.json',
   reportRoot: 'apps/docs/src/catalog/react/components',
+  frameworkOverridesDir: REACT_FRAMEWORK_OVERRIDES_DIR,
+  frameworkSchemaPath: REACT_FRAMEWORK_SCHEMA_PATH,
+  frameworkSchemaDirective: '# yaml-language-server: $schema=../schema/framework.json',
+  frameworkReportRoot: 'apps/docs/src/catalog/react',
   exampleRoots: [{ directory: REACT_CATALOG_DIR, framework: 'react' }],
 }

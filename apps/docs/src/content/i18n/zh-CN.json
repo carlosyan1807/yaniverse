@@ -14,9 +14,6 @@
   "component.stage.resizeLabel": "调整面板宽度",
   "component.part.element.tooltip": "此部件渲染为 <{{element}}> 元素",
   "component.part.element.none": "此部件不渲染 DOM 元素",
-  "component.props.asChild": "使用提供的子元素作为默认渲染元素，合并两者的 props 与行为。",
-  "component.props.classNames": "以子部件名称为键名的对象，用于覆盖对应子部件的 className。",
-  "component.props.styles": "以子部件名称为键名的对象，用于覆盖对应子部件的 style。",
   "expressiveCode.collapsedLines": "{lineCount} 行已折叠",
   "expressiveCode.collapseLines": "收起"
 }
