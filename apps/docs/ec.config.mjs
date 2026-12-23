@@ -9,6 +9,8 @@ import { pluginCollapsibleSections, pluginCollapsibleSectionsTexts } from '@expr
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
 
+import { LOCALES } from '#/lib/locales.ts'
+
 /**
  * 折叠区的摘要文案。
  *
@@ -24,12 +26,10 @@ import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code'
 const i18nDir = resolve(process.cwd(), 'src/content/i18n')
 /** @type {Map<string, string>} */
 const collapseHintLabels = new Map()
-for (const [locale, file] of /** @type {const} */ ([
-  ['zh', 'zh-CN.json'],
-  ['en', 'en.json'],
-])) {
+for (const { lang } of Object.values(LOCALES)) {
+  const locale = lang.toLowerCase().split('-')[0] ?? lang.toLowerCase()
   /** @type {Record<string, string>} */
-  const i18n = JSON.parse(readFileSync(resolve(i18nDir, file), 'utf-8'))
+  const i18n = JSON.parse(readFileSync(resolve(i18nDir, `${lang}.json`), 'utf-8'))
   const collapseLabel = i18n['expressiveCode.collapseLines']
   const collapsedLines = i18n['expressiveCode.collapsedLines']
   if (collapseLabel) collapseHintLabels.set(locale, collapseLabel)
