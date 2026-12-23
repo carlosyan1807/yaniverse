@@ -13,7 +13,6 @@ export {
   RatingGroupContext,
   type RatingGroupContextProps,
   RatingGroupHiddenInput as HiddenInput,
-  type RatingGroupHiddenInputBaseProps,
   type RatingGroupHiddenInputProps as HiddenInputProps,
   type RatingGroupHoverChangeDetails,
   RatingGroupItemContext,
@@ -33,7 +32,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(RatingGroup.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(RatingGroup.Root, 'root'), 'ratingGroup', ratingGroupTranslations)

@@ -12,7 +12,6 @@ export {
   type SliderContextProps,
   type SliderFocusChangeDetails,
   SliderHiddenInput as HiddenInput,
-  type SliderHiddenInputBaseProps,
   type SliderHiddenInputProps as HiddenInputProps,
   type SliderValueChangeDetails,
   type UseSliderContext,
@@ -26,7 +25,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Slider.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withProvider(Slider.Root, 'root')

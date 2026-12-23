@@ -25,7 +25,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element nav */
 export const RootProvider = withRootProvider(NavigationMenu.RootProvider, { styledPart: 'root' })
 export const Root = withTranslations(
   withProvider(NavigationMenu.Root, 'root'),

@@ -1,6 +1,5 @@
 export * from './collection/index.ts'
 export * from './icons/index.ts'
-// 组件基础设施：跨包消费的共享入口，不额外暴露 shared/ 子路径。
 export {
   createPartAttrs,
   createStyleContext,
@@ -13,6 +12,7 @@ export {
 export * from './ui/accordion/index.ts'
 export * from './ui/angle-slider/index.ts'
 export * from './ui/avatar/index.ts'
+export * from './ui/avatar-group/index.ts'
 export * from './ui/badge/index.ts'
 export * from './ui/breadcrumb/index.ts'
 export * from './ui/button/index.ts'

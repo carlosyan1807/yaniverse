@@ -28,7 +28,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(Accordion.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withProvider(Accordion.Root, 'root')

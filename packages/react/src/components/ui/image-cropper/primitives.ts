@@ -31,7 +31,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(ImageCropper.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withTranslations(withProvider(ImageCropper.Root, 'root'), 'imageCropper', imageCropperTranslations)

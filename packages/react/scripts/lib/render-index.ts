@@ -1,48 +1,38 @@
 /**
- * index.ts 模板渲染与目录约定探测。
+ * index.ts 模板渲染 —— 消费已解析的成员面（来自 primitives 行 + 目录替换件），只负责发射与 index 侧导出规则。
  *
- * index 三面（assign 成员面 / keep re-export 面 / 别名面）由本模块产出；
- * `<comp>-<part>.tsx` 替换件与 assign target 的文件探测同属 index 换源语义，随本模块。
+ * 文件探测、compositeOnly 校验与 composite 输出告警在 index-pipeline.ts；
+ * 本模块不再读取目录，也不重新推导成员列表。
  */
-import fs from 'node:fs'
+import { pascalCase } from '@yaniverse/toolkit'
 
 import type { PrimitiveComponent } from '../primitives-registry.ts'
 import type { ArkExport } from './ark-dts.ts'
 import { moduleExportOf } from './ark-dts.ts'
-import type { TranslationsModule } from './render-primitives.ts'
-import { info, warn } from './report.ts'
-import { byName, camelToKebab, kebabToCamel, kebabToPascal } from './strings.ts'
+import type { TranslationsModule } from './primitive-rows.ts'
+import { byName } from './shared.ts'
 
-/** index 自定义槽绑定：part → 替换件来源（`<comp>-<part>.tsx` 文件约定探测产物） */
-export type CustomParts = Record<string, { from: string; name: string }>
+/** index 成员：part 为公共键（已应用 aliases），name/from 为实际来源符号与模块 */
+export interface IndexMember {
+  part: string
+  from: string
+  name: string
+}
 
 export function renderIndex(
   comp: PrimitiveComponent,
   keep: ArkExport[],
-  parts: string[],
-  hasRootProvider: boolean,
-  customParts: CustomParts,
+  compositeMembers: IndexMember[],
   assignTarget: { from: string; name: string } | undefined,
   hasTranslations: boolean,
   contextMembers: ArkExport[],
   translationsModule: TranslationsModule | undefined,
 ) {
-  const Pascal = kebabToPascal(comp.name)
-  const memberParts = [
-    'root',
-    ...(hasRootProvider ? ['rootProvider'] : []),
-    ...parts.filter((s) => s !== 'root' && s !== 'rootProvider'),
-  ]
-  // registry customParts 声明超出 Ark 成员面的自定义槽（非 part 自定义槽）：并入成员面，
-  // 获得 assign 键 / 具名导出 / 扫描豁免的完整成员待遇
-  memberParts.push(...Object.keys(comp.customParts ?? {}).filter((s) => !memberParts.includes(s)))
-  // index.ts 别名覆盖（registry aliases）：显式声明的 part 换公共键名（如 helperText → HintText）；
-  // 无声明时走缺省规则 Part → `${Comp}${Part}`；RootProvider 特例由具名面处理
-  const partPascal = (part: string) => comp.aliases?.[part] ?? kebabToPascal(part)
+  const Pascal = pascalCase(comp.name)
   // 公共面三处一致排除（assign 成员面 / keep re-export 面 / 别名面）：
   // - Hidden* 全家族（值 + Props + BaseProps）：封装父组件内置输出，短名仅供 primitives 模块内使用
   // - omit 声明（part camelCase）：Ark 名与 `<Ark>Props` 一并退出
-  const omitPascal = (comp.omit ?? []).map((s) => kebabToPascal(s))
+  const omitPascal = (comp.omit ?? []).map((s) => pascalCase(s))
   // omitExport：按 Ark 原名逐字压制（不 Pascal 化、不连带 Props）——用于「ark 原件留给内部、
   // 公共面换成同名收窄版」的场景；与 omit（part 语义、连带 `<Ark>Props`）区分开
   const omitExportNames = new Set(comp.omitExport ?? [])
@@ -51,15 +41,6 @@ export function renderIndex(
     omitExportNames.has(arkName) ||
     omitPascal.includes(arkName) ||
     omitPascal.includes(arkName.replace(/Props$/, ''))
-  const compositeMembers = memberParts
-    .filter((s) => !(comp.omit ?? []).includes(s))
-    .map((s) => {
-      const pascal = partPascal(s)
-      return {
-        part: pascal,
-        ...(customParts[s] ?? { from: './primitives.ts', name: kebabToPascal(s) }),
-      }
-    })
   const target = assignTarget ?? { from: './primitives.ts', name: 'Root' }
   // Context/Provider extras：ark context/provider 值进成员面（dot 键位 <X.Context>/<X.NodeProvider>）。
   // keep 全名面不动（全名保留，两个入口并存）；键位 = ark 原名去 Pascal 前缀，与 ark
@@ -115,8 +96,8 @@ export function renderIndex(
   for (const s of Object.keys(comp.customParts ?? {})) {
     const decl = comp.customParts?.[s]
     if (decl === undefined || typeof decl !== 'object' || 'binding' in decl) continue
-    compositeNames.add(`${Pascal}${kebabToPascal(s)}`)
-    compositeNames.add(`${Pascal}${kebabToPascal(s)}Props`)
+    compositeNames.add(`${Pascal}${pascalCase(s)}`)
+    compositeNames.add(`${Pascal}${pascalCase(s)}Props`)
   }
   for (const e of keep.slice().sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1))) {
     if (isExcluded(e.name)) {
@@ -195,57 +176,9 @@ export function renderIndex(
         : `export { type ${assignTarget.name}Props as ${Pascal}Props } from '${assignTarget.from}'`,
     )
   } else {
-    // target=Root（含 collection 四件）：根 Props 单一来源 primitives，纯 re-export 直连——
+    // target=Root（含泛型组件）：根 Props 单一来源 primitives，纯 re-export 直连——
     // ComponentProps 推断会把 typeof 泛型签名蒸发为约束实例，且 interface/type 两条腿是 TS2312 兜底，整体退役
     lines.push(`export { type RootProps as ${Pascal}Props } from './primitives.ts'`)
   }
   return `${lines.join('\n')}\n`
-}
-
-/** 约定探测：目录内 `<comp>-<part>.tsx` 替换件与 assign target（显式声明只供 element 与意图；*.legacy.tsx / stories 静默排除） */
-export function detectComposites(
-  comp: PrimitiveComponent,
-  memberParts: string[],
-  dir: string,
-): {
-  customParts: CustomParts
-  assignTarget: { from: string; name: string } | undefined
-} {
-  const files = fs.existsSync(dir) ? fs.readdirSync(dir) : []
-  const customParts: CustomParts = {}
-  for (const part of memberParts) {
-    const file = `${comp.name}-${camelToKebab(part)}.tsx`
-    if (!files.includes(file)) continue
-    customParts[part] = { from: `./${file}`, name: kebabToPascal(`${comp.name}-${camelToKebab(part)}`) }
-    // 探测兜底正常工作；显式声明是一等公民——root 换源属 assign target 探测语义，不提示
-    if (part !== 'root' && !comp.customParts?.[part]) {
-      info(`${comp.name}: ${part} 替换件由文件探测接管（${file}）`)
-    }
-  }
-  // assign target 探测优先级：目录同名 `<comp>.tsx`（厚位正名）> `<comp>-root.tsx`（薄封装升格首层）> 裸 Root
-  // （复合根显式声明与 `<comp>-composite.tsx` 存量分支已退役：薄升格定案后零消费，0040 M6.1/M7）
-  const assignTarget = files.includes(`${comp.name}.tsx`)
-    ? { from: `./${comp.name}.tsx`, name: kebabToPascal(comp.name) }
-    : files.includes(`${comp.name}-root.tsx`)
-      ? { from: `./${comp.name}-root.tsx`, name: kebabToPascal(`${comp.name}-root`) }
-      : undefined
-  // 命中约定命名但 part 不在成员面的文件 → 软警告（疑似拼写错误或待注册槽），不阻断；同名主文件豁免
-  for (const f of files) {
-    if (
-      f === `${comp.name}.tsx` ||
-      !f.startsWith(`${comp.name}-`) ||
-      !f.endsWith('.tsx') ||
-      f.endsWith('.legacy.tsx') ||
-      f.endsWith('.stories.tsx') ||
-      f.endsWith('.test.tsx')
-    ) {
-      continue
-    }
-    const part = f.slice(comp.name.length + 1, -'.tsx'.length)
-    const partCamel = kebabToCamel(part)
-    if (!memberParts.includes(partCamel) && !customParts[partCamel]) {
-      warn(`${comp.name}: 探测到未识别的复合文件 ${f}（${part} 不在成员面）`)
-    }
-  }
-  return { customParts, assignTarget }
 }

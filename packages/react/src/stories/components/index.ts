@@ -1,8 +1,4 @@
+export * from './dock/index.ts'
 export { DocsContainer } from './docs-container.tsx'
-export { StoryGrid, type StoryGridProps } from './story-grid.tsx'
-export {
-  StoryRow,
-  type StoryRowProps,
-  StorySection,
-  type StorySectionProps,
-} from './story-layout.tsx'
+export * from './layout/index.ts'
+export * from './theme/index.ts'

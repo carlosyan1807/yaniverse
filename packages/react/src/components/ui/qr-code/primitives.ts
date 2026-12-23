@@ -24,7 +24,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(QrCode.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withProvider(QrCode.Root, 'root')
@@ -34,7 +34,7 @@ export const DownloadTrigger = withContext(QrCode.DownloadTrigger, 'downloadTrig
 export const Frame = withContext(QrCode.Frame, 'frame')
 /** @element div */
 export const Overlay = withContext(QrCode.Overlay, 'overlay')
-/** @element none */
+/** @element path */
 export const Pattern = withContext(QrCode.Pattern, 'pattern')
 
 export interface RootProviderProps extends ComponentProps<typeof RootProvider> {}

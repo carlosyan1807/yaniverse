@@ -19,7 +19,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element span */
 export const RootProvider = withRootProvider(Swap.RootProvider, { styledPart: 'root' })
 /** @element span */
 export const Root = withProvider(Swap.Root, 'root')

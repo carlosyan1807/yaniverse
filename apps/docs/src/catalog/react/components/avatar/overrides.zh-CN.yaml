@@ -25,16 +25,3 @@ parts:
     dataAttrs:
       - attr: data-avatar-image
         description: 图片节点标记。
-  Group:
-    dataAttrs:
-      - attr: data-avatar-group
-        description: 头像组节点标记。
-  GroupCount:
-    dataAttrs:
-      - attr: data-avatar-group-count
-        description: 计数节点标记。
-    props:
-      ids:
-        description: 头像内部各元素的 `id`，便于组合。
-      onStatusChange:
-        description: 图片加载状态变化时触发。

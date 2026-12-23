@@ -18,8 +18,8 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
-export const RootProvider = withRootProvider(JsonTreeView.RootProvider)
+/** @element div */
+export const RootProvider = withRootProvider(JsonTreeView.RootProvider, { styledPart: 'root' })
 /** @element div */
 export const Root = withProvider(JsonTreeView.Root, 'root')
 /** @element div */
@@ -30,3 +30,5 @@ export interface RootProps extends ComponentProps<typeof Root> {}
 export interface TreeProps extends ComponentProps<typeof Tree> {}
 
 export const partAttrs = createPartAttrs(jsonTreeViewRecipe, 'json-tree-view')
+
+export type Translations = NonNullable<ComponentProps<typeof JsonTreeView.Root>['translations']>

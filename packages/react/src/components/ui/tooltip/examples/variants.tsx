@@ -11,8 +11,8 @@ const variantOptions = getVariantOptions(tooltipRecipe.variants.variant)
 export default function Example(props: TooltipProps) {
   return (
     <StoryGrid
-      rows={variantOptions}
-      cols={intentOptions}
+      rows={{ name: 'variant', values: variantOptions }}
+      cols={{ name: 'intent', values: intentOptions }}
       renderCell={(variant, intent) => (
         <Tooltip {...props} variant={variant} intent={intent} content="✨提示内容">
           <Button variant="subtle" intent="neutral">

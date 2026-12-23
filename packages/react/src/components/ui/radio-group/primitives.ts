@@ -13,7 +13,6 @@ export {
   RadioGroupItemContext,
   type RadioGroupItemContextProps,
   RadioGroupItemHiddenInput as ItemHiddenInput,
-  type RadioGroupItemHiddenInputBaseProps,
   type RadioGroupItemHiddenInputProps as ItemHiddenInputProps,
   type RadioGroupValueChangeDetails,
   type UseRadioGroupContext,
@@ -30,7 +29,7 @@ const { withRootProvider, withProvider, withContext, useStyleContext, usePartPro
 
 export { usePartProps, useStyleContext }
 
-/** @element none */
+/** @element div */
 export const RootProvider = withRootProvider(RadioGroup.RootProvider, { styledPart: 'root' })
 export const Root = withProvider(RadioGroup.Root, 'root')
 export const Indicator = withContext(RadioGroup.Indicator, 'indicator')
