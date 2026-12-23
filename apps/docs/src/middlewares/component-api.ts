@@ -48,7 +48,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     throw new Error(`[component-api] 无法从路由 ${route.entry.id} 推导组件目录`)
   }
 
-  const [entry] = await getCollection('markdown', (candidate) => candidate.id === route.entry.id)
+  const [entry] = await getCollection('markdown', (candidate: { id: string }) => candidate.id === route.entry.id)
   if (!entry) {
     throw new Error(`[component-api] 路由 ${route.entry.id} 缺少 markdown collection 条目`)
   }
