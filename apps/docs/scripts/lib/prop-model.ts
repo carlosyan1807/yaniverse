@@ -4,6 +4,7 @@
 
 import { isHiddenProp, isUtilityProp } from '#/lib/loaders/components/constants.ts'
 import type { ComponentProp, ComponentPropOrigin } from '#/lib/loaders/components/types.ts'
+import { compareText } from '#/lib/order.ts'
 
 export class ComponentPropContractError extends Error {}
 
@@ -40,7 +41,7 @@ export function createComponentProp(fact: ComponentPropFact): ComponentProp | un
  * 空数组是合法结果——组件/part 本来没有自有 props 不等于解析失败。
  */
 export function finalizeComponentProps(props: readonly ComponentProp[], where: string): ComponentProp[] {
-  const sorted = [...props].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  const sorted = [...props].sort((a, b) => compareText(a.name, b.name))
   const seen = new Set<string>()
   for (const prop of sorted) {
     if (typeof prop.name !== 'string' || prop.name.trim() === '') {

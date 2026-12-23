@@ -229,6 +229,30 @@ export const GroupExport = Group
   )
 })
 
+test('TS fallback renders union types in deterministic order', (t) => {
+  const fixture = createFixture({
+    'ui/union/index.ts': `
+interface UnionProps {
+  size?: 'md' | 'sm' | 'lg'
+  count?: 10 | 2 | 1
+  maybe?: string | null
+  enabled?: boolean
+}
+function Union(props: UnionProps) { return props }
+export { type UnionProps }
+export const UnionExport = Union
+`,
+  })
+  t.after(fixture.cleanup)
+
+  const props = extractTypeScriptProps(fixture.framework, 'union', 'UnionExport')
+  const typeOf = (name: string): string | undefined => props.find((item) => item.name === name)?.type
+  assert.equal(typeOf('size'), '"lg" | "md" | "sm" | undefined')
+  assert.equal(typeOf('count'), '1 | 2 | 10 | undefined')
+  assert.equal(typeOf('maybe'), 'string | null | undefined')
+  assert.equal(typeOf('enabled'), 'boolean | undefined')
+})
+
 test('TS fallback failure reports component declaration and candidate types', (t) => {
   const fixture = createFixture({
     'ui/broken/index.ts': `

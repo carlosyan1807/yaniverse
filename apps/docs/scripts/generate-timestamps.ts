@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 
 import { LOCALES } from '#/lib/locales.ts'
+import { compareText } from '#/lib/order.ts'
 import { componentFromPageId } from '#/lib/page-route.ts'
 
 import { reactCatalog } from './lib/frameworks/react.ts'
@@ -149,9 +150,7 @@ function generateTimestamps(catalog: CatalogOutputConfig): void {
     pages[pageId] = new Date(time).toISOString()
   }
 
-  const sortedPages = Object.fromEntries(
-    Object.entries(pages).sort(([left], [right]) => left.localeCompare(right, 'en')),
-  )
+  const sortedPages = Object.fromEntries(Object.entries(pages).sort(([left], [right]) => compareText(left, right)))
   const manifest: TimestampManifest = { version: 1, pages: sortedPages }
   const content = `${JSON.stringify(manifest, null, 2)}\n`
   const previousContent = existsSync(MANIFEST_PATH) ? readFileSync(MANIFEST_PATH, 'utf-8') : undefined

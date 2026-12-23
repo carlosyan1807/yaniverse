@@ -14,6 +14,7 @@ import {
 import type { MarkdownHtmlMap } from '#/lib/collections/markdown/types.ts'
 import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
 import type { ComponentDoc, ComponentProp, ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
+import { compareText } from '#/lib/order.ts'
 
 /** props 表的一行：变体轴与普通 prop 已归一为同一种展示形态 */
 export interface ComponentApiRow {
@@ -119,7 +120,7 @@ export function buildComponentApiPage(doc: ComponentDoc, html: MarkdownHtmlMap):
           sortName: prop.name,
         }))
       const primaryRows = [...axisRows, ...propRows]
-        .sort((a, b) => Number(b.required) - Number(a.required) || a.sortName.localeCompare(b.sortName, 'en'))
+        .sort((a, b) => Number(b.required) - Number(a.required) || compareText(a.sortName, b.sortName))
         .map(({ row }) => row)
       const utilityRows = part.props
         .filter((prop) => isUtilityProp(prop.name))
