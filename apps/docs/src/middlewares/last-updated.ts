@@ -1,5 +1,5 @@
 /**
- * route middleware：用本地维护的 timestamps.json 覆盖页面 lastUpdated。
+ * route middleware：用本地维护的 timestamps.gen.json 覆盖页面 lastUpdated。
  *
  * 为什么不在构建期查 git：CI/CF 的 clone 通常是浅历史，`git log -- <file>` 只能拿到
  * HEAD 的提交时间，所有页面会趋同；日期在本地全量历史下生成，构建只读清单。

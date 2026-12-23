@@ -1,7 +1,7 @@
 /**
  * docs 组件数据生成器（typedoc 消费层）：组件页的 JSON 数据源。
  *
- * 组件清单单一事实源 = typedoc 产物根模块（typedoc.config.mjs 的 entryPoints；
+ * 组件清单单一事实源 = typedoc 产物根模块（typedoc 基础配置 + 框架适配器的组件入口；
  * 每组件一个 index.ts）。part 归属不靠接口名前缀猜：`component-surface.ts` 用运行时
  * 导出结构 + TypeScript props 符号解析公开面，typedoc 只负责接口内 prop 类型/注释。
  *
@@ -15,19 +15,22 @@
  *   成员组件各一条，真正不同的 .Root 保留、同引用 Root 合并在主组件里；独立组件 standalone
  * - types：其余公开导出的 interface/type alias 源码原文（排除 part 直接 props 类型与
  *   Context/use 家族；供 UI 类型链接/tooltip 直接展示，不重组代码）
- * - props：typedoc 全量 reflection JSON（`pnpm exec typedoc` 先产 typedoc.gen.json），
+ * - 域：按框架配置 `domainApis` 从同一份 typedoc raw 定位 hooks/utils 根模块，产出
+ *   `catalog/<framework>/<domain>/data.gen.json`（函数签名 + 公开类型源码）；
+ * - props：typedoc 全量 reflection JSON（主控先调用 TypeDoc API 产 `.cache/typedoc/<framework>.gen.json`），
  *   本脚本只做薄消费：类型串拼装 + 按声明文件路径过滤掉 DOM/React 原生面。
  *   变体轴不落 props——轴的事实只在 variants 段，props 表由渲染层合成。
  * - 手写面（data-* 说明、zh 文案覆盖、框架级共享 prop 文案）不进 gen：组件级与框架级
  *   overrides.<lang>.yaml 手工维护，本脚本只做一次校验并在写错/引用不存在时报错退出。
  *
  * 各段实现拆在 `scripts/lib/`：`component-surface.ts` 公开面组装、`ts-project.ts` TS 符号与
- * 源码解析、`ts-fallback.ts` props 兜底、`typedoc.ts` 反射导航、`comment.ts` 注释解码、
+ * 源码解析、`ts-fallback.ts` props 兜底、`typedoc/reader.ts` 反射导航、`comment.ts` 注释解码、
  * `type-to-string.ts` 类型渲染、`recipe.ts` 轴、`props.ts` props、`prop-model.ts` prop 契约、
- * `overrides.ts` 覆盖层校验；框架路径/守卫在 `frameworks/react.ts`，共享类型在 `types.ts`。
+ * `domain-api.ts` 非组件域公开面、`overrides.ts` 覆盖层校验；框架路径/守卫在
+ * `frameworks/react.ts`，共享类型在 `types.ts`。
  *
- * 前置：pnpm --filter @yaniverse/docs exec typedoc（产 .cache/typedoc.gen.json）
- * 用法：pnpm --filter @yaniverse/docs run gen:docs（= typedoc && tsx scripts/generate-docs-data.ts）；
+ * 前置：pnpm gen 主控先运行 TypeDoc API 生成 `.cache/typedoc/react.gen.json`（由 `scripts/generate.ts` 驱动本脚本）
+ * 用法：pnpm --filter @yaniverse/docs gen（主控 scripts/generate.ts 驱动本脚本）；
  *        --check 只校验不写盘，--prune 清理仅含生成物的 orphan 目录。
  */
 
@@ -47,12 +50,14 @@ import { compareText, sortUnionMembers } from '#/lib/order.ts'
 
 import * as recipes from '../../../packages/design/src/recipes/index.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
+import { extractDomainApi } from './lib/domain-api.ts'
 import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
 import { extractAxisTypes, extractProps } from './lib/props.ts'
 import { extractAxisDescriptions, extractVariants, formatStringLiteral } from './lib/recipe.ts'
-import { createTypedocReader } from './lib/typedoc.ts'
-import type { CatalogOutputConfig, ComponentFramework } from './lib/types.ts'
+import { getFileModuleContext } from './lib/ts-project.ts'
+import { createTypedocReader } from './lib/typedoc/reader.ts'
+import type { CatalogOutputConfig, ComponentFramework, TypedocRootModule } from './lib/types.ts'
 
 const DOCS_ROOT = path.resolve(import.meta.dirname, '..')
 
@@ -125,7 +130,9 @@ function reportOrphans(orphans: readonly Orphan[], prune: boolean): void {
     } else if (orphan.hasManualFiles) {
       console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里，且含手写文件，未删除`)
     } else {
-      console.warn(`⚠ ${orphan.name}/ 不在 typedoc 组件清单里（仅生成物，可用 gen:docs:prune 清理）`)
+      console.warn(
+        `⚠ ${orphan.name}/ 不在 typedoc 组件清单里（仅生成物，可用 pnpm --filter @yaniverse/docs gen --prune 清理）`,
+      )
     }
   }
 }
@@ -170,6 +177,28 @@ interface GenerateOptions {
   prune: boolean
 }
 
+function componentNameFromModule(module: TypedocRootModule, sourceDir: string): string | undefined {
+  const normalizedDir = sourceDir
+    .replaceAll('\\', '/')
+    .replace(/^\.?\//, '')
+    .replace(/\/+$/, '')
+  const marker = `${normalizedDir}/`
+  const index = module.sourceFile.indexOf(marker)
+  if (index === -1) return undefined
+  const rest = module.sourceFile.slice(index + marker.length)
+  return /^([^/]+)\/index\.ts$/.exec(rest)?.[1]
+}
+
+function findDomainModule(
+  modules: readonly TypedocRootModule[],
+  sourceFile: string,
+  domain: string,
+): TypedocRootModule {
+  const hit = modules.find((module) => module.sourceFile === sourceFile || module.sourceFile.endsWith(`/${sourceFile}`))
+  if (!hit) throw new Error(`gen:docs typedoc JSON 未找到 ${domain} 域入口模块 ${sourceFile}`)
+  return hit
+}
+
 async function generateDocs(
   framework: ComponentFramework,
   catalog: CatalogOutputConfig,
@@ -178,12 +207,26 @@ async function generateDocs(
   const outDir = catalog.catalogDir
   if (!options.check) fs.mkdirSync(outDir, { recursive: true })
   const reader = createTypedocReader(framework.typedocJson)
+  const modules = reader.getModules()
+  if (!framework.componentSourceDir) throw new Error(`gen:docs ${catalog.framework} 缺少 componentSourceDir 配置`)
+  const componentModules: { component: string; moduleName: string }[] = []
+  for (const module of modules) {
+    const component = componentNameFromModule(module, framework.componentSourceDir)
+    if (!component) continue
+    if (componentModules.some((entry) => entry.component === component)) {
+      throw new Error(`gen:docs TypeDoc 根模块里出现重复组件 ${component}`)
+    }
+    componentModules.push({ component, moduleName: module.name })
+  }
+  if (componentModules.length === 0) {
+    throw new Error(`gen:docs ${catalog.framework} 的 typedoc JSON 未找到组件模块（${framework.componentSourceDir}）`)
+  }
 
   /** 全部组件提取结果；全部成功后再统一落盘（中途抛错不留半套产物） */
   const docs: { component: string; doc: ComponentApi }[] = []
   let fallbackCount = 0
 
-  for (const comp of reader.getComponents()) {
+  for (const { component: comp, moduleName } of componentModules) {
     const recipeName = `${camelCase(comp)}Recipe`
     const recipe = getRecipe(recipeName)
     const variants = recipe ? extractVariants(recipe) : []
@@ -207,7 +250,7 @@ async function generateDocs(
     const surface = await getComponentSurface(framework, comp)
     const axisTypes = extractAxisTypes(
       reader,
-      comp,
+      moduleName,
       surface.parts.map((part) => part.propsNames),
       new Set(variants.map((axis) => axis.axis)),
     )
@@ -231,6 +274,7 @@ async function generateDocs(
         reader,
         framework,
         component: comp,
+        typedocModule: moduleName,
         propsNames: part.propsNames,
         exportName: part.exportName,
       })
@@ -264,6 +308,19 @@ async function generateDocs(
     docs.map((item) => item.doc),
   )
 
+  const domainApis: {
+    config: NonNullable<CatalogOutputConfig['domainApis']>[number]
+    data: ReturnType<typeof extractDomainApi>
+  }[] = []
+  for (const config of catalog.domainApis ?? []) {
+    if (domainApis.some((item) => item.config.outputPath === config.outputPath)) {
+      throw new Error(`gen:docs ${config.name} 域输出路径重复：${config.outputPath}`)
+    }
+    const module = findDomainModule(modules, config.sourceFile, config.name)
+    const data = extractDomainApi(module, getFileModuleContext(framework, config.tsEntry))
+    domainApis.push({ config, data })
+  }
+
   const expected = new Set(docs.map((item) => item.component))
   const orphans = findOrphans(expected, catalog)
   const schema = buildJsonSchema()
@@ -274,15 +331,18 @@ async function generateDocs(
     for (const { component, doc } of docs) {
       checkJsonFile(path.join(outDir, component, catalog.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
     }
+    for (const { config, data } of domainApis) {
+      checkJsonFile(config.outputPath, JSON.parse(JSON.stringify(data)), problems)
+    }
     checkJsonFile(catalog.schemaPath, JSON.parse(JSON.stringify(schema)), problems)
     checkJsonFile(catalog.frameworkSchemaPath, JSON.parse(JSON.stringify(frameworkSchema)), problems)
     reportOrphans(orphans, false)
     if (problems.length > 0) {
       console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
       for (const problem of problems) console.error(`  - ${problem}`)
-      throw new Error('gen:docs --check 失败：先运行 pnpm --filter @yaniverse/docs gen:docs 更新 catalog')
+      throw new Error('gen --check 失败：先运行 pnpm --filter @yaniverse/docs gen 更新 catalog')
     }
-    console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + schema）`)
+    console.log(`✓ 生成物与当前源码一致（${docs.length} 个组件 + ${domainApis.length} 个域 + schema）`)
   } else {
     // 全部组件提取成功后才写；每个 JSON 先写临时文件再 rename，单文件不会写一半。
     for (const { component, doc } of docs) {
@@ -290,16 +350,29 @@ async function generateDocs(
       fs.mkdirSync(compDir, { recursive: true })
       writeFileAtomic(path.join(compDir, catalog.catalogFile), `${JSON.stringify(doc, null, 2)}\n`)
     }
+    for (const { config, data } of domainApis) {
+      fs.mkdirSync(path.dirname(config.outputPath), { recursive: true })
+      writeFileAtomic(config.outputPath, `${JSON.stringify(data, null, 2)}\n`)
+      console.log(
+        `✓ ${catalog.framework}/${config.name}/${path.basename(config.outputPath)} functions=${Object.keys(data.functions).length} types=${Object.keys(data.types).length}`,
+      )
+    }
     reportOrphans(orphans, options.prune)
     writeFileAtomic(catalog.schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
     fs.mkdirSync(path.dirname(catalog.frameworkSchemaPath), { recursive: true })
     writeFileAtomic(catalog.frameworkSchemaPath, `${JSON.stringify(frameworkSchema, null, 2)}\n`)
-    console.log('✓ schema/components.json')
-    console.log('✓ schema/framework.json')
+    console.log('✓ schema/components.gen.json')
+    console.log('✓ schema/framework.gen.json')
   }
 
   const allParts = docs.flatMap(({ doc }) => doc.parts)
   const allProps = allParts.flatMap((part) => part.props)
+  const domainStats = Object.fromEntries(
+    domainApis.map(({ config, data }) => [
+      config.name,
+      { functions: Object.keys(data.functions).length, types: Object.keys(data.types).length },
+    ]),
+  )
   const stats = {
     components: docs.length,
     parts: allParts.length,
@@ -310,6 +383,7 @@ async function generateDocs(
     missingElement: allParts.filter((part) => part.element === undefined).length,
     missingPartDescription: allParts.filter((part) => part.description === '').length,
     missingPropDescription: allProps.filter((prop) => prop.description === '' && !isUtilityProp(prop.name)).length,
+    domains: domainStats,
   }
   console.log(`ℹ 提取统计 ${JSON.stringify(stats)}`)
 }

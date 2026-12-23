@@ -3,28 +3,28 @@
   "variants": [
     {
       "axis": "variant",
-      "type": "'subtle' | 'solid' | 'outline' | 'surface'",
+      "type": "'outline' | 'solid' | 'subtle' | 'surface'",
       "values": ["solid", "subtle", "outline", "surface"],
       "defaultValue": "'subtle'",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "intent",
-      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "type": "'danger' | 'info' | 'neutral' | 'primary' | 'success' | 'warning'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "'neutral'",
       "description": "语义意图，控制颜色方案。"
     },
     {
       "axis": "size",
-      "type": "'md' | 'xl' | 'tiny' | 'xs' | 'sm' | 'lg' | 'xl2'",
+      "type": "'lg' | 'md' | 'sm' | 'tiny' | 'xl' | 'xl2' | 'xs'",
       "values": ["tiny", "xs", "sm", "md", "lg", "xl", "xl2"],
       "defaultValue": "'md'",
       "description": "尺寸，控制头像直径与字号。"
     },
     {
       "axis": "rounded",
-      "type": "'md' | 'xl' | 'sm' | 'lg' | 'none' | 'full'",
+      "type": "'full' | 'lg' | 'md' | 'none' | 'sm' | 'xl'",
       "values": ["none", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "'xl'",
       "description": "圆角，控制头像轮廓的圆润程度。"
@@ -46,7 +46,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -75,7 +75,7 @@
         {
           "name": "initials",
           "origin": "own",
-          "type": "false | GetInitialsOptions",
+          "type": "GetInitialsOptions | false",
           "optional": true,
           "description": "字符串 fallback 的缩写控制；仅字符串生效。\n`false` 直显；对象透传 `getInitials` 选项。"
         },
@@ -104,7 +104,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', CSSProperties>>",
           "optional": true,
           "description": ""
         }
@@ -125,7 +125,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -146,7 +146,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', CSSProperties>>",
           "optional": true,
           "description": ""
         }
@@ -167,14 +167,14 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', ClassNameValue>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'image' | 'fallback', CSSProperties>>",
+          "type": "Partial<Record<'fallback' | 'image' | 'root', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -210,7 +210,7 @@
         {
           "name": "initials",
           "origin": "own",
-          "type": "false | GetInitialsOptions",
+          "type": "GetInitialsOptions | false",
           "optional": true,
           "description": "字符串 `children` 的首字母缩写控制；非字符串原样显示。\n\n- `false`：不缩写\n- 对象：透传 `getInitials` 选项"
         },
@@ -238,7 +238,7 @@
         {
           "name": "decoding",
           "origin": "own",
-          "type": "'auto' | 'async' | 'sync'",
+          "type": "'async' | 'auto' | 'sync'",
           "optional": true,
           "defaultValue": "'async'",
           "description": "图片解码方式；`async` 可避免解码阻塞首帧。"

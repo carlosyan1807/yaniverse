@@ -2,12 +2,12 @@
  * 组件的加载与合并（渲染期，构建时执行一次）。
  *
  * 数据来源三条，都不改写：
- * - `react.json`：gen 提取的事实，Vite 原生 JSON import，改动即 HMR
+ * - `react.gen.json`：gen 提取的事实，Vite 原生 JSON import，改动即 HMR
  * - `components/<name>/overrides.<lang>.yaml`：组件级手写覆写，走 `?raw` 进 Vite 依赖图——`?raw` 的 load 钩子里
  *   有 `this.addWatchFile(file)`，所以改 YAML 同样是 HMR，不是整页刷新
  * - `overrides.<lang>.yaml`：框架级共享手写覆写（跨组件 prop 文案），同为 `?raw` HMR
  *
- * 合并规则在 `merge.ts`，产物不落盘：`react.json` 永远是提取物，YAML 永远是手稿，
+ * 合并规则在 `merge.ts`，产物不落盘：`react.gen.json` 永远是提取物，YAML 永远是手稿，
  * 两者各自可 review、可 diff，没有第三份需要同步的产物。
  *
  * 命名提醒：这里的 “loader” 指构建期的数据装配，与 Astro `astro:content` 的
@@ -18,7 +18,7 @@ import { parse as parseYaml } from 'yaml'
 import { mergeComponentDoc } from './merge.ts'
 import type { ComponentApi, ComponentDoc, ComponentOverrides, FrameworkOverrides } from './types.ts'
 
-const apiModules = import.meta.glob<ComponentApi>('/src/catalog/react/components/*/react.json', {
+const apiModules = import.meta.glob<ComponentApi>('/src/catalog/react/components/*/react.gen.json', {
   eager: true,
   import: 'default',
 })
@@ -35,7 +35,7 @@ const frameworkOverrideModules = import.meta.glob('/src/catalog/react/overrides.
   import: 'default',
 })
 
-/** glob 键是构建期绝对路径（`/src/catalog/react/components/chip/react.json`），按目录段定位。 */
+/** glob 键是构建期绝对路径（`/src/catalog/react/components/chip/react.gen.json`），按目录段定位。 */
 function findModule<T>(modules: Record<string, T>, component: string, suffix: string): T | undefined {
   const marker = `/catalog/react/components/${component}/`
   for (const [key, value] of Object.entries(modules)) {
@@ -87,9 +87,9 @@ export function loadComponentDoc(component: string, lang: string): ComponentDoc 
   const cached = docCache.get(cacheKey)
   if (cached) return cached
 
-  const api = findModule(apiModules, component, '/react.json')
+  const api = findModule(apiModules, component, '/react.gen.json')
   if (!api) {
-    throw new Error(`[catalog] 找不到 ${component} 的 react.json，先跑 pnpm --filter @yaniverse/docs gen:docs`)
+    throw new Error(`[catalog] 找不到 ${component} 的 react.gen.json，先跑 pnpm --filter @yaniverse/docs gen`)
   }
 
   const doc = mergeComponentDoc(api, loadOverrides(component, lang), loadFrameworkOverrides(lang))

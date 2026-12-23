@@ -3,21 +3,21 @@
   "variants": [
     {
       "axis": "size",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "尺寸，控制控件高度、字号与选项行密度。"
     },
     {
       "axis": "rounded",
-      "type": "'xl' | 'md' | 'xs' | 'sm' | 'lg' | 'none' | 'full'",
+      "type": "'full' | 'lg' | 'md' | 'none' | 'sm' | 'xl' | 'xs'",
       "values": ["none", "xs", "sm", "md", "lg", "xl", "full"],
       "defaultValue": "'md'",
       "description": "圆角，控制触发框边角的圆润程度。"
     },
     {
       "axis": "variant",
-      "type": "'subtle' | 'outline'",
+      "type": "'outline' | 'subtle'",
       "values": ["outline", "subtle"],
       "defaultValue": "'outline'",
       "description": "样式变体，控制触发框的背景、边框与文字呈现。"
@@ -25,7 +25,7 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Select",
       "element": "div",
       "description": "自动输出隐藏的原生 `<select>`，用于表单提交与可访问名；不能关闭。",
       "props": [
@@ -46,7 +46,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
+          "type": "Partial<Record<'clearTrigger' | 'content' | 'control' | 'empty' | 'indicator' | 'indicatorGroup' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'label' | 'list' | 'positioner' | 'root' | 'trigger' | 'valueText', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -298,7 +298,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
+          "type": "Partial<Record<'clearTrigger' | 'content' | 'control' | 'empty' | 'indicator' | 'indicatorGroup' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'label' | 'list' | 'positioner' | 'root' | 'trigger' | 'valueText', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -327,7 +327,7 @@
     },
     {
       "name": "RootProvider",
-      "element": "none",
+      "element": "div",
       "description": "",
       "props": [
         {
@@ -340,7 +340,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', ClassNameValue>>",
+          "type": "Partial<Record<'clearTrigger' | 'content' | 'control' | 'empty' | 'indicator' | 'indicatorGroup' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'label' | 'list' | 'positioner' | 'root' | 'trigger' | 'valueText', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -396,7 +396,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'content' | 'list' | 'indicatorGroup' | 'indicator' | 'positioner' | 'valueText' | 'control' | 'trigger' | 'clearTrigger' | 'empty' | 'item' | 'itemText' | 'itemIndicator' | 'itemGroup' | 'itemGroupLabel', CSSProperties>>",
+          "type": "Partial<Record<'clearTrigger' | 'content' | 'control' | 'empty' | 'indicator' | 'indicatorGroup' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'label' | 'list' | 'positioner' | 'root' | 'trigger' | 'valueText', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -509,7 +509,7 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', ClassNameValue>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
@@ -531,7 +531,7 @@
         {
           "name": "indicatorSide",
           "origin": "own",
-          "type": "'start' | 'end'",
+          "type": "'end' | 'start'",
           "optional": true,
           "defaultValue": "'end'",
           "description": "选中指示所在边道。"
@@ -560,7 +560,7 @@
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'title' | 'content' | 'leading' | 'trailing' | 'before' | 'after' | 'description', CSSProperties>>",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -631,7 +631,7 @@
     },
     {
       "name": "Label",
-      "element": "div",
+      "element": "label",
       "description": "",
       "props": [
         {
@@ -706,5 +706,40 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "CollectionItem": {
+      "code": "export type CollectionItem = any;"
+    },
+    "SelectFocusOutsideEvent": {
+      "code": "export type FocusOutsideEvent = CustomEvent<EventDetails<FocusEvent>>;"
+    },
+    "SelectHighlightChangeDetails": {
+      "code": "export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {\n  highlightedValue: string | null;\n  highlightedItem: T | null;\n  highlightedIndex: number;\n}"
+    },
+    "SelectInteractOutsideEvent": {
+      "code": "export type InteractOutsideEvent = PointerDownOutsideEvent | FocusOutsideEvent;"
+    },
+    "SelectOpenChangeDetails": {
+      "code": "export interface OpenChangeDetails {\n  open: boolean;\n  value: string[];\n}"
+    },
+    "SelectPointerDownOutsideEvent": {
+      "code": "export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>;"
+    },
+    "SelectPositioningOptions": {
+      "code": "export interface PositioningOptions {\n  /**\n   * Whether styles applied by the positioning utility should be restored on cleanup.\n   */\n  restoreStyles?: boolean | undefined;\n  /**\n   * Whether to apply computed position styles (`--x`, `--y`, `--z-index`, `z-index`) to the floating element.\n   * Set to `false` when the consumer applies these from context (e.g. for exit animations).\n   * @default true\n   */\n  applyStyles?: boolean | undefined;\n  /**\n   * Whether the popover should be hidden when the reference element is detached\n   */\n  hideWhenDetached?: boolean | undefined;\n  /**\n   * The strategy to use for positioning\n   */\n  strategy?: \"absolute\" | \"fixed\" | undefined;\n  /**\n   * The initial placement of the floating element\n   */\n  placement?: Placement | undefined;\n  /**\n   * The offset of the floating element\n   */\n  offset?: {\n    mainAxis?: number | undefined;\n    crossAxis?: number | undefined;\n  } | undefined;\n  /**\n   * The main axis offset or gap between the reference and floating elements\n   */\n  gutter?: number | undefined;\n  /**\n   * The secondary axis offset or gap between the reference and floating elements\n   */\n  shift?: number | undefined;\n  /**\n   * The virtual padding around the viewport edges to check for overflow\n   */\n  overflowPadding?: number | undefined;\n  /**\n   * The minimum padding between the arrow and the floating element's corner.\n   * @default 4\n   */\n  arrowPadding?: number | undefined;\n  /**\n   * Whether to flip the placement\n   */\n  flip?: boolean | Placement[] | undefined;\n  /**\n   * Whether the popover should slide when it overflows.\n   */\n  slide?: boolean | undefined;\n  /**\n   * Whether the floating element can overlap the reference element\n   * @default false\n   */\n  overlap?: boolean | undefined;\n  /**\n   * Whether to make the floating element same width as the reference element\n   */\n  sameWidth?: boolean | undefined;\n  /**\n   * Whether the popover should fit the viewport.\n   */\n  fitViewport?: boolean | undefined;\n  /**\n   * Whether to use the size middleware from Floating UI.\n   * It computes and sets CSS variables (`--reference-width`, `--reference-height`, `--available-width`, `--available-height`) used by `sameWidth` and `fitViewport`.\n   *\n   * Disabling it improves scroll performance with heavy content by avoiding layout thrashing on each update.\n   * Only applies when both `sameWidth` and `fitViewport` are false — the middleware is always used when either is enabled.\n   * @default true\n   */\n  sizeMiddleware?: boolean | undefined;\n  /**\n   * The overflow boundary of the reference element\n   * Accepts a function returning a Boundary, a Boundary directly,\n   * or the shorthand string 'clipping-ancestors' which maps to Floating UI's 'clippingAncestors'.\n   */\n  boundary?: (() => Boundary) | Boundary | \"clipping-ancestors\" | undefined;\n  /**\n   * Options to activate auto-update listeners\n   */\n  listeners?: boolean | AutoUpdateOptions | undefined;\n  /**\n   * Function called when the placement is computed\n   */\n  onComplete?: ((data: ComputePositionReturn) => void) | undefined;\n  /**\n   * Function called when the floating element is positioned or not\n   */\n  onPositioned?: ((data: {\n    placed: boolean;\n  }) => void) | undefined;\n  /**\n   * Function that returns the anchor element.\n   * Useful when you want to use a different element as the anchor.\n   */\n  getAnchorElement?: (() => HTMLElement | VirtualElement | null) | undefined;\n  /**\n   *  Function that returns the anchor rect\n   * @deprecated Use `getAnchorElement` instead\n   */\n  getAnchorRect?: ((element: HTMLElement | VirtualElement | null) => AnchorRect | null) | undefined;\n  /**\n   * A callback that will be called when the popover needs to calculate its\n   * position.\n   */\n  updatePosition?: ((data: {\n    updatePosition: () => Promise<void>;\n    floatingElement: HTMLElement | null;\n  }) => void | Promise<void>) | undefined;\n}"
+    },
+    "SelectScrollToIndexDetails": {
+      "code": "export interface ScrollToIndexDetails {\n  index: number;\n  immediate?: boolean | undefined;\n  getElement: () => HTMLElement | null;\n}"
+    },
+    "SelectSelectionDetails": {
+      "code": "export interface SelectionDetails {\n  value: string;\n}"
+    },
+    "SelectTranslations": {
+      "code": "export interface SelectTranslations extends Translations {}"
+    },
+    "SelectValueChangeDetails": {
+      "code": "export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {\n  value: string[];\n  items: T[];\n}"
+    }
+  }
 }

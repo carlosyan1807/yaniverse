@@ -1,7 +1,5 @@
-// @ts-check
-
 /**
- * typedoc 插件：在写 JSON 之前摘掉继承自标准库的成员。
+ * TypeDoc 插件：在写 JSON 之前摘掉继承自标准库的成员。
  *
  * 背景：`ComponentProps<typeof X>` 会把 React 的全部 DOM 属性展开进每个 part 的接口，
  * 产物 30MB 里约 95% 是这些行，而文档站一律不展示它们（判据见
@@ -17,15 +15,14 @@
  *
  * 实测（8 个组件）：30MB → 5.3MB，摘掉 21108 个成员，生成的数据与未摘除时逐项一致。
  */
+
+import type { Application } from 'typedoc'
 import { Converter } from 'typedoc'
 
 /** 标准库来源：React 的类型定义与 TypeScript 自带的 lib.dom / lib.es*。 */
 const STDLIB_PACKAGES = /^(?:@types\/react|typescript)$/
 
-/**
- * @param {import('typedoc').Application} app
- */
-export function load(app) {
+export function stripStdlib(app: Application): void {
   app.converter.on(Converter.EVENT_END, (context) => {
     let removed = 0
 

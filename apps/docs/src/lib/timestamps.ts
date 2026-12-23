@@ -1,4 +1,4 @@
-import timestamps from '#/catalog/timestamps.json'
+import timestamps from '#/catalog/timestamps.gen.json'
 
 /** 页面 lastUpdated 清单（`generate-timestamps.ts` 生成，构建只读）。 */
 export interface TimestampManifest {

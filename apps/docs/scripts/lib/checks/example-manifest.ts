@@ -9,12 +9,12 @@ export const exampleManifestCheck = {
   description: '校验示例清单与当前示例源码同步',
   run() {
     if (!existsSync(EXAMPLE_MANIFEST_PATH)) {
-      throw new Error('缺少示例清单：运行 pnpm --filter @yaniverse/docs gen:examples')
+      throw new Error('缺少示例清单：运行 pnpm --filter @yaniverse/docs gen examples')
     }
 
     const actual = readFileSync(EXAMPLE_MANIFEST_PATH, 'utf8')
     if (actual !== renderExampleManifest()) {
-      throw new Error('示例清单已过期：运行 pnpm --filter @yaniverse/docs gen:examples')
+      throw new Error('示例清单已过期：运行 pnpm --filter @yaniverse/docs gen examples')
     }
   },
 } satisfies Check

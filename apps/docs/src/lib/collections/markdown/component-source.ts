@@ -1,7 +1,7 @@
 /**
  * 组件 catalog 的 Markdown 来源。
  *
- * 这是唯一知道 react.json / overrides.<lang>.yaml 目录布局与描述字段路径的模块：
+ * 这是唯一知道 react.gen.json / overrides.<lang>.yaml 目录布局与描述字段路径的模块：
  * 读取 catalog（含框架级共享 overrides）并复用 `loaders/components/merge.ts` 合并，再把所有非空描述字段
  * 摊成通用 Markdown fragments 交给 markdown collection。
  */
@@ -26,7 +26,7 @@ import type { MarkdownFragmentGroup, MarkdownSource } from './types.ts'
 
 const CATALOG_ROOT = './src/catalog/react'
 const COMPONENT_CATALOG_DIR = `${CATALOG_ROOT}/components`
-const COMPONENT_API_FILE = 'react.json'
+const COMPONENT_API_FILE = 'react.gen.json'
 
 function catalogRootOf(root: URL): string {
   return fileURLToPath(new URL(CATALOG_ROOT, root))

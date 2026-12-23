@@ -11,7 +11,7 @@ import { extractProps } from './props.ts'
 import { extractVariants, formatStringLiteral } from './recipe.ts'
 import { extractTypeScriptProps } from './ts-fallback.ts'
 import { extractTypeDeclarations, getModuleContext, readPartComment, resolvePropsForExport } from './ts-project.ts'
-import { UnresolvedReflectionError } from './typedoc.ts'
+import { UnresolvedReflectionError } from './typedoc/reader.ts'
 import type { ComponentFramework, TypedocReader } from './types.ts'
 
 interface Fixture {
@@ -75,7 +75,7 @@ function fakeReader(findPropsReflection: () => never): TypedocReader {
     getRoot: () => {
       throw new Error('unused')
     },
-    getComponents: () => [],
+    getModules: () => [],
     resolveReflectionById: () => undefined,
     findPropsReflection,
     findComponentReflection: () => {

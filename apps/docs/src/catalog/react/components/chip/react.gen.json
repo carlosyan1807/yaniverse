@@ -3,28 +3,28 @@
   "variants": [
     {
       "axis": "variant",
-      "type": "'subtle' | 'solid' | 'outline' | 'surface' | 'ghost'",
+      "type": "'ghost' | 'outline' | 'solid' | 'subtle' | 'surface'",
       "values": ["solid", "subtle", "outline", "ghost", "surface"],
       "defaultValue": "'subtle'",
       "description": "样式变体，控制背景、边框与文字呈现。"
     },
     {
       "axis": "intent",
-      "type": "'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger'",
+      "type": "'danger' | 'info' | 'neutral' | 'primary' | 'success' | 'warning'",
       "values": ["neutral", "primary", "info", "success", "warning", "danger"],
       "defaultValue": "'neutral'",
       "description": "语义意图，控制颜色方案。"
     },
     {
       "axis": "size",
-      "type": "'md' | 'sm' | 'lg'",
+      "type": "'lg' | 'md' | 'sm'",
       "values": ["sm", "md", "lg"],
       "defaultValue": "'md'",
       "description": "尺寸，控制高度、字号与内边距。"
     },
     {
       "axis": "rounded",
-      "type": "'md' | 'sm' | 'lg' | 'none' | 'full'",
+      "type": "'full' | 'lg' | 'md' | 'none' | 'sm'",
       "values": ["none", "sm", "md", "lg", "full"],
       "defaultValue": "'md'",
       "description": "圆角，控制标签边角的圆润程度。"
@@ -32,7 +32,7 @@
   ],
   "parts": [
     {
-      "name": "Root",
+      "name": "Chip",
       "element": "div",
       "description": "`translations` 只通过上下文提供给子件，不写入 DOM。",
       "props": [
@@ -46,14 +46,14 @@
         {
           "name": "classNames",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'closeTrigger', ClassNameValue>>",
+          "type": "Partial<Record<'closeTrigger' | 'label' | 'root', ClassNameValue>>",
           "optional": true,
           "description": ""
         },
         {
           "name": "styles",
           "origin": "own",
-          "type": "Partial<Record<'root' | 'label' | 'closeTrigger', CSSProperties>>",
+          "type": "Partial<Record<'closeTrigger' | 'label' | 'root', CSSProperties>>",
           "optional": true,
           "description": ""
         },
@@ -94,5 +94,10 @@
         }
       ]
     }
-  ]
+  ],
+  "types": {
+    "ChipTranslations": {
+      "code": "export interface ChipTranslations {\n  /** 关闭触发器的 aria-label */\n  closeTrigger?: string\n}"
+    }
+  }
 }

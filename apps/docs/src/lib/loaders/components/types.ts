@@ -1,7 +1,7 @@
 /**
  * 组件文档页的三层契约，以及「提取物 → 覆写 → 渲染」的数据流。
  *
- *   ① ComponentApi       gen:docs 从源码/recipe 提取的事实，落 react.json，人只读
+ *   ① ComponentApi       gen:docs 从源码/recipe 提取的事实，落 react.gen.json，人只读
  *   ② ComponentOverrides 人工覆写，手写 overrides.<lang>.yaml，按组件 part 分段
  *   ③ ComponentDoc       两者在渲染期合并的结果，组件件只认这一层
  *
@@ -63,7 +63,7 @@ export interface ComponentVariantAxis {
   description: string
 }
 
-/** react.json 的整体形态（①层）。 */
+/** react.gen.json 的整体形态（①层）。 */
 export interface ComponentApi {
   component: string
   variants: ComponentVariantAxis[]

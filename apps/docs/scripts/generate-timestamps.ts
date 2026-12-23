@@ -15,7 +15,7 @@ import type { CatalogOutputConfig } from './lib/types.ts'
  * 为什么不在构建期查 git：CI/CF 的 clone 通常是浅历史，`git log -- <file>` 只能拿到
  * HEAD 的提交时间，所有页面会趋同。这里在本地全量历史下算好，构建只读清单。
  *
- * 时间取页面 mdx、组件数据（react.json）与对应语言 overrides 的最后修改时间；
+ * 时间取页面 mdx、组件数据（react.gen.json）与对应语言 overrides 的最后修改时间；
  * 工作区有未提交改动的文件按“现在”算，因此可以在提交前和源码一起进同一个 commit。
  */
 interface TimestampManifest {
@@ -26,7 +26,7 @@ interface TimestampManifest {
 const ROOT = resolve(import.meta.dirname, '../../..')
 const DOCS_DIR = resolve(import.meta.dirname, '../src/content/docs')
 const CATALOG_DIR = resolve(import.meta.dirname, '../src/catalog')
-const MANIFEST_PATH = resolve(CATALOG_DIR, 'timestamps.json')
+const MANIFEST_PATH = resolve(CATALOG_DIR, 'timestamps.gen.json')
 
 function git(args: string[]): string {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim()

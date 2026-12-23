@@ -1,7 +1,7 @@
 /**
  * typedoc JSON 的读取与导航。
  *
- * 这一层只回答：**有哪些组件**（typedoc JSON 根的模块名）、**某 part 的 props
+ * 这一层只回答：**有哪些根模块**（typedoc JSON 根模块及入口源文件）、**某 part 的 props
  * 反射**（按 TS 解析出的公开导出名定位接口/type alias，沿 reference target 追）、
  * **reflection id 寻址**（联合 type alias 的分支展开用）。注释解码在 `comment.ts`，
  * 类型转展示串在 `type-to-string.ts`，三者互不反向依赖。
@@ -13,7 +13,7 @@ import type { JSONOutput } from 'typedoc'
 
 import { isPlainObject } from '@yaniverse/toolkit'
 
-import type { TypedocReader } from './types.ts'
+import type { TypedocReader, TypedocRootModule } from '../types.ts'
 
 /** typedoc JSON 中存在但无法定位的 reflection 引用：交给调用方决定是否回退。 */
 export class UnresolvedReflectionError extends Error {}
@@ -50,7 +50,7 @@ export function createTypedocReader(file: string): TypedocReader {
   const getRoot = (): JSONOutput.ProjectReflection => {
     if (rootCache) return rootCache
     if (!fs.existsSync(file)) {
-      throw new Error(`gen:docs 缺 ${file}，先跑：pnpm --filter @yaniverse/docs exec typedoc`)
+      throw new Error(`gen:docs 缺 ${file}，先跑：pnpm --filter @yaniverse/docs gen`)
     }
     rootCache = JSON.parse(fs.readFileSync(file, 'utf-8')) as JSONOutput.ProjectReflection
     return rootCache
@@ -121,7 +121,12 @@ export function createTypedocReader(file: string): TypedocReader {
 
   return {
     getRoot,
-    getComponents: () => (getRoot().children ?? []).map((module) => module.name),
+    getModules: (): TypedocRootModule[] =>
+      (getRoot().children ?? []).map((module) => ({
+        name: module.name,
+        sourceFile: (module.sources?.[0]?.fileName ?? '').replaceAll('\\', '/'),
+        reflection: module,
+      })),
     resolveReflectionById,
     findPropsReflection,
     findComponentReflection,

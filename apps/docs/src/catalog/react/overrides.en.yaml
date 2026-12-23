@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schema/framework.json
+# yaml-language-server: $schema=../schema/framework.gen.json
 componentProps:
   asChild:
     description: Use the provided child element as the default rendered element, combining their `props` and behavior.
