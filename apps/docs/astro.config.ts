@@ -60,11 +60,10 @@ export default defineConfig({
         ThemeSelect: './src/components/starlight/theme-select.astro',
         Pagination: './src/components/starlight/pagination.astro',
       },
-      // route 数据设置后运行：先补 API 段 ToC/headings，再校验锚点唯一性（顺序不能反）。
+      // route 数据设置后运行：先构建 API 页面模型并补 ToC/headings，再校验锚点唯一性（顺序不能反）。
       routeMiddleware: [
-        './src/middlewares/component-api-toc.ts',
+        './src/middlewares/component-api.ts',
         './src/middlewares/heading-ids.ts',
-        './src/middlewares/rendered-markdown.ts',
         './src/middlewares/last-updated.ts',
       ],
       sidebar: [

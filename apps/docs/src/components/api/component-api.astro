@@ -2,68 +2,40 @@
 /**
  * 组件 API 参考段：每个 part 的 `### 标题` + 注释 + 两张表（构建期渲染，零客户端 JS）。
  *
- * mdx 里只有一行 `<ComponentApi />`，内容全部来自 catalog（`react.json` + overrides）：
- * - 标题与锚 id 走 `sectionsOf()`——与 ToC 中间件共用同一份数据，slug 不会两边各算一遍；
+ * 页面模型由 `middlewares/component-api.ts` 构建并写入 `Astro.locals.componentApiPage`；
+ * 本组件只消费模型做渲染：
  * - 标题用 Starlight 的 `<AnchorHeading>`，与 Markdown 标题同一套 wrapper / 锚链标记；
- * - 标题下面是 `<PartApi>`（part 注释 + props 表 + data 属性表）。
- *
- * 为什么不在这里补 ToC：Starlight 的 `TwoColumnContent` 先渲染 right-sidebar（ToC）再渲染
- * 正文，组件执行时 ToC 已经输出完了。补 ToC 与补 headings（锚点查重）都在
- * `middlewares/component-api-toc.ts` 里做。
+ * - 标题下面是 `<PartApi>`（注释 + props 表 + data 属性表），数据由模型按 part 组织好；
+ * - ToC 与 headings 由 middleware 随同一份模型补齐。
  */
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro'
 
-import { API_SECTION_LEVEL, pageComponent, sectionsOf, variantAxisHost } from '#/lib/api-sections.ts'
-import { loadComponentDoc } from '#/lib/loaders/components/loader.ts'
+import { API_SECTION_LEVEL } from '#/lib/api-sections.ts'
+import { componentApiPageOf } from '#/lib/component-api-page.ts'
 
 import PartApi from './part-api.astro'
 import PartElement from './part-element.astro'
 
-const route = Astro.locals.starlightRoute
 const t = Astro.locals.t
-const component = pageComponent(route)
-if (!component) {
-  throw new Error(`[component-api] 无法从路由 ${route.entry.id} 推导组件目录`)
-}
-const doc = loadComponentDoc(component, route.lang)
-const sections = sectionsOf(doc)
-const [first] = sections
-const axisHost = variantAxisHost(doc)
+const page = componentApiPageOf(Astro.locals)
 
-// 每个 section 对应的 part 数据在这里一次解析，向下传对象；视图不再自己加载 catalog。
 /** 元素标记的说明：鼠标提示挂 title，读屏描述挂 aria-describedby */
 function elementTitle(element: string | undefined): string | undefined {
   if (!element) return undefined
   return element === 'none' ? t('component.part.element.none') : t('component.part.element.tooltip', { element })
 }
 
-const items = sections.map((section) => {
-  const target = doc.parts.find((part) => part.name === section.part)
-  if (!target) {
-    throw new Error(`[component-api] ${component} 的 sections 与 parts 不一致：找不到「${section.part}」`)
-  }
+const items = page.sections.map((section) => {
   const description = elementTitle(section.element)
   return {
     section,
-    target,
     description,
     descriptionId: description ? `part-element-desc-${section.slug}` : undefined,
   }
 })
-
-if (!first) {
-  throw new Error(`[component-api] catalog 里没有「${component}」的 parts，先跑 gen:docs`)
-}
-
-// 反向断言：ToC 中间件没跑（或没认出 API 段）时直接报错，不静默少一截目录/锚点查重。
-if (!route.headings.some((heading) => heading.slug === first.slug)) {
-  throw new Error(
-    `[component-api] ${route.entry.id} 的 API 段没有进 ToC——检查 routeMiddleware 是否注册了 component-api-toc`,
-  )
-}
 ---
 
-{items.map(({ section, target, description, descriptionId }) => (
+{items.map(({ section, description, descriptionId }) => (
   <>
     <AnchorHeading level={API_SECTION_LEVEL} id={section.slug} title={description} aria-describedby={descriptionId}>
       {section.title}
@@ -74,6 +46,6 @@ if (!route.headings.some((heading) => heading.slug === first.slug)) {
         {description}
       </span>
     )}
-    <PartApi target={target} variants={target.name === axisHost ? doc.variants : []} />
+    <PartApi section={section} />
   </>
 ))}

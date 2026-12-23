@@ -79,7 +79,7 @@ apps/docs/
 │   │   └── starlight/         # Starlight 覆盖件
 │   ├── content/docs/          # <locale>/react/components/…；getting-started 在根层
 │   ├── lib/                   # uid / api-sections / page-route / timestamps / locales / shiki
-│   ├── middlewares/           # component-api-toc / heading-ids / last-updated
+│   ├── middlewares/           # component-api / heading-ids / last-updated
 │   ├── plugins/               # Sätteri hast 插件（api-section-id / link-safety）与共享类型
 │   └── styles/global.css      # 官方 Tailwind 桥 + yaniverse 注入层
 ```

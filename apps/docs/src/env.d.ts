@@ -37,11 +37,10 @@ declare module 'virtual:starlight/user-config' {
 
 // ===== 3. routeMiddleware 注入的页面级数据 =====
 //
-// rendered-markdown 中间件只在命中 markdown collection entry 时写入；没有预渲染
-// Markdown 的页面保持 undefined，由读取方决定报错或跳过。
+// component-api 中间件仅在 API 页写入页面模型；非 API 页保持 undefined。
 declare namespace App {
   interface Locals {
-    /** 当前页面所需字段 key → 预渲染 Markdown HTML（仅服务端） */
-    renderedMarkdown?: import('#/lib/collections/markdown/types.ts').MarkdownHtmlMap
+    /** 当前 API 页的组件 API 视图模型（仅服务端） */
+    componentApiPage?: import('#/lib/component-api-page.ts').ComponentApiPage
   }
 }
