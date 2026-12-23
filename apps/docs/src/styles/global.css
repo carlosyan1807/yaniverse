@@ -147,14 +147,14 @@ site-search > button {
 }
 
 /*
- * shiki 片段配色（components/code.astro）：产物只带 --shiki-light/--shiki-dark
+ * 行内代码片段配色（components/inline-code.astro）：产物只带 --shiki-light/--shiki-dark
  * 两个变量，此处按 data-theme（Starlight 仅写 light/dark）选边。
  */
-[data-shiki] span {
+[data-inline-code] span {
   color: var(--shiki-light);
 }
 
-:root[data-theme="dark"] [data-shiki] span {
+:root[data-theme="dark"] [data-inline-code] span {
   color: var(--shiki-dark);
 }
 

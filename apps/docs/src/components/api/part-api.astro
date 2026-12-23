@@ -219,7 +219,7 @@ const tableRowClass =
       {target.dataAttrs.map((attr, index) => (
         <div role="row" class={tableRowClass}>
           <TableCell label={attributeLabel}>
-            <NameCell name={attr.attr} />
+            <NameCell name={`[${attr.attr}]`} lang="css" />
           </TableCell>
           <TableCell label={descriptionLabel} class="text-ink-dim">
             <Fragment set:html={dataAttrDescriptionHtml(html, target.name, index)} />

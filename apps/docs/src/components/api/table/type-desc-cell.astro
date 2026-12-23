@@ -5,7 +5,7 @@
  * 两者语义不同，但共享同一列宽：拆成两列时类型列会按 max-content 把描述挤到边上，
  * 堆叠后长类型只影响自身折行，描述拿到整列宽度。
  */
-import Code from '../../ui/code.astro'
+import InlineCode from '../../ui/inline-code.astro'
 import Label from './label.astro'
 
 interface Props {
@@ -26,7 +26,7 @@ const fieldClass =
   <div class={fieldClass}>
     <Label text={typeLabel} />
     <div class="min-w-0 pe-1.5">
-      <Code code={type} class="wrap-anywhere" />
+      <InlineCode code={type} class="wrap-anywhere" />
     </div>
   </div>
   {description ? (

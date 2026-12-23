@@ -7,7 +7,7 @@
  * 亮暗归属由 shiki 返回的主题 `type` 判定，与 `themes` 数组顺序无关。
  *
  * 输出是纯 span（`structure: 'inline'`，不带 <pre>），配色只写 CSS 变量
- * `--shiki-light` / `--shiki-dark`；亮暗切换规则在 global.css 的 `[data-shiki]` 段。
+ * `--shiki-light` / `--shiki-dark`；亮暗切换规则在 global.css 的 `[data-inline-code]` 段。
  */
 import { codeToHtml } from 'shiki'
 
@@ -15,13 +15,13 @@ import { resolveThemes } from '#/lib/shiki.ts'
 
 interface Props {
   code: string
-  /** shiki 语言 id；类型表达式默认 ts，HTML 属性片段用 html */
-  lang?: string
+  /** shiki 语言 id；缺省 tsx，与 starlight-codeblocks 默认语言一致 */
+  lang?: string | undefined
   class?: string
 }
 
 const themes = await resolveThemes()
-const { code, lang = 'ts', class: className } = Astro.props
+const { code, lang = 'tsx', class: className } = Astro.props
 
 const html = await codeToHtml(code, {
   lang,
@@ -31,4 +31,4 @@ const html = await codeToHtml(code, {
 })
 ---
 
-<code data-shiki class={className} set:html={html} />
+<code data-inline-code class={className} set:html={html} />

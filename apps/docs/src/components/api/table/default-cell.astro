@@ -5,7 +5,7 @@
  * 由 table.astro 以动态组件方式渲染。
  */
 import Icon from '../../icons/icon.astro'
-import Code from '../../ui/code.astro'
+import InlineCode from '../../ui/inline-code.astro'
 
 interface Props {
   /** 默认值源码文本；缺省表示没有默认值 */
@@ -21,5 +21,5 @@ const t = Astro.locals.t
     <Icon name="tabler:minus" label={t('component.table.noDefault')} />
   </span>
 ) : (
-  <Code code={value} class="wrap-anywhere" />
+  <InlineCode code={value} class="wrap-anywhere" />
 )}

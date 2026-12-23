@@ -10,7 +10,7 @@
  */
 import { Icon } from '@astrojs/starlight/components'
 
-import Code from '#/components/ui/code.astro'
+import InlineCode from '#/components/ui/inline-code.astro'
 
 interface Props {
   /** 渲染元素：`div` / `span` / `none` 等，来自源码 JSDoc 的 @element */
@@ -26,7 +26,7 @@ const { element } = Astro.props
   </span>
 ) : (
   <x-part-element>
-    <Code class="part-element-code ms-2 text-xs text-ink-dim" code={`<${element}>`} />
+    <InlineCode class="part-element-code ms-2 text-xs text-ink-dim" code={`<${element}>`} />
   </x-part-element>
 )}
 
