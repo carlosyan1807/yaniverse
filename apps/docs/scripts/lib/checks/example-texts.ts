@@ -3,10 +3,10 @@ import { relative, resolve } from 'node:path'
 
 import { parse as parseYaml } from 'yaml'
 
-import type { ComponentOverrides } from '#/catalog/types.ts'
 import { EXAMPLE_EXTENSION, EXAMPLES_DIR } from '#/lib/examples/constants.ts'
 import { exampleTextKeys } from '#/lib/examples/localize.ts'
 import { scanExamples } from '#/lib/examples/scan.ts'
+import type { ComponentOverrides } from '#/lib/loaders/components/types.ts'
 import { LOCALES } from '#/lib/locales.ts'
 
 import type { CatalogOutputConfig } from '../types.ts'

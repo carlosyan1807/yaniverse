@@ -8,6 +8,8 @@
 
 import type { JSONOutput } from 'typedoc'
 
+import { sortUnionMembers } from '#/lib/order.ts'
+
 /** reference target → 简名（对象形态取 qualifiedName 尾段；-1 等 builtin fallback） */
 function refName(target: JSONOutput.ReferenceType['target'] | undefined): string {
   if (typeof target !== 'object' || target === null || typeof target.qualifiedName !== 'string') return 'unknown'
@@ -36,7 +38,7 @@ export function typeToString(type: JSONOutput.SomeType | undefined): string {
       break
     }
     case 'union':
-      str = (type.types ?? []).map((t) => typeToString(t)).join(' | ')
+      str = sortUnionMembers((type.types ?? []).map((t) => typeToString(t))).join(' | ')
       break
     case 'intersection':
       str = (type.types ?? []).map((t) => typeToString(t)).join(' & ')

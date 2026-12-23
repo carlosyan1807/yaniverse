@@ -11,7 +11,7 @@ import fs from 'node:fs'
 
 import ts from 'typescript'
 
-import type { ComponentVariantAxis } from '../../src/catalog/types.ts'
+import type { ComponentVariantAxis } from '#/lib/loaders/components/types.ts'
 
 /** 单引号字符串字面量统一转义；轴默认值与轴值 fallback 共用。 */
 export function formatStringLiteral(value: string): string {

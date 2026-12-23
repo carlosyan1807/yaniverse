@@ -22,7 +22,7 @@ test('typeToString renders literal, composite and reference types', () => {
         { type: 'literal', value: 'md' },
       ],
     }),
-    "'sm' | 'md'",
+    "'md' | 'sm'",
   )
   assert.equal(
     type({
@@ -66,6 +66,24 @@ test('typeToString resolves reference names and omits unresolved type parameters
       typeArguments: [{ type: 'intrinsic', name: 'string' }],
     }),
     'Wrapper<string>',
+  )
+})
+
+test('typeToString sorts union members with numeric and tail ordering', () => {
+  assert.equal(
+    type({
+      type: 'union',
+      types: [
+        { type: 'intrinsic', name: 'string' },
+        { type: 'literal', value: 'b' },
+        { type: 'literal', value: 10 },
+        { type: 'intrinsic', name: 'null' },
+        { type: 'literal', value: 'a' },
+        { type: 'literal', value: 2 },
+        { type: 'intrinsic', name: 'undefined' },
+      ],
+    }),
+    "'a' | 'b' | 2 | 10 | string | null | undefined",
   )
 })
 

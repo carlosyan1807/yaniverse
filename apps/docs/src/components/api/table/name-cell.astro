@@ -3,25 +3,30 @@
  * 标识符单元格：名称 + 可选标记 `?` + 行级标记（变体轴 / since / deprecated）。
  *
  * props 表的 prop 名、recipe 轴名与 data 属性表的属性名共用这一件；名称按纯文本
- * 输出为 `<code>`，不经过 Markdown。内容语义归调用方（决定哪些标记出现），本组件
- * 只负责呈现，由 table.astro 以动态组件方式渲染。`table.astro` 不认识这些标记。
+ * 交给 `InlineCode` 高亮，不经过 Markdown。内容语义归调用方（决定哪些标记出现与展示文本），
+ * 本组件只负责呈现，单元格布局由调用方决定。
  */
+
 import { Badge, Icon as StarlightIcon } from '@astrojs/starlight/components'
+
+import InlineCode from '#/components/ui/inline-code.astro'
 
 interface Props {
   /** 标识符原文（不含反引号与 ? 后缀） */
   name: string
+  /** 高亮语言；缺省沿用 `inline-code.astro` 的默认语言 */
+  lang?: string | undefined
   /** 可选标记，展示为名后的 `?` */
-  optional?: boolean
+  optional?: boolean | undefined
   /** recipe 变体轴（info 图标 + tooltip） */
-  isRecipeAxis?: boolean
+  isRecipeAxis?: boolean | undefined
   /** `@since` 版本号；非空才展示 */
-  since?: string
+  since?: string | undefined
   /** `@deprecated` 说明文本；非空即按弃用渲染 */
-  deprecated?: string
+  deprecated?: string | undefined
 }
 
-const { name, optional = false, isRecipeAxis = false, since, deprecated } = Astro.props
+const { name, lang, optional = false, isRecipeAxis = false, since, deprecated } = Astro.props
 const t = Astro.locals.t
 const recipeAxisLabel = t('component.table.recipeAxis')
 const displayName = `${name}${optional ? '?' : ''}`
@@ -30,7 +35,13 @@ const hasDeprecated = Boolean(deprecated)
 ---
 
 <span class="flex items-baseline gap-2">
-  <code class:list={[{ 'line-through opacity-60': hasDeprecated }]}>{displayName}</code>
+  <span class="min-w-0">
+    <InlineCode
+      class:list={['max-w-full min-w-0 wrap-anywhere', { 'line-through opacity-60': hasDeprecated }]}
+      code={displayName}
+      lang={lang}
+    /></span
+  >
   {(isRecipeAxis || hasSince || hasDeprecated) && (
     <span class="inline-flex gap-1 align-middle whitespace-nowrap">
       {isRecipeAxis && (

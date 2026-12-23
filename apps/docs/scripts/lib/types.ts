@@ -9,7 +9,7 @@
 import type { JSONOutput } from 'typedoc'
 import type { Symbol as TypeScriptSymbol, TypeChecker as TypeScriptTypeChecker } from 'typescript'
 
-import type { ComponentPropOrigin, ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentPropOrigin, ComponentTypeDecl } from '#/lib/loaders/components/types.ts'
 
 /** 声明来源分类器：框架适配器按文件路径判定 own/ark/zag。 */
 export type ComponentPropOriginClassifier = (fileName: string) => ComponentPropOrigin | undefined
@@ -62,6 +62,14 @@ export interface CatalogOutputConfig {
   schemaDirective: string
   /** 校验报错中的仓库根相对前缀 */
   reportRoot: string
+  /** 框架级共享覆盖层 YAML 所在目录（`overrides.<lang>.yaml`） */
+  frameworkOverridesDir: string
+  /** 生成的框架级 overrides schema JSON 输出路径 */
+  frameworkSchemaPath: string
+  /** 框架级共享覆盖层 YAML 首行的 schema 编辑器提示指令 */
+  frameworkSchemaDirective: string
+  /** 框架级共享覆盖层校验报错中的仓库根相对前缀 */
+  frameworkReportRoot: string
   /** 该框架的示例扫描根，供 example texts 校验按配置扫描 */
   exampleRoots: readonly { directory: string; framework: string }[]
 }

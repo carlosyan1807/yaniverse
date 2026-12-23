@@ -8,7 +8,8 @@
 
 import type { JSONOutput } from 'typedoc'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp } from '#/lib/loaders/components/types.ts'
+
 import { readComment } from './comment.ts'
 import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
 import { extractTypeScriptProps } from './ts-fallback.ts'

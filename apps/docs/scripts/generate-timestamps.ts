@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 
 import { LOCALES } from '#/lib/locales.ts'
+import { compareText } from '#/lib/order.ts'
 import { componentFromPageId } from '#/lib/page-route.ts'
 
 import { reactCatalog } from './lib/frameworks/react.ts'
@@ -60,7 +61,7 @@ function localeLangOf(pageId: string): string {
   return locale
 }
 
-/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides + 示例源码。 */
+/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的组件级/框架级 overrides + 示例源码。 */
 function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
@@ -69,6 +70,8 @@ function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig):
   const sources = [file, resolve(componentDirectory, catalog.catalogFile)]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)
+  const frameworkOverrides = resolve(catalog.frameworkOverridesDir, `overrides.${localeLangOf(pageId)}.yaml`)
+  if (existsSync(frameworkOverrides)) sources.push(frameworkOverrides)
   const examplesDir = resolve(componentDirectory, 'examples')
   if (existsSync(examplesDir)) {
     for (const entry of readdirSync(examplesDir, { withFileTypes: true })) {
@@ -147,9 +150,7 @@ function generateTimestamps(catalog: CatalogOutputConfig): void {
     pages[pageId] = new Date(time).toISOString()
   }
 
-  const sortedPages = Object.fromEntries(
-    Object.entries(pages).sort(([left], [right]) => left.localeCompare(right, 'en')),
-  )
+  const sortedPages = Object.fromEntries(Object.entries(pages).sort(([left], [right]) => compareText(left, right)))
   const manifest: TimestampManifest = { version: 1, pages: sortedPages }
   const content = `${JSON.stringify(manifest, null, 2)}\n`
   const previousContent = existsSync(MANIFEST_PATH) ? readFileSync(MANIFEST_PATH, 'utf-8') : undefined

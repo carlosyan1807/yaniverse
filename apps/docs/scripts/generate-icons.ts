@@ -12,6 +12,8 @@ import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { compareText } from '#/lib/order.ts'
+
 import { extractIconRecords } from '../../../packages/design/scripts/extract-icons.ts'
 
 // ============================================================
@@ -52,7 +54,7 @@ async function main(): Promise<void> {
   const records = await extractIconRecords(DOCS_ICON_NAMES)
 
   const entries = records
-    .toSorted((a, b) => a.fullName.localeCompare(b.fullName))
+    .toSorted((a, b) => compareText(a.fullName, b.fullName))
     .map(
       (record) =>
         `  ${quote(record.fullName)}: {\n` +

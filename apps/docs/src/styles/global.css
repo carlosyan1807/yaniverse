@@ -100,6 +100,17 @@
   --ec-codeBg: var(--sl-color-gray-6);
 }
 
+/*
+ * Markdown 表格：在 Starlight 默认单元格样式之上补任意位置换行，避免长文本或
+ * 行内 code 撑破表格。API grid 表格样式直写在 components/api/table 的类上，
+ * 视觉值与 Starlight 默认表格对齐。
+ */
+@layer components {
+  .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+    overflow-wrap: anywhere;
+  }
+}
+
 .sl-link-button.primary {
   color: var(--color-on-primary);
 }
@@ -136,14 +147,14 @@ site-search > button {
 }
 
 /*
- * shiki 片段配色（components/code.astro）：产物只带 --shiki-light/--shiki-dark
+ * 行内代码片段配色（components/inline-code.astro）：产物只带 --shiki-light/--shiki-dark
  * 两个变量，此处按 data-theme（Starlight 仅写 light/dark）选边。
  */
-[data-shiki] span {
+[data-inline-code] span {
   color: var(--shiki-light);
 }
 
-:root[data-theme="dark"] [data-shiki] span {
+:root[data-theme="dark"] [data-inline-code] span {
   color: var(--shiki-dark);
 }
 

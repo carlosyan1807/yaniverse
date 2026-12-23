@@ -8,7 +8,9 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentTypeDecl } from '#/lib/loaders/components/types.ts'
+import { compareText } from '#/lib/order.ts'
+
 import type { ComponentFramework, ComponentPropsTypeRef, TypeScriptModuleContext } from './types.ts'
 
 interface TsContext {
@@ -377,5 +379,5 @@ export function extractTypeDeclarations(
       .join('\n\n')
     if (code !== '') types.set(exp.name, { code })
   }
-  return Object.fromEntries([...types.entries()].sort(([left], [right]) => left.localeCompare(right, 'en')))
+  return Object.fromEntries([...types.entries()].sort(([left], [right]) => compareText(left, right)))
 }

@@ -51,6 +51,21 @@
       }
     },
     {
+      "includes": [
+        "apps/docs/src/components/api/part-api.astro",
+        "apps/docs/src/components/api/table/table.astro",
+        "apps/docs/src/components/api/table/cell.astro"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useFocusableInteractive": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.d.ts"],
       "linter": {
         "rules": {

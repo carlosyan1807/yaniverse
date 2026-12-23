@@ -11,3 +11,8 @@ export function componentFromPageId(pageId: string): string | undefined {
   if (componentsIndex === -1) return undefined
   return segments[componentsIndex + 1]
 }
+
+/** 组件文档页的 content collection entry id；与 `componentFromPageId` 共用页面 id 约定。 */
+export function componentPageId(localeKey: string, component: string, framework = 'react'): string {
+  return `${localeKey}/${framework}/components/${component}`
+}

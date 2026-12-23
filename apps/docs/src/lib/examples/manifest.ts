@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { compareText } from '../order.ts'
 import { scanExamples } from './scan.ts'
 
 export const EXAMPLE_MANIFEST_PATH = resolve(import.meta.dirname, './meta.gen.ts')
@@ -24,7 +25,7 @@ export function renderExampleManifest(): string {
   }
 
   const frameworkBlocks = [...grouped.keys()]
-    .sort((left, right) => left.localeCompare(right, 'en'))
+    .sort(compareText)
     .map((framework) => {
       const lines = (grouped.get(framework) ?? [])
         .map((entry) => `    ${quote(entry.name)}: ${quote(entry.specifier)},`)

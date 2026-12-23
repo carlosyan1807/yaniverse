@@ -34,3 +34,13 @@ declare module 'virtual:starlight/user-config' {
   const config: import('@astrojs/starlight/types').StarlightConfig
   export default config
 }
+
+// ===== 3. routeMiddleware 注入的页面级数据 =====
+//
+// component-api 中间件仅在 API 页写入页面模型；非 API 页保持 undefined。
+declare namespace App {
+  interface Locals {
+    /** 当前 API 页的组件 API 视图模型（仅服务端） */
+    componentApiPage?: import('#/lib/component-api-page.ts').ComponentApiPage
+  }
+}

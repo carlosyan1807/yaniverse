@@ -18,8 +18,8 @@
  * - props：typedoc 全量 reflection JSON（`pnpm exec typedoc` 先产 typedoc.gen.json），
  *   本脚本只做薄消费：类型串拼装 + 按声明文件路径过滤掉 DOM/React 原生面。
  *   变体轴不落 props——轴的事实只在 variants 段，props 表由渲染层合成。
- * - 手写面（data-* 说明、zh 文案覆盖）不进 gen：overrides.<lang>.yaml 同目录手工维护，
- *   本脚本只做一次校验并在写错/引用不存在时报错退出。
+ * - 手写面（data-* 说明、zh 文案覆盖、框架级共享 prop 文案）不进 gen：组件级与框架级
+ *   overrides.<lang>.yaml 手工维护，本脚本只做一次校验并在写错/引用不存在时报错退出。
  *
  * 各段实现拆在 `scripts/lib/`：`component-surface.ts` 公开面组装、`ts-project.ts` TS 符号与
  * 源码解析、`ts-fallback.ts` props 兜底、`typedoc.ts` 反射导航、`comment.ts` 注释解码、
@@ -38,12 +38,14 @@ import { isDeepStrictEqual } from 'node:util'
 /** design recipes 源码直读（tsx 运行，零 dist 依赖） */
 import { camelCase } from '@yaniverse/toolkit'
 
+import { isUtilityProp } from '#/lib/loaders/components/constants.ts'
+import { buildFrameworkJsonSchema, buildJsonSchema } from '#/lib/loaders/components/overrides-schema.ts'
+/** 类型单源：与前端消费件共享 lib/loaders/components/types.ts */
+import type { ComponentApi, ComponentApiPart } from '#/lib/loaders/components/types.ts'
+import { LOCALES } from '#/lib/locales.ts'
+import { compareText, sortUnionMembers } from '#/lib/order.ts'
+
 import * as recipes from '../../../packages/design/src/recipes/index.ts'
-import { isUtilityProp } from '../src/catalog/constants.ts'
-import { buildJsonSchema } from '../src/catalog/schema/components.ts'
-/** 类型单源：与前端消费件共享 catalog/types.ts（tsx 走相对路径） */
-import type { ComponentApi, ComponentApiPart } from '../src/catalog/types.ts'
-import { LOCALES } from '../src/lib/locales.ts'
 import { getComponentSurface } from './lib/component-surface.ts'
 import { reactCatalog, reactFramework } from './lib/frameworks/react.ts'
 import { validateOverrides } from './lib/overrides.ts'
@@ -112,7 +114,7 @@ function findOrphans(expected: ReadonlySet<string>, catalog: CatalogOutputConfig
       const dir = path.join(outDir, entry.name)
       return { name: entry.name, dir, hasManualFiles: hasManualFiles(dir, catalog.catalogFile) }
     })
-    .sort((left, right) => left.name.localeCompare(right.name, 'en'))
+    .sort((left, right) => compareText(left.name, right.name))
 }
 
 function reportOrphans(orphans: readonly Orphan[], prune: boolean): void {
@@ -212,7 +214,9 @@ async function generateDocs(
     for (const axis of variants) {
       axis.type =
         axisTypes[axis.axis] ??
-        (axis.values.length > 0 ? axis.values.map((value) => formatStringLiteral(value)).join(' | ') : '')
+        (axis.values.length > 0
+          ? sortUnionMembers(axis.values.map((value) => formatStringLiteral(value))).join(' | ')
+          : '')
       // boolean 轴常只定义 true 变体（false 走基础样式），但控件仍需要 false 选项
       if (axis.type === 'boolean') {
         for (const value of ['true', 'false']) {
@@ -263,6 +267,7 @@ async function generateDocs(
   const expected = new Set(docs.map((item) => item.component))
   const orphans = findOrphans(expected, catalog)
   const schema = buildJsonSchema()
+  const frameworkSchema = buildFrameworkJsonSchema()
 
   if (options.check) {
     const problems: string[] = []
@@ -270,6 +275,7 @@ async function generateDocs(
       checkJsonFile(path.join(outDir, component, catalog.catalogFile), JSON.parse(JSON.stringify(doc)), problems)
     }
     checkJsonFile(catalog.schemaPath, JSON.parse(JSON.stringify(schema)), problems)
+    checkJsonFile(catalog.frameworkSchemaPath, JSON.parse(JSON.stringify(frameworkSchema)), problems)
     reportOrphans(orphans, false)
     if (problems.length > 0) {
       console.error(`✗ 生成物与当前源码不一致（${problems.length} 处）：`)
@@ -286,7 +292,10 @@ async function generateDocs(
     }
     reportOrphans(orphans, options.prune)
     writeFileAtomic(catalog.schemaPath, `${JSON.stringify(schema, null, 2)}\n`)
+    fs.mkdirSync(path.dirname(catalog.frameworkSchemaPath), { recursive: true })
+    writeFileAtomic(catalog.frameworkSchemaPath, `${JSON.stringify(frameworkSchema, null, 2)}\n`)
     console.log('✓ schema/components.json')
+    console.log('✓ schema/framework.json')
   }
 
   const allParts = docs.flatMap(({ doc }) => doc.parts)

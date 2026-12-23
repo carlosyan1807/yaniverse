@@ -1,12 +1,13 @@
 /**
  * 组件的加载与合并（渲染期，构建时执行一次）。
  *
- * 数据来源两条，都不改写：
+ * 数据来源三条，都不改写：
  * - `react.json`：gen 提取的事实，Vite 原生 JSON import，改动即 HMR
- * - `overrides.<lang>.yaml`：手写覆写，走 `?raw` 进 Vite 依赖图——`?raw` 的 load 钩子里
+ * - `components/<name>/overrides.<lang>.yaml`：组件级手写覆写，走 `?raw` 进 Vite 依赖图——`?raw` 的 load 钩子里
  *   有 `this.addWatchFile(file)`，所以改 YAML 同样是 HMR，不是整页刷新
+ * - `overrides.<lang>.yaml`：框架级共享手写覆写（跨组件 prop 文案），同为 `?raw` HMR
  *
- * 合并只发生在这一层，产物不落盘：`react.json` 永远是提取物，YAML 永远是手稿，
+ * 合并规则在 `merge.ts`，产物不落盘：`react.json` 永远是提取物，YAML 永远是手稿，
  * 两者各自可 review、可 diff，没有第三份需要同步的产物。
  *
  * 命名提醒：这里的 “loader” 指构建期的数据装配，与 Astro `astro:content` 的
@@ -14,7 +15,8 @@
  */
 import { parse as parseYaml } from 'yaml'
 
-import type { ComponentApi, ComponentDoc, ComponentOverrides } from './types.ts'
+import { mergeComponentDoc } from './merge.ts'
+import type { ComponentApi, ComponentDoc, ComponentOverrides, FrameworkOverrides } from './types.ts'
 
 const apiModules = import.meta.glob<ComponentApi>('/src/catalog/react/components/*/react.json', {
   eager: true,
@@ -22,6 +24,12 @@ const apiModules = import.meta.glob<ComponentApi>('/src/catalog/react/components
 })
 
 const overrideModules = import.meta.glob('/src/catalog/react/components/*/overrides.*.yaml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const frameworkOverrideModules = import.meta.glob('/src/catalog/react/overrides.*.yaml', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -37,6 +45,7 @@ function findModule<T>(modules: Record<string, T>, component: string, suffix: st
 }
 
 const overrideCache = new Map<string, ComponentOverrides>()
+const frameworkOverrideCache = new Map<string, FrameworkOverrides>()
 
 function loadOverrides(component: string, lang: string): ComponentOverrides | undefined {
   const cacheKey = `${component}/${lang}`
@@ -52,32 +61,18 @@ function loadOverrides(component: string, lang: string): ComponentOverrides | un
   return overrides
 }
 
-/** 逐字段浅合并：只覆盖写了的键，其余沿用提取物。`name` / `axis` 是查找键，不在覆盖面内。 */
-export function mergeComponentDoc(api: ComponentApi, overrides: ComponentOverrides | undefined): ComponentDoc {
-  return {
-    component: api.component,
-    examples: overrides?.examples ?? {},
-    variants: api.variants.map((axis) => {
-      const patch = overrides?.variants?.[axis.axis]
-      return patch ? { ...axis, ...patch } : axis
-    }),
-    parts: api.parts.map((part) => {
-      const patch = overrides?.parts?.[part.name]
-      return {
-        name: part.name,
-        // `@element` 只来自源码注解，不可被 overrides 覆盖：它是事实，不是文案
-        ...(part.element ? { element: part.element } : {}),
-        // 是否是独立组件同样只来自生成物：它决定标题用 `IconButton` 还是 `Button.IconButton`
-        ...(part.standalone ? { standalone: true } : {}),
-        description: patch?.description ?? part.description,
-        props: part.props.map((prop) => {
-          const propPatch = patch?.props?.[prop.name]
-          return propPatch ? { ...prop, ...propPatch } : prop
-        }),
-        dataAttrs: patch?.dataAttrs ?? [],
-      }
-    }),
-  }
+function loadFrameworkOverrides(lang: string): FrameworkOverrides | undefined {
+  const cached = frameworkOverrideCache.get(lang)
+  if (cached) return cached
+
+  const suffix = `/overrides.${lang}.yaml`
+  const raw = Object.entries(frameworkOverrideModules).find(([key]) => key.endsWith(suffix))?.[1]
+  if (raw === undefined) return undefined
+
+  const parsed = parseYaml(raw) ?? {}
+  const overrides = parsed as FrameworkOverrides
+  frameworkOverrideCache.set(lang, overrides)
+  return overrides
 }
 
 const docCache = new Map<string, ComponentDoc>()
@@ -97,7 +92,7 @@ export function loadComponentDoc(component: string, lang: string): ComponentDoc 
     throw new Error(`[catalog] 找不到 ${component} 的 react.json，先跑 pnpm --filter @yaniverse/docs gen:docs`)
   }
 
-  const doc = mergeComponentDoc(api, loadOverrides(component, lang))
+  const doc = mergeComponentDoc(api, loadOverrides(component, lang), loadFrameworkOverrides(lang))
   docCache.set(cacheKey, doc)
   return doc
 }
