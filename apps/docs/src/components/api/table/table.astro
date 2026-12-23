@@ -23,21 +23,14 @@ const { columns } = Astro.props
 const columnTemplate = columns.map((column) => column.width ?? 'minmax(0, 1fr)').join(' ')
 ---
 
-<div
-  role="table"
-  class="api-table m-0 w-full"
-  style={`--api-table-columns: ${columnTemplate}; --api-table-label-width: 5rem`}
->
+<div role="table" class="m-0 w-full" style={`--api-table-columns: ${columnTemplate}; --api-table-label-width: 5rem`}>
   <div role="rowgroup" class="m-0">
-    <div
-      role="row"
-      class="api-table-row api-table-header-row m-0 grid grid-cols-(--api-table-columns) items-stretch max-sm:sr-only"
-    >
+    <div role="row" class="m-0 grid grid-cols-(--api-table-columns) items-stretch max-sm:sr-only">
       {columns.map((column) => (
         <div
           role="columnheader"
           class:list={[
-            'api-table-cell m-0 min-w-0 border-b border-seam px-4 py-2 font-semibold text-ink-dim text-start wrap-anywhere first:ps-0 last:pe-0',
+            'm-0 min-w-0 border-b border-seam px-4 py-2 font-semibold text-ink-dim text-start wrap-anywhere first:ps-0 last:pe-0',
             column.nowrap && 'text-nowrap',
           ]}>
           {column.label}
