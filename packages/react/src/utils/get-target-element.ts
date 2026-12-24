@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 
-import { isFunction } from '@yaniverse/toolkit'
+import { isFunction } from '@yaniverse/toolkit/predicate'
 
 /** 可被归一为目标的元素类型（含文档与窗口，便于在更外层做 DOM 操作） */
 export type DOMTarget = HTMLElement | Element | Document | Window
