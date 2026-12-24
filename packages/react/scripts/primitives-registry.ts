@@ -215,7 +215,7 @@ export const REGISTRY: PrimitiveComponent[] = [
 
   // ── custom（自创组件，永不生成）：全量纳入 check:custom-components 规范检查 ──
   { name: 'avatar-group' },
-  { name: 'badge', rootKey: 'anchor' },
+  { name: 'badge' },
   { name: 'breadcrumb' },
   { name: 'button' },
   { name: 'callout' },

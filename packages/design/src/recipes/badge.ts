@@ -14,12 +14,13 @@ export const badgeRecipe = tv({
     placement: 'top-end',
   },
   slots: {
-    anchor: 'relative inline-flex h-fit shrink-0 [--badge-offset:10%]',
+    root: 'relative isolate inline-flex h-fit w-fit shrink-0',
     content: [
-      'pointer-events-none z-1 overflow-hidden whitespace-nowrap select-none',
-      'flex items-center justify-center rounded-full',
-      'origin-center scale-0 transform-gpu opacity-0 transition-all',
-      'data-[visible=true]:scale-100 data-[visible=true]:opacity-100',
+      'absolute overflow-hidden whitespace-nowrap select-none',
+      'flex shrink-0 items-center justify-center rounded-full p-0.5',
+      'origin-center scale-0 transform-gpu opacity-0 transition-[scale,opacity,translate]',
+      'data-badge-visible:scale-100 data-badge-visible:opacity-100',
+      'not-data-badge-visible:pointer-events-none',
     ],
   },
   variants: {
@@ -29,7 +30,7 @@ export const badgeRecipe = tv({
     variant: {
       solid: '',
       subtle: '',
-      // 有边框档自供宽度（preset 只有色无宽；slot 限定落 content）
+      // `outline` / `surface` 的 `border` 由 `content` 槽自供（`preset` 只有颜色，不含宽度）
       outline: { content: 'border' },
       surface: { content: 'border' },
     },
@@ -45,37 +46,37 @@ export const badgeRecipe = tv({
       danger: '',
     },
     /**
-     * 尺寸，控制字号与内边距。
+     * 尺寸，控制字号、内边距与圆点大小。
      */
     size: {
-      sm: { content: 'px-1 text-tiny' },
-      md: { content: 'px-1 text-xs' },
-      lg: { content: 'px-1 text-sm' },
+      sm: { content: 'text-tiny' },
+      md: { content: 'text-xs' },
+      lg: { content: 'text-sm' },
     },
+
     /**
-     * 是否显示为小圆点。
-     */
-    dot: {
-      true: '',
-      false: { content: 'leading-none' },
-    },
-    /**
-     * 徽标相对锚点的位置。
+     * 徽章相对定位锚点的四角位置。
      */
     placement: {
-      inline: {},
       'top-start': {
-        content: ['absolute inset-s-(--badge-offset) top-(--badge-offset)', '-translate-x-1/2 -translate-y-1/2'],
+        content: ['inset-s-0 top-0', '-translate-x-1/6 -translate-y-1/6 rtl:translate-x-1/6'],
       },
       'top-end': {
-        content: ['absolute inset-e-(--badge-offset) top-(--badge-offset)', 'translate-x-1/2 -translate-y-1/2'],
+        content: ['inset-e-0 top-0', 'translate-x-1/6 -translate-y-1/6 rtl:-translate-x-1/6'],
       },
       'bottom-start': {
-        content: ['absolute inset-s-(--badge-offset) bottom-(--badge-offset)', '-translate-x-1/2 translate-y-1/2'],
+        content: ['inset-s-0 bottom-0', '-translate-x-1/6 translate-y-1/6 rtl:translate-x-1/6'],
       },
       'bottom-end': {
-        content: ['absolute inset-e-(--badge-offset) bottom-(--badge-offset)', 'translate-x-1/2 translate-y-1/2'],
+        content: ['inset-e-0 bottom-0', 'translate-x-1/6 translate-y-1/6 rtl:-translate-x-1/6'],
       },
+    },
+    /**
+     * 是否强制显示为小圆点（隐藏文本内容，尺寸随 `size` 变化）。
+     */
+    dot: {
+      true: { content: 'translate-0 p-0 rtl:translate-0' },
+      false: { content: 'px-1 leading-none' },
     },
   },
   compoundVariants: [
@@ -107,12 +108,12 @@ export const badgeRecipe = tv({
     { variant: 'surface', intent: 'warning', class: { content: intent.surface.warning } },
     { variant: 'surface', intent: 'danger', class: { content: intent.surface.danger } },
 
-    // dot 尺寸（小圆点，无 padding）
-    { dot: true, size: 'sm', class: { content: 'size-2.5 p-0' } },
-    { dot: true, size: 'md', class: { content: 'size-3 p-0' } },
-    { dot: true, size: 'lg', class: { content: 'size-3.5 p-0' } },
+    // `dot` 尺寸（小圆点，无 `padding`）
+    { dot: true, size: 'sm', class: { content: 'size-2.5' } },
+    { dot: true, size: 'md', class: { content: 'size-3' } },
+    { dot: true, size: 'lg', class: { content: 'size-3.5' } },
 
-    // 非 dot 最小尺寸（保证徽标最小可视范围）
+    // 非 `dot` 最小尺寸（保证徽章最小可视范围）
     { dot: false, size: 'sm', class: { content: 'min-h-4 min-w-4' } },
     { dot: false, size: 'md', class: { content: 'min-h-5 min-w-5' } },
     { dot: false, size: 'lg', class: { content: 'min-h-6 min-w-6' } },
