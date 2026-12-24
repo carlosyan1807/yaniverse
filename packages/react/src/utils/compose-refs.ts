@@ -1,5 +1,7 @@
 import type { Ref, RefCallback } from 'react'
 
+import { isFunction } from '@yaniverse/toolkit/predicate'
+
 /** 可合并的 ref 类型：React ref 或空值 */
 export type PossibleRef<T> = Ref<T> | null | undefined
 
@@ -26,9 +28,9 @@ export function composeRefs<T>(...refs: PossibleRef<T>[]): RefCallback<T> {
     for (const ref of refs) {
       if (!ref) continue
 
-      if (typeof ref === 'function') {
+      if (isFunction(ref)) {
         const cleanup = ref(value)
-        if (typeof cleanup === 'function') {
+        if (isFunction(cleanup)) {
           cleanups.push(cleanup)
         }
       } else {
