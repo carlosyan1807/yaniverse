@@ -64,13 +64,13 @@ describe('walkChildren', () => {
     ])
   })
 
-  it('transparent 可换判据：自定义包装件不压层级', () => {
+  it('flatten 可换判据：自定义包装件不压层级', () => {
     const Wrapper = 'article'
     const tree = createElement('div', null, createElement(Wrapper, null, createElement('span', null)))
     const seen: number[] = []
 
     walkChildren(tree, {
-      transparent: (child) => child.type === Wrapper,
+      flatten: (child) => child.type === Wrapper,
       visit: (child, depth) => {
         if (child.type === 'span') seen.push(depth)
       },

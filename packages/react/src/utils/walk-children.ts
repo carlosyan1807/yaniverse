@@ -1,29 +1,29 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Children, Fragment, isValidElement } from 'react'
+import { Children, isValidElement } from 'react'
+
+import { isFragment } from './is-fragment.ts'
 
 /** `visit` 的下钻指令：`descend` 继续、`skip` 不下钻、`stop` 终止整趟。 */
-export type WalkDirective = 'descend' | 'skip' | 'stop'
+export type WalkChildrenDirective = 'descend' | 'skip' | 'stop'
 
 export interface WalkChildrenOptions {
   /**
    * 访问每个元素子节点。`depth` 为结构层级：0 = 直接子层，
-   * 透明元素（见 `transparent`）不下压层级。
+   * `flatten` 判定为透明的元素不下压层级。
    *
    * 返回 `undefined` 等效 `descend`。
    */
-  visit: (element: ReactElement<{ children?: ReactNode }>, depth: number) => WalkDirective | undefined
+  visit: (element: ReactElement, depth: number) => WalkChildrenDirective | undefined
   /**
-   * 结构透明的元素：照常调用 `visit`，但其子节点保持相同 `depth`
-   * （缺省只认 `Fragment` —— `<>…</>` 不构成包装层）。
+   * 透明元素判据：`true` 表示把该元素按透明层压平——照常调用 `visit`，
+   * 但其子节点保持相同 `depth`（缺省只认 `Fragment`：`<>…</>` 不构成包装层）。
    */
-  transparent?: (element: ReactElement<{ children?: ReactNode }>) => boolean
+  flatten?: (element: ReactElement) => boolean
   /** 结构层级上限，超过即不再下钻；缺省 32。 */
   maxDepth?: number
   /** 访问预算（仅计元素节点），耗尽即终止；缺省 1000。 */
   maxNodes?: number
 }
-
-const isFragment: NonNullable<WalkChildrenOptions['transparent']> = (element) => element.type === Fragment
 
 /**
  * 遍历 React 子树的元素节点（前序），供各组件在 **dev** 阶段做结构校验。
@@ -58,7 +58,7 @@ const isFragment: NonNullable<WalkChildrenOptions['transparent']> = (element) =>
  * ```
  */
 export function walkChildren(children: ReactNode, options: WalkChildrenOptions): void {
-  const { visit, transparent = isFragment, maxDepth = 32, maxNodes = 1000 } = options
+  const { visit, flatten = isFragment, maxDepth = 32, maxNodes = 1000 } = options
   let budget = maxNodes
 
   const walk = (node: ReactNode, depth: number): boolean => {
@@ -70,7 +70,7 @@ export function walkChildren(children: ReactNode, options: WalkChildrenOptions):
       if (directive === 'stop') return false
       if (directive === 'skip') continue
 
-      const childDepth = transparent(child) ? depth : depth + 1
+      const childDepth = flatten(child) ? depth : depth + 1
       if (childDepth > maxDepth) continue
       if (!walk(child.props.children, childDepth)) return false
     }
