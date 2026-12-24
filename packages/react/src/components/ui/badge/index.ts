@@ -1,13 +1,19 @@
-type BadgeComponent = typeof BadgeTarget & {
-  Anchor: typeof BadgeAnchor
+import { BadgeContent } from './badge-content.tsx'
+import { BadgeRoot } from './badge-root.tsx'
+
+type BadgeComponent = typeof BadgeContent & {
+  Root: typeof BadgeRoot
+  Content: typeof BadgeContent
   displayName?: string | undefined
 }
 
-import { Badge as BadgeTarget } from './badge.tsx'
-import { BadgeAnchor } from './badge-anchor.tsx'
+export const Badge: BadgeComponent = Object.assign(
+  BadgeContent,
+  { Root: BadgeRoot, Content: BadgeContent },
+  { displayName: 'Badge' },
+)
 
-/** Badge 公共面：徽标本体直出 + `Badge.Anchor` 语义锚键。 */
-export const Badge: BadgeComponent = Object.assign(BadgeTarget, { Anchor: BadgeAnchor })
+export { type BadgeContentProps, type BadgeContentProps as BadgeProps } from './badge-content.tsx'
+export { type BadgeRootProps } from './badge-root.tsx'
 
-export { type BadgeProps } from './badge.tsx'
-export { BadgeAnchor, type BadgeAnchorProps } from './badge-anchor.tsx'
+export { BadgeContent, BadgeRoot }

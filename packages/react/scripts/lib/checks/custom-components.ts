@@ -124,7 +124,7 @@ function checkComponent(comp: PrimitiveComponent): Violation[] {
     if (!new RegExp(`\\b${pascalName}Props\\b`).test(text)) {
       report(`${comp.name}/index.ts`, '公共面形态', `缺 ${pascalName}Props 导出`)
     }
-    // root 出口：装配式须含 root 语义键（缺省 `Root:`，registry `rootKey` 可声明语义名如 badge 的 `Anchor:`）
+    // root 出口：装配式须含 root 语义键（缺省 `Root:`，registry `rootKey` 可声明语义名）
     // 或对应长名具名件；纯单件直出跳过（`_format` §4：dot 键仅用于 ≥2 部件）
     const rootKeyPascal = comp.rootKey ? comp.rootKey.charAt(0).toUpperCase() + comp.rootKey.slice(1) : 'Root'
     if (
