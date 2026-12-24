@@ -1,7 +1,7 @@
 import { avatarRecipe } from '@yaniverse/design/recipes'
 import { Avatar, IconUser, Skeleton, Spinner } from '@yaniverse/react/components'
 
-import { AvatarWithShowImage, ShowImageWidget, StoryAxis, StoryGrid, withDock } from '#/stories/components/index.ts'
+import { AvatarWithShowImage, ShowImageWidget, StoryGrid, StoryRow, withDock } from '#/stories/components/index.ts'
 import preview from '#/stories/config/preview.ts'
 import { getVariantOptions } from '#/stories/utils.ts'
 
@@ -23,7 +23,7 @@ export const Basic = meta.story()
 
 export const Sizes = meta.story({
   render: (args) => (
-    <StoryAxis
+    <StoryRow
       values={sizeOptions}
       orientation="horizontal"
       renderItem={(size) => <AvatarWithShowImage {...args} size={size} />}
