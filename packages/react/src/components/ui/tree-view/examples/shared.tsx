@@ -1,6 +1,6 @@
 import type { TreeViewNodeProps } from '@yaniverse/react/components'
 import {
-  Badge,
+  Chip,
   createTreeCollection,
   IconFile,
   IconFolder,
@@ -96,7 +96,7 @@ export function actionRow({ node, nodeState }: Parameters<TreeViewNodeProps<Tree
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <span className="shrink-0">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{node.name}</span>
-      {nodeState.isBranch && <Badge size="sm">dir</Badge>}
+      {nodeState.isBranch && <Chip size="sm">dir</Chip>}
       <button type="button" aria-label={`更多操作 ${node.name}`} className="shrink-0 opacity-60 hover:opacity-100">
         …
       </button>

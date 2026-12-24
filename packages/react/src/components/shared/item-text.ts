@@ -25,7 +25,7 @@ export interface ValidateItemTextOptions {
  * - 多个 → 多个元素抢同一个 `id`，`aria-labelledby` 指向重复 id。
  *
  * 与 `ui/kbd/validate-structure.ts` 的区别：那边只穿透 `Fragment`，因为查的是「自家部件有没有越界」；
- * 这里必须全量下钻，因为应用层可以把 `ItemText` 包在任意包装件里（如 `Badge.Anchor`）。
+ * 这里必须全量下钻，因为应用层可以把 `ItemText` 包在任意包装件里（如 `Badge.Root`）。
  *
  * @param options - 见 {@link ValidateItemTextOptions}
  * @example

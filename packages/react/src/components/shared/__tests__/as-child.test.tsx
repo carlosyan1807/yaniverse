@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { tv } from '@yaniverse/design/styling'
 
-import { Badge } from '#/components/ui/badge/index.ts'
+import { Divider } from '#/components/ui/divider/index.ts'
 
 import { delegateAsChild, resolveAsChild, withoutAsChild } from '../as-child.ts'
 import { createStyleContext } from '../create-style-context.ts'
@@ -136,7 +136,7 @@ describe('withoutAsChild（完全体收口）', () => {
   it('完全体带上 asChild 也不渲染空白（按默认元素渲染）', () => {
     // 类型层已 Omit，这里模拟 JS 调用方 / 展开转发把键带进来的情况
     const stray = { asChild: true } as unknown as { asChild?: boolean }
-    render(<Badge {...stray}>新</Badge>)
-    expect(screen.getByRole('status').textContent).toBe('新')
+    render(<Divider {...stray}>新</Divider>)
+    expect(screen.getByRole('separator').textContent).toBe('新')
   })
 })

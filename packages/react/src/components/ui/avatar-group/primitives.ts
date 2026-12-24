@@ -7,7 +7,6 @@ import { avatarGroupRecipe } from '@yaniverse/design/recipes'
 
 import { createPartAttrs, createStyleContext } from '#/components/shared/index.ts'
 
-/** AvatarGroup primitives：recipe part 的薄绑定（root / count）。无行为语义。 */
 const { withProvider, withContext, useStyleContext, usePartProps } = createStyleContext(avatarGroupRecipe, {
   name: 'AvatarGroup',
 })

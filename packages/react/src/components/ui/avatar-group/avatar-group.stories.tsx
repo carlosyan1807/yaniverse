@@ -1,7 +1,7 @@
 import { avatarGroupRecipe } from '@yaniverse/design/recipes'
 import { AvatarGroup } from '@yaniverse/react/components'
 
-import { AvatarWithShowImage, ShowImageWidget, StoryAxis, StoryGrid, withDock } from '#/stories/components/index.ts'
+import { AvatarWithShowImage, ShowImageWidget, StoryGrid, StoryRow, withDock } from '#/stories/components/index.ts'
 import preview from '#/stories/config/preview.ts'
 import { getVariantOptions } from '#/stories/utils.ts'
 
@@ -55,12 +55,19 @@ export const CustomCount = meta.story({
 })
 
 export const Sizes = meta.story({
-  render: (args) => <StoryAxis values={sizeOptions} renderItem={(size) => <AvatarGroup {...args} size={size} />} />,
+  render: (args) => (
+    <StoryRow
+      orientation="vertical"
+      values={sizeOptions}
+      renderItem={(size) => <AvatarGroup {...args} size={size} />}
+    />
+  ),
 })
 
 export const StackOrder = meta.story({
   render: (args) => (
-    <StoryAxis
+    <StoryRow
+      orientation="vertical"
       values={stackOrderOptions}
       renderItem={(stackOrder) => <AvatarGroup {...args} stackOrder={stackOrder} />}
     />
@@ -69,12 +76,22 @@ export const StackOrder = meta.story({
 
 export const Overlap = meta.story({
   render: (args) => (
-    <StoryAxis values={overlapOptions} renderItem={(overlap) => <AvatarGroup {...args} overlap={overlap} />} />
+    <StoryRow
+      orientation="vertical"
+      values={overlapOptions}
+      renderItem={(overlap) => <AvatarGroup {...args} overlap={overlap} />}
+    />
   ),
 })
 
 export const SeamWidth = meta.story({
-  render: (args) => <StoryAxis values={seamOptions} renderItem={(seam) => <AvatarGroup {...args} seam={seam} />} />,
+  render: (args) => (
+    <StoryRow
+      orientation="vertical"
+      values={seamOptions}
+      renderItem={(seam) => <AvatarGroup {...args} seam={seam} />}
+    />
+  ),
 })
 
 export const Variants = meta.story({
