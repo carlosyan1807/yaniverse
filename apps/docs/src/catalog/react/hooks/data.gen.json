@@ -1,0 +1,846 @@
+{
+  "functions": {
+    "createBrowserSnapshot": {
+      "description": "创建浏览器端\"一次性快照 Hook\"的工厂函数。\n\n适用于值在客户端不会随时间变化的浏览器特性探测（如操作系统判定、触摸能力等）。\n工厂返回的 Hook 在客户端挂载时调用 `getSnapshot` 读取一次探测结果，\n由于不订阅任何外部 store，后续环境变化不会触发重新渲染。\n\n服务端渲染（SSR）时调用 `getServerSnapshot` 返回默认值，避免 hydration mismatch。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "快照值类型"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "getSnapshot",
+              "type": "() => T",
+              "optional": false,
+              "description": "客户端快照函数，在浏览器环境中调用，返回当前探测结果"
+            },
+            {
+              "name": "getServerSnapshot",
+              "type": "() => T",
+              "optional": false,
+              "description": "服务端快照函数，在 SSR 或非浏览器环境中调用，应返回稳定默认值"
+            },
+            {
+              "name": "subscribe",
+              "type": "(onStoreChange: () => void) => () => void",
+              "optional": false,
+              "description": "可选订阅器，默认为不订阅（`noop`）。仅当需要响应运行时变化时才需传入真实订阅器"
+            }
+          ],
+          "returns": {
+            "type": "() => T",
+            "description": "一个无参 Hook，调用即返回当前探测结果"
+          },
+          "examples": [
+            "```ts\nimport { createBrowserSnapshot, serverSnapshotFalse } from '@yaniverse/react/hooks/factory'\nimport { detectMac } from '@yaniverse/toolkit/browser'\n\nconst useIsMac = createBrowserSnapshot(detectMac, serverSnapshotFalse)\n\nfunction Component() {\n  const isMac = useIsMac()\n  return <span>{isMac ? 'macOS' : '其他'}</span>\n}\n```"
+          ]
+        }
+      ]
+    },
+    "createUseLocalStorage": {
+      "description": "创建一个命令式 localStorage 钩子工厂。\n\n与响应式状态钩子 createUseLocalStorageState 不同，本工厂产生的\n`useLocalStorage` 仅提供稳定的 `getItem` / `setItem` / `removeItem` 方法，\n不订阅存储变更、不触发组件重渲染，适用于「非响应式地直接操作 storage」的场景\n（如退出登录时清除令牌）。\n\n`useLocalStorage` 是 `StorageHelper` 的 React 化薄封装，\n只注入 prefix 和 `useCallback` 稳定引用。\n序列化/反序列化请使用 createUseLocalStorageState。\n\n前缀在工厂层固化，所有由该工厂产出的钩子实例共享同一命名空间；\n若要按模块进一步隔离，在应用层用不同前缀再包一层工厂即可。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "helper",
+              "type": "StorageHelper",
+              "optional": false,
+              "description": "底层 StorageHelper 实例（来自 toolkit 的 `createStorageHelper`）"
+            },
+            {
+              "name": "options",
+              "type": "UseLocalStorageFactoryOptions",
+              "optional": false,
+              "description": "工厂选项（prefix / onError）"
+            }
+          ],
+          "returns": {
+            "type": "() => { getItem; setItem; removeItem }",
+            "description": "`useLocalStorage` 钩子"
+          },
+          "examples": [
+            "```ts\nimport { createStorageHelper } from '@yaniverse/toolkit/browser'\nimport { createUseLocalStorage } from '@yaniverse/react/hooks/factory'\n\nconst helper = createStorageHelper({ type: 'local' })\nexport const useLocalStorage = createUseLocalStorage(helper, { prefix: 'yaniverse:' })\n```"
+          ]
+        }
+      ]
+    },
+    "createUseLocalStorageState": {
+      "description": "创建一个响应式 localStorage 状态钩子工厂。\n\n基于 React `useSyncExternalStore`：\n- 通过 `helper.watch` 订阅同标签页 / 跨标签页的存储变更\n- 写入时先乐观更新内存快照再落盘；落盘失败保留意图值并上报告警\n- 序列化默认 `JSON.stringify` / 反序列化默认 `JSON.parse`（经 `attempt` 包裹错误信号交还调用方）\n\n前缀在工厂层固化（调用时 `prefix` 可覆盖），所有实例共享同一命名空间与快照域。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "helper",
+              "type": "StorageHelper",
+              "optional": false,
+              "description": "底层 StorageHelper 实例"
+            },
+            {
+              "name": "factoryOptions",
+              "type": "UseLocalStorageStateFactoryOptions",
+              "optional": false,
+              "description": "工厂选项（prefix / serialize / deserialize / memoize）"
+            }
+          ],
+          "returns": {
+            "type": "(key: string, options: UseLocalStorageStateOptions) => UseLocalStorageStateReturn",
+            "description": "`useLocalStorageState` 钩子"
+          },
+          "examples": [
+            "```ts\nimport { createStorageHelper } from '@yaniverse/toolkit/browser'\nimport { createUseLocalStorageState } from '@yaniverse/react/hooks/factory'\n\nconst helper = createStorageHelper({ type: 'local' })\nconst useLocalStorageState = createUseLocalStorageState(helper, { prefix: 'yaniverse:' })\n\n// 组件内\nconst [theme, setTheme, { remove }] = useLocalStorageState('theme', {\n  initialValue: 'dark',\n  onError: ({ phase, key, error }) => console.error(phase, key, error),\n})\n```"
+          ]
+        }
+      ]
+    },
+    "createUseMediaQuery": {
+      "description": "创建媒体查询 Hook 的工厂函数",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "helper",
+              "type": "MediaQueryHelper",
+              "optional": false,
+              "description": "MediaQueryHelper 实例，提供媒体查询功能"
+            }
+          ],
+          "returns": {
+            "type": "(query: string, serverFallback: boolean) => boolean",
+            "description": "返回一个可用的 useMediaQuery Hook"
+          },
+          "examples": []
+        }
+      ]
+    },
+    "defaultDeserialize": {
+      "description": "默认反序列化：基于 `JSON.parse`，用意图标记描述结果语义，不直接产生副作用。\n\n- 入参 `null` → `missing`，返回 fallback\n- 解析结果为 `null` → `removed`，返回 fallback\n- 解析失败 → `corrupt`，返回 fallback\n- 其余 → `ok`",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "raw",
+              "type": "string | null",
+              "optional": false,
+              "description": "storage 原始字符串（可能为 `null`）"
+            },
+            {
+              "name": "fallback",
+              "type": "T",
+              "optional": false,
+              "description": "无值或解析失败时的回退值"
+            }
+          ],
+          "returns": {
+            "type": "StorageDeserializeResult",
+            "description": "含生效值与意图标记的结果"
+          },
+          "examples": []
+        }
+      ]
+    },
+    "defaultSerialize": {
+      "description": "默认序列化：`JSON.stringify`。错误（循环引用等）由调用方捕获。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "type": "unknown",
+              "optional": false,
+              "description": "待序列化值"
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "description": "JSON 字符串"
+          },
+          "examples": []
+        }
+      ]
+    },
+    "serverSnapshotFalse": {
+      "description": "服务端默认快照：固定返回 `false`。\n\n对绝大多数\"环境探测类\"Hook（如 `useIsMac` / `useIsWindows` / `useTouch`）而言，\n服务端无法访问浏览器 API，\"不存在该能力\"是稳妥的默认假设。\n\n若某探测在服务端有不同默认值（例如服务端已知初始请求信息），应传入自定义 `getServerSnapshot`。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "false",
+            "description": "固定返回 `false`"
+          },
+          "examples": ["```ts\nconst useIsMac = createBrowserSnapshot(detectMac, serverSnapshotFalse)\n```"]
+        }
+      ]
+    },
+    "useClipboard": {
+      "description": "剪贴板复制钩子，提供复制操作与 UI 反馈状态。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "UseClipboardOptions",
+              "optional": true,
+              "description": "配置项"
+            }
+          ],
+          "returns": {
+            "type": "UseClipboardReturn",
+            "description": "复制控制与反馈状态"
+          },
+          "examples": [
+            "```tsx\nconst { copy, isCopied, error, supported, reset } = useClipboard({ timeout: 1500 })\n\n<button onClick={() => copy('hello')} disabled={!supported}>\n  {isCopied ? '已复制' : '复制'}\n</button>\n```"
+          ]
+        }
+      ]
+    },
+    "useComposedRefs": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "refs",
+              "type": "PossibleRef[]",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "RefCallback",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useControllableState": {
+      "description": "受控/非受控状态管理。\n\n当传入 UseControllableStateOptions.value 时进入受控模式，\n状态完全由外部决定；否则进入非受控模式，由本钩子维护内部副本。\n两种模式下 UseControllableStateOptions.onChange 都会被调用。\n\n与直接使用 `useState` 相比，本钩子在 setState 函数式调用中读取最新状态，\n同一 tick 内连续多次 `setState(prev => ...)` 不会丢失中间更新。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "状态值的类型"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "UseControllableStateOptions",
+              "optional": false,
+              "description": "配置项"
+            }
+          ],
+          "returns": {
+            "type": "UseControllableStateReturn",
+            "description": "二元组：当前状态与更新函数"
+          },
+          "examples": [
+            "```tsx\n// 非受控\nconst [open, setOpen] = useControllableState({\n  defaultValue: false,\n})\n\n// 受控\nconst [tab, setTab] = useControllableState({\n  value: activeTab,\n  defaultValue: 'overview',\n  onChange: setActiveTab,\n})\n\n// 函数式更新\nsetOpen((prev) => !prev)\n```"
+          ]
+        }
+      ]
+    },
+    "useDebounce": {
+      "description": "返回一个防抖后的回调函数，在最后一次调用后延迟指定时间再执行。\n\n组件卸载或选项变化时自动取消挂起的调用。\n回调始终指向最新传入的函数引用，无需手动维护依赖。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "Args",
+              "description": "回调函数的参数类型元组。"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "callback",
+              "type": "(args: Args) => void",
+              "optional": false,
+              "description": "要防抖的回调函数。"
+            },
+            {
+              "name": "options",
+              "type": "UseDebounceOptions",
+              "optional": false,
+              "description": "防抖选项。"
+            }
+          ],
+          "returns": {
+            "type": "DebouncedFunction",
+            "description": "防抖后的函数，附带 cancel、flush、isPending 方法。"
+          },
+          "examples": [
+            "```tsx\nfunction SearchInput() {\n  const debouncedSearch = useDebounce((value: string) => {\n    fetchResults(value)\n  }, { delay: 300 })\n\n  return <input onChange={(e) => debouncedSearch(e.target.value)} />\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useFullscreen": {
+      "description": "Overlay 全屏会话态（`<table.Root>` 的全屏与图片预览等 overlay 场景共用）。\n\n注意：刻意不使用浏览器 Fullscreen API——CSS fixed 覆盖层级（`--z-index-fullscreen`）\n低于浮层（dialog/drawer 可正常置顶），而 Fullscreen API 会打乱该层级契约。\n真需要元素级全屏 API 时另起 `useBrowserFullscreen`，勿给本钩子加模式参数。\n\n副作用：打开时锁定 body 滚动（与 dialog 的 lockScroll 语义一致）、Esc 退出\n（`defaultPrevented` 守卫：dialog 先消费 Escape 时不抢）。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "UseFullscreenOptions",
+              "optional": true,
+              "description": "见 UseFullscreenOptions"
+            }
+          ],
+          "returns": {
+            "type": "UseFullscreenReturn",
+            "description": "全屏态与读写器（effect only，SSR 安全）"
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useInterval": {
+      "description": "高级定时器钩子，支持动态间隔、手动模式、错误处理等。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "callback",
+              "type": "VoidFunction",
+              "optional": false,
+              "description": "每次定时触发时执行的回调函数"
+            },
+            {
+              "name": "options",
+              "type": "UseIntervalOptions",
+              "optional": true,
+              "description": "配置项"
+            }
+          ],
+          "returns": {
+            "type": "UseIntervalReturn",
+            "description": "控制函数与运行状态"
+          },
+          "examples": [
+            "```tsx\n// 基础用法\nconst { start, stop, isRunning } = useInterval(() => {\n  console.log('tick')\n}, { interval: 1000 })\n\n// 手动模式 + 立即执行\nconst controller = useInterval(\n  () => fetchData(),\n  { interval: 5000, manual: true, immediate: true }\n)\n```"
+          ]
+        }
+      ]
+    },
+    "useIsClient": {
+      "description": "用于判断组件是否在客户端环境中运行的钩子。\n\n- 使用 `useSyncExternalStore`，无需额外的 `useState` 进行状态管理。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "boolean",
+            "description": "一个布尔值，如果组件在客户端环境中运行，则返回true；否则返回false。"
+          },
+          "examples": [
+            "```ts\nconst isClient = useIsClient();\nconsole.log(isClient); // 客户端渲染时为 true，服务端渲染时为 false。\n```"
+          ]
+        }
+      ]
+    },
+    "useIsMac": {
+      "description": "探测当前是否为 macOS 环境的 Hook。\n\n客户端通过 detectMac 一次性读取探测结果，\n服务端渲染时返回 `false` 以避免水合错误。\n\n由于同一会话中操作系统判定不会变化，此 Hook 不订阅任何外部 store，\n返回值在组件挂载时确定后即保持稳定。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "boolean",
+            "description": "当前是否为 macOS 环境"
+          },
+          "examples": [
+            "```tsx\nfunction KeyboardHint() {\n  const isMac = useIsMac()\n  return <kbd>{isMac ? '⌘ + C' : 'Ctrl + C'}</kbd>\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useIsWindows": {
+      "description": "探测当前是否为 Windows 环境的 Hook。\n\n客户端通过 detectWindows 一次性读取探测结果，\n服务端渲染时返回 `false` 以避免水合错误。\n\n由于同一会话中操作系统判定不会变化，此 Hook 不订阅任何外部 store，\n返回值在组件挂载时确定后即保持稳定。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "boolean",
+            "description": "当前是否为 Windows 环境"
+          },
+          "examples": [
+            "```tsx\nfunction KeyboardHint() {\n  const isWindows = useIsWindows()\n  return <kbd>{isWindows ? 'Ctrl + C' : '⌘ + C'}</kbd>\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useIsomorphicLayoutEffect": {
+      "description": "SSR-safe useLayoutEffect。\n\n在浏览器环境等价于 useLayoutEffect：在 DOM mutation 后同步触发，\n阻塞浏览器绘制；适合 viewport 订阅这种「mount 同步早一帧挂 listener」\n以避免 hydration 后首帧漏通知的场景。\n\n在 SSR / 非浏览器环境降级为 useEffect，避免 React 抛出\n`useLayoutEffect does nothing on the server` 警告。\n\n仅 viewport 钩子内部消费，不对外导出。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "effect",
+              "type": "EffectCallback",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "deps",
+              "type": "DependencyList",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useLatest": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "value",
+              "type": "T",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "RefObject",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useLocalStorage": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "{ getItem; setItem; removeItem }",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useLocalStorageState": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "options",
+              "type": "UseLocalStorageStateOptions",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "UseLocalStorageStateReturn",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useMediaQuery": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "query",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "serverFallback",
+              "type": "boolean",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useThrottle": {
+      "description": "返回一个节流后的回调函数，在指定时间间隔内最多执行一次。\n\n组件卸载或选项变化时自动取消挂起的调用。\n回调始终指向最新传入的函数引用，无需手动维护依赖。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "Args",
+              "description": "回调函数的参数类型元组。"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "callback",
+              "type": "(args: Args) => void",
+              "optional": false,
+              "description": "要节流的回调函数。"
+            },
+            {
+              "name": "options",
+              "type": "UseThrottleOptions",
+              "optional": false,
+              "description": "节流选项。"
+            }
+          ],
+          "returns": {
+            "type": "ThrottledFunction",
+            "description": "节流后的函数，附带 cancel、flush、isPending 方法。"
+          },
+          "examples": [
+            "```tsx\nfunction ScrollTracker() {\n  const throttledUpdate = useThrottle(() => {\n    updatePosition(window.scrollY)\n  }, { wait: 200 })\n\n  useEffect(() => {\n    window.addEventListener('scroll', throttledUpdate)\n    return () => window.removeEventListener('scroll', throttledUpdate)\n  }, [throttledUpdate])\n\n  return null\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useTimeout": {
+      "description": "一次性定时器钩子，支持动态延迟、手动模式等。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "callback",
+              "type": "VoidFunction",
+              "optional": false,
+              "description": "计时器到期时执行的回调函数"
+            },
+            {
+              "name": "options",
+              "type": "UseTimeoutOptions",
+              "optional": true,
+              "description": "配置项"
+            }
+          ],
+          "returns": {
+            "type": "UseTimeoutReturn",
+            "description": "控制函数与等待状态"
+          },
+          "examples": [
+            "```tsx\n// 基础用法\nconst { start, stop, isPending } = useTimeout(() => {\n  console.log('done')\n}, { timeout: 2000 })\n\n// 手动模式\nconst controller = useTimeout(\n  () => resetState(),\n  { timeout: 3000, manual: true }\n)\n```"
+          ]
+        }
+      ]
+    },
+    "useTouch": {
+      "description": "探测当前环境是否支持触摸输入的 Hook。\n\n客户端通过 detectTouch 一次性读取探测结果，\n服务端渲染时返回 `false` 以避免水合错误。\n\n由于使用一次性快照语义，运行时插拔触摸设备不会触发重新渲染。\n如需响应运行时变化，请使用 `createBrowserSnapshot` 工厂传入真实的 `subscribe` 实现。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [],
+          "returns": {
+            "type": "boolean",
+            "description": "当前环境是否支持触摸输入"
+          },
+          "examples": [
+            "```tsx\nfunction InteractionHint() {\n  const isTouch = useTouch()\n  return <p>{isTouch ? '触摸交互' : '鼠标/键盘交互'}</p>\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useUnmount": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "fn",
+              "type": "VoidFunction",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "useViewTransition": {
+      "description": "提供封装原生 `document.startViewTransition` 的视图过渡能力。\n\n覆盖原生 `ViewTransition` 的全部生命周期（`updateCallbackDone` / `ready` / `finished` / `skipTransition`），\n并支持向目标元素写入 data 属性与 CSS 变量、透传原生 `types` 分类、超时跳过与 reduce-motion 降级。\n钩子不预设任何动画风格——呈现完全由应用层准备的 CSS 决定。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "UseViewTransitionOptions",
+              "optional": false,
+              "description": "降级、超时与生命周期回调等"
+            }
+          ],
+          "returns": {
+            "type": "UseViewTransitionReturn",
+            "description": "包含 `isSupported` 与 `start` 的对象"
+          },
+          "examples": [
+            "```ts\nfunction ThemeToggle() {\n  const { start } = useViewTransition()\n  return (\n    <button\n      onClick={(e) =>\n        start(() => setTheme('dark'), {\n          styleVars: { '--vt-x': `${e.clientX}px`, '--vt-y': `${e.clientY}px` },\n        })\n      }\n    >\n      切换\n    </button>\n  )\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useViewportRef": {
+      "description": "订阅 viewport 状态变化的 React 钩子（不重渲染型）。\n\n返回一个稳定的 `getSnapshot` 函数，调用方在自己的事件 / effect 中\n主动读取最新 viewport 状态，**不触发 React 重渲染**。\n\n与 useViewportState 的差异：\n- useViewportState：viewport 变化时自动重渲染组件\n- `useViewportRef`：viewport 变化仅更新内部 ref，组件不重渲染；\n  消费者在合适的时机调用 `getSnapshot()` 读取最新值\n\n适用场景：涟漪 portal 定位、scroll-bound 副作用、scheduler 触发等\n需要\"读取最新 viewport 但不重渲染\"的场景。\n\n- **SSR 安全**：服务端渲染阶段返回 `() => null`，hydration 后首次\n  `useIsomorphicLayoutEffect` 触发订阅并填充 ref。\n- **getter 引用稳定**：通过 `useCallback([])` 锁定，多次渲染返回同一函数。\n- **同步早一帧订阅**：使用 `useIsomorphicLayoutEffect` 在 mount 后\n  DOM mutation 同步阶段订阅，避免 hydration 后首帧漏通知。\n- **不暴露 `throttle`**：ref 写入是廉价的（不触发重渲染），\n  节流对 R2 钩子无意义；应用层若要降低读取频率，自行控制调用时机即可。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "opts",
+              "type": "UseViewportRefOptions & { includeSignals }",
+              "optional": false,
+              "description": "订阅选项"
+            }
+          ],
+          "returns": {
+            "type": "() => ViewportSignals | null",
+            "description": "稳定的 getSnapshot 函数，返回当前 viewport 状态或 `null`（SSR / 未初始化）。\n  `includeSignals: true` 时返回函数类型收窄为返回 ViewportSignals。"
+          },
+          "examples": [
+            "```tsx\nfunction RippleContainer() {\n  const getViewport = useViewportRef({ channels: 'scroll' })\n\n  useEffect(() => {\n    const vp = getViewport()\n    if (!vp) return\n    // 用 vp.scrollY / vp.scrollX 做副作用，不触发重渲染\n  }, [someDep])\n\n  return null\n}\n```"
+          ]
+        },
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "opts",
+              "type": "UseViewportRefOptions",
+              "optional": true,
+              "description": "订阅选项"
+            }
+          ],
+          "returns": {
+            "type": "() => ViewportState | null",
+            "description": "稳定的 getSnapshot 函数，返回当前 viewport 状态或 `null`（SSR / 未初始化）。\n  `includeSignals: true` 时返回函数类型收窄为返回 ViewportSignals。"
+          },
+          "examples": [
+            "```tsx\nfunction RippleContainer() {\n  const getViewport = useViewportRef({ channels: 'scroll' })\n\n  useEffect(() => {\n    const vp = getViewport()\n    if (!vp) return\n    // 用 vp.scrollY / vp.scrollX 做副作用，不触发重渲染\n  }, [someDep])\n\n  return null\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useViewportState": {
+      "description": "订阅 viewport 状态变化的 React 钩子（重渲染型）。\n\n基于 useSyncExternalStore：viewport 通道变化时触发组件重渲染，\n返回当前 viewport 状态包。\n\n- **SSR 安全**：服务端渲染阶段 `getServerSnapshot` 返回 `null`，\n  hydration 后首次 effect 触发订阅，状态切换为真实值（必然一次重渲染）。\n- **按通道约束**：只有订阅通道的变化才触发重渲染。钩子仅在收到订阅通道的通知时\n  推进对 React 可见的快照——未订阅通道（如 `scroll`）引起的全局状态变化，\n  即使组件因他因重渲染也不会被 `useSyncExternalStore` 追赶渲染。\n- **节流可配**：默认依赖 toolkit emitter 内部 rAF 合批；\n  `throttle` 选项可叠加毫秒级 throttle 进一步降频。\n  节流模式下仅节流回调真正触发时才推进对 React 可见的快照，\n  避免节流窗口内组件因他因重渲染时被追赶渲染、绕过节流。\n- **引用稳定**：emitter 通过 `isShallowEqual` 决定快照切换，\n  状态未变时返回同一对象引用，React 不会重渲染。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "opts",
+              "type": "UseViewportStateOptions & { includeSignals }",
+              "optional": false,
+              "description": "订阅选项"
+            }
+          ],
+          "returns": {
+            "type": "ViewportSignals | null",
+            "description": "当前 viewport 状态；SSR 阶段返回 `null`。\n  `includeSignals: true` 时返回类型收窄为附加计数信号字段的 ViewportSignals。"
+          },
+          "examples": [
+            "```tsx\nfunction ScrollIndicator() {\n  const vp = useViewportState({ channels: 'scroll' })\n  if (!vp) return null\n  return <div>滚动方向：{vp.scrollDirection ?? '静止'}</div>\n}\n\nfunction Layout() {\n  const vp = useViewportState({ channels: 'resize' })\n  if (!vp) return null\n  return <div>视口：{vp.width} × {vp.height}</div>\n}\n```"
+          ]
+        },
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "opts",
+              "type": "UseViewportStateOptions",
+              "optional": true,
+              "description": "订阅选项"
+            }
+          ],
+          "returns": {
+            "type": "ViewportState | null",
+            "description": "当前 viewport 状态；SSR 阶段返回 `null`。\n  `includeSignals: true` 时返回类型收窄为附加计数信号字段的 ViewportSignals。"
+          },
+          "examples": [
+            "```tsx\nfunction ScrollIndicator() {\n  const vp = useViewportState({ channels: 'scroll' })\n  if (!vp) return null\n  return <div>滚动方向：{vp.scrollDirection ?? '静止'}</div>\n}\n\nfunction Layout() {\n  const vp = useViewportState({ channels: 'resize' })\n  if (!vp) return null\n  return <div>视口：{vp.width} × {vp.height}</div>\n}\n```"
+          ]
+        }
+      ]
+    },
+    "useVirtualCollection": {
+      "description": "tanstack-virtual 的 zag 接线封装：为带 `scrollToIndexFn` 通道的组件提供虚拟滚动。\n\n滚动容器由消费侧持有（`getScrollElement` 传 ref getter），行渲染走\n`virtualizer.getVirtualItems()`；zag 高亮/键盘导航变化时回调 `scrollToIndexFn`\n跟随滚动。签名适配（zag `ScrollToIndexDetails` → tanstack `scrollToIndex`）收敛于\n此单点。纯数据与函数返回、无 JSX——vue 同构平移时核心语义不变\n（tanstack virtual-core 框架无关）。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "TScrollElement",
+              "description": ""
+            },
+            {
+              "name": "TItemElement",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "UseVirtualCollectionOptions",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "UseVirtualCollectionReturn",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    }
+  },
+  "types": {
+    "DeserializeIntent": {
+      "code": "export type StorageDeserializeIntent = (typeof STORAGE_DESERIALIZE_INTENTS)[keyof typeof STORAGE_DESERIALIZE_INTENTS]"
+    },
+    "DeserializeResult": {
+      "code": "export interface StorageDeserializeResult<T> {\n  /** 解析得到的生效值（missing/removed/corrupt 时为回退值） */\n  value: T\n  /** 意图标记 */\n  intent: StorageDeserializeIntent\n}"
+    },
+    "LocalStorageError": {
+      "code": "export type LocalStorageError = {\n  /** 出错阶段：`'read'` 读取/解析，`'write'` 写入。 */\n  phase: 'read' | 'write'\n  /** 发生错误的完整 key（含前缀）。 */\n  key: string\n  /** 底层抛出的原始错误。 */\n  error: unknown\n}"
+    },
+    "ScrollToIndexDetails": {
+      "code": "export interface ScrollToIndexDetails {\n  index: number\n}"
+    },
+    "StartViewTransitionParams": {
+      "code": "export interface StartViewTransitionParams {\n  /**\n   * 写入指令的目标元素。支持 `HTMLElement` / `SVGElement`、返回元素的函数或 React `RefObject`；\n   * 留空则默认写入 `<html>`。\n   * 元素级原生属性（如 `view-transition-name`）由调用方在 `mutate` / `onReady` 中自行操作 DOM。\n   */\n  target?: TargetElement\n  /**\n   * 写入目标元素的自定义 data 属性。键会自动补 `data-` 前缀\n   * （传 `vt` 与 `data-vt` 等价，均写为 `data-vt`），过渡结束后恢复原有值。\n   *\n   * @example { appearance: 'dark', vt: 'circle' } → <html data-appearance=\"dark\" data-vt=\"circle\">\n   */\n  attributes?: Record<string, string>\n  /**\n   * 写入目标元素内联样式的 CSS 变量（键必须以 `--` 开头）。\n   * 过渡结束后恢复原有值。常用于向 CSS 传递坐标等动画参数。\n   *\n   * @example { '--vt-x': '120px', '--vt-y': '64px' }\n   */\n  styleVars?: Record<`--${string}`, string>\n  /**\n   * 透传原生 `document.startViewTransition({ types })` 的分类标签数组。\n   * 仅 Chromium 119+ 支持，用于 `::view-transition-group(*.<type>)` 分类动画；\n   * 不支持的浏览器会回退为普通过渡。\n   */\n  types?: string[]\n}"
+    },
+    "UseClipboardError": {
+      "code": "export enum UseClipboardError {\n  NotSupported = 'NotSupported',\n  PermissionDenied = 'PermissionDenied',\n  Failed = 'Failed',\n}"
+    },
+    "UseClipboardOptions": {
+      "code": "export interface UseClipboardOptions {\n  /**\n   * isCopied 状态的保持时间，单位为毫秒。\n   * 超时后自动重置为 false。\n   * @defaultValue `2000`\n   */\n  timeout?: number | undefined\n  /** 复制成功后的回调。 */\n  onCopy?: ((text: string) => void) | undefined\n  /** 复制失败后的回调。 */\n  onCopyError?: ((error: UseClipboardError) => void) | undefined\n}"
+    },
+    "UseClipboardReturn": {
+      "code": "export interface UseClipboardReturn {\n  /** 是否刚完成复制（timeout 后自动重置）。 */\n  isCopied: boolean\n  /** 最近一次操作的错误。 */\n  error: UseClipboardError | null\n  /** 当前环境是否支持剪贴板 API。 */\n  supported: boolean\n  /** 将文本复制到剪贴板，返回是否成功。 */\n  copy: (text: string) => Promise<boolean>\n  /** 手动重置 isCopied 和 error。 */\n  reset: () => void\n}"
+    },
+    "UseControllableStateOptions": {
+      "code": "export interface UseControllableStateOptions<T> {\n  /**\n   * 受控值。传入时组件处于受控模式，状态由外部完全决定，\n   * 内部不再维护副本，仅在变化时回调 {@link onChange}。\n   */\n  value?: T | undefined\n  /**\n   * 非受控模式下的初始值。受控模式下忽略。\n   */\n  defaultValue: T\n  /**\n   * 状态变化回调。受控与非受控模式均会在状态更新时调用。\n   */\n  onChange?: ((value: T) => void) | undefined\n}"
+    },
+    "UseControllableStateReturn": {
+      "code": "export type UseControllableStateReturn<T> = readonly [\n  state: T,\n  setState: (nextValue: T | ((previousValue: T) => T)) => void,\n]"
+    },
+    "UseDebounceOptions": {
+      "code": "export type UseDebounceOptions = {\n  /**\n   * 延迟时间（毫秒）。\n   * @defaultValue `150`\n   */\n  delay?: number\n  /**\n   * 是否在延迟开始时立即调用函数。\n   * @defaultValue `false`\n   */\n  leading?: boolean\n  /**\n   * 是否在延迟结束后调用函数。\n   * @defaultValue `true`\n   */\n  trailing?: boolean\n  /**\n   * 最大等待时间（毫秒）。连续触发时，保证在此时间内至少执行一次。\n   */\n  maxWait?: number\n}"
+    },
+    "UseFullscreenOptions": {
+      "code": "export interface UseFullscreenOptions {\n  /** 初始全屏态（默认 false，会话态，不持久化） */\n  defaultOpen?: boolean\n}"
+    },
+    "UseFullscreenReturn": {
+      "code": "export interface UseFullscreenReturn {\n  /** 全屏显示中 */\n  fullscreen: boolean\n  /** 设置全屏态 */\n  setFullscreen: (fullscreen: boolean) => void\n  /** 切换全屏态 */\n  toggleFullscreen: () => void\n}"
+    },
+    "UseIntervalOptions": {
+      "code": "export interface UseIntervalOptions {\n  /**\n   * 定时间隔，单位为毫秒。\n   * 设为 0 或负数时停止计时器。\n   * @defaultValue `0`\n   */\n  interval?: number\n  /**\n   * 是否在组件挂载后立即执行第一次回调。\n   * 当 {@link manual} 为 true 时此选项不生效。\n   * @defaultValue `false`\n   */\n  immediate?: boolean\n  /**\n   * 是否为手动模式。\n   * 开启后钩子不会自动启动计时器，也不会执行立即回调，\n   * 需要通过 {@link UseIntervalReturn.start} 手动启动。\n   * @defaultValue `false`\n   */\n  manual?: boolean\n  /**\n   * 自定义错误处理器。\n   * 未提供时回调执行错误将直接抛出。\n   */\n  onError?: (error: Error) => void\n}"
+    },
+    "UseIntervalReturn": {
+      "code": "export interface UseIntervalReturn {\n  /** 启动计时器。若已运行则重新创建。 */\n  start: () => void\n  /** 停止计时器并清除定时器。 */\n  stop: () => void\n  /**\n   * 动态更新定时间隔，若计时器正在运行则立即生效。\n   *\n   * @param newInterval - 新的间隔时间（毫秒）\n   */\n  setInterval: (newInterval: number) => void\n  /** 计时器是否正在运行。 */\n  isRunning: boolean\n}"
+    },
+    "UseLocalStorageFactoryOptions": {
+      "code": "export type UseLocalStorageFactoryOptions = {\n  /** key 命名空间前缀，会自动拼接在每次读写 key 之前。 */\n  prefix?: string\n  /** 写入失败时的回调（如 QuotaExceededError）。未提供时降级为开发环境 warning。 */\n  onError?: (error: LocalStorageError) => void\n}"
+    },
+    "UseLocalStorageStateFactoryOptions": {
+      "code": "export type UseLocalStorageStateFactoryOptions = {\n  /** key 命名空间前缀，会自动拼接在每次读写 key 之前。 */\n  prefix?: string\n  /**\n   * 工厂级默认序列化（写入前），调用级 `options.serialize` 可覆盖。\n   * 不传时退化为 `JSON.stringify`。\n   */\n  serialize?: <T>(value: T) => string\n  /**\n   * 工厂级默认反序列化（读取后），调用级 `options.deserialize` 可覆盖。\n   * 不传时退化为 `JSON.parse` + 意图标记语义。\n   */\n  deserialize?: <T>(raw: string | null) => T\n  /**\n   * 读盘后是否在内存中记忆解析结果以稳定 `getSnapshot` 引用。\n   *\n   * 开启时（默认），同一次渲染内若 storage 未变则 `getSnapshot` 返回同一引用，\n   * 避免 `useSyncExternalStore` 无限重渲染。关闭时每次调用都会重新从 storage 读取并解析。\n   */\n  memoize?: boolean\n}"
+    },
+    "UseLocalStorageStateOptions": {
+      "code": "export type UseLocalStorageStateOptions<T> = {\n  /** 初始值，支持惰性函数形式（对齐 `useState`），解析结果引用会被固化以满足 SSR 稳定要求。 */\n  initialValue: T | (() => T)\n  /**\n   * 调用时指定的前缀，覆盖工厂级 `prefix`。\n   * 应用层常用「工厂再包装」固化命名空间，一般无需逐次传。\n   */\n  prefix?: string\n  /** 自定义序列化（写入前）。默认 `JSON.stringify`。 */\n  serialize?: (value: T) => string\n  /**\n   * 自定义反序列化（读取后）。默认 `JSON.parse` + 意图标记语义：\n   * - 无 key → 回退 initialValue\n   * - 存了 JSON `null` → 视为删除，回退 initialValue\n   * - 坏数据 → 回退 initialValue 并触发 `onError`\n   */\n  deserialize?: (raw: string | null) => T\n  /** 读取（解析）或写入失败时的回调。未提供时降级为开发环境 warning。 */\n  onError?: (error: LocalStorageError) => void\n}"
+    },
+    "UseLocalStorageStateReturn": {
+      "code": "export type UseLocalStorageStateReturn<T> = readonly [\n  value: T,\n  setValue: (value: T | ((prev: T) => T)) => void,\n  actions: { remove: () => void },\n]"
+    },
+    "UseThrottleOptions": {
+      "code": "export type UseThrottleOptions = {\n  /**\n   * 节流间隔时间（毫秒）。\n   * @defaultValue `150`\n   */\n  wait?: number\n  /**\n   * 是否在延迟开始时立即调用函数。\n   * @defaultValue `true`\n   */\n  leading?: boolean\n  /**\n   * 是否在延迟结束后调用函数。\n   * @defaultValue `true`\n   */\n  trailing?: boolean\n}"
+    },
+    "UseTimeoutOptions": {
+      "code": "export interface UseTimeoutOptions {\n  /**\n   * 延迟时间，单位为毫秒。\n   * 设为 0 或负数时不启动计时器。\n   * @defaultValue `0`\n   */\n  timeout?: number\n  /**\n   * 是否为手动模式。\n   * 开启后钩子不会自动启动计时器，\n   * 需要通过 {@link UseTimeoutReturn.start} 手动启动。\n   * @defaultValue `false`\n   */\n  manual?: boolean\n}"
+    },
+    "UseTimeoutReturn": {
+      "code": "export interface UseTimeoutReturn {\n  /** 启动计时器。若已在运行则重新创建。 */\n  start: () => void\n  /** 停止计时器并清除定时器。 */\n  stop: () => void\n  /**\n   * 动态更新延迟时间，若计时器正在运行则立即重启以应用新值。\n   *\n   * @param newTimeout - 新的延迟时间（毫秒）\n   */\n  setTimeout: (newTimeout: number) => void\n  /** 计时器是否正在等待中。 */\n  isPending: boolean\n}"
+    },
+    "UseViewTransitionOptions": {
+      "code": "export interface UseViewTransitionOptions {\n  /** 命中 `prefers-reduced-motion: reduce` 时跳过动画，默认 true */\n  respectReducedMotion?: boolean\n  /** `mutate` 执行超时时间(ms)，超时则调用 `skipTransition()` 跳过动画，默认 1000 */\n  timeout?: number\n  /** 动画即将播放时触发（内部自动读取最新引用，无需外部 `useLatest`） */\n  onReady?: () => void\n  /** 整个过渡结束时触发（清理属性之后，内部自动读取最新引用） */\n  onFinished?: () => void\n  /** `mutate` 自身完成时触发（内部自动读取最新引用） */\n  onUpdateCallbackDone?: () => void\n  /** 开发模式下输出调试日志，默认 false */\n  debug?: boolean\n}"
+    },
+    "UseViewTransitionReturn": {
+      "code": "export interface UseViewTransitionReturn {\n  /** 浏览器是否支持 `document.startViewTransition`（顶层探测一次，SSR 下为 false） */\n  isSupported: boolean\n  /**\n   * 在视图过渡中执行状态变更。\n   *\n   * 当环境不支持 `document.startViewTransition`（SSR、Safari/Firefox 等），\n   * 或命中 reduce-motion 时，会直接同步执行 `mutate`，静默降级为无动画，\n   * 并返回已按 `mutate` 真实完成时序 resolve 的句柄。\n   *\n   * 可在 `params` 中声明需要写入目标元素的 data 属性与 CSS 变量，由钩子负责写入与清理；\n   * 元素级原生属性（如 `view-transition-name`）由调用方在 `mutate` / `onReady` 中自行操作 DOM。\n   *\n   * @param mutate - 需要包裹在过渡快照前后的 DOM/状态变更。\n   *                 接收一个 `AbortSignal` 参数，超时或手动 `skip()` 时会触发 `abort`，\n   *                 调用方可据此取消进行中的异步操作（如 `fetch`、`setTimeout` 等）。\n   * @param params - 写入指令与可选的原生 `types` 分类标签\n   * @returns 本次过渡的生命周期句柄\n   * @example\n   * const { start } = useViewTransition()\n   * start(async (signal) => {\n   *   await fetch('/api/theme', { method: 'POST', body: JSON.stringify({ theme: 'dark' }), signal })\n   *   document.documentElement.setAttribute('data-theme', 'dark')\n   * }, {\n   *   attributes: { appearance: 'dark', vt: 'circle' },\n   *   styleVars: { '--vt-x': `${e.clientX}px`, '--vt-y': `${e.clientY}px` },\n   * })\n   */\n  start: (\n    mutate: (signal: AbortSignal) => void | Promise<void>,\n    params?: StartViewTransitionParams,\n  ) => ViewTransitionHandle\n}"
+    },
+    "UseViewportRefOptions": {
+      "code": "export type UseViewportRefOptions = {\n  /**\n   * 订阅的通道集合。省略或空数组时订阅全部 4 通道。\n   * @defaultValue `['scroll', 'resize', 'orientation', 'visibility']`\n   */\n  channels?: ViewportChannel | ViewportChannel[]\n  /**\n   * 是否在 ref 值中携带信号字段（`orientationCount` / `resizeCount` / `scrollCount` / `visibilityChangeCount`）。\n   * @defaultValue `false`\n   */\n  includeSignals?: boolean\n}"
+    },
+    "UseViewportStateOptions": {
+      "code": "export type UseViewportStateOptions = {\n  /**\n   * 订阅的通道集合。省略或空数组时订阅全部 4 通道。\n   *\n   * 强烈建议显式订阅最小集合——`scroll` 通道高频通知会触发重渲染。\n   * @defaultValue `['scroll', 'resize', 'orientation', 'visibility']`\n   */\n  channels?: ViewportChannel | ViewportChannel[]\n  /**\n   * 节流配置。控制 viewport 通知触发 React 重渲染的频率。\n   *\n   * - `false`（默认）：不节流，依赖 toolkit emitter 内部 rAF 合批\n   *   （同帧多次事件只通知一次，每帧最多一次重渲染）\n   * - `number`：按毫秒 throttle，使用 {@link useThrottle} 包装。\n   *   适合 `scroll` 高频场景减少重渲染\n   *\n   * 需要按帧（vsync）节流的场景请直接使用 rafThrottle 工具包装回调，\n   * viewport 不承担 rAF 节流语义——emitter 内部已对帧内频率归一。\n   *\n   * @defaultValue `false`\n   */\n  throttle?: number | false\n  /**\n   * throttle 模式。仅在 `throttle` 为 `number` 时生效。\n   * @defaultValue `'trailing'`\n   */\n  throttleMode?: 'leading' | 'trailing' | 'both'\n  /**\n   * 是否在返回值中携带信号字段（`orientationCount` / `resizeCount` / `scrollCount` / `visibilityChangeCount`）。\n   *\n   * 默认关闭让浅比较成本更低；开启后返回类型附加单调递增计数，\n   * 便于应用层做\"事件计数\"语义（如调试、埋点）。\n   * @defaultValue `false`\n   */\n  includeSignals?: boolean\n}"
+    },
+    "UseVirtualCollectionReturn": {
+      "code": "export interface UseVirtualCollectionReturn<TScrollElement extends Element, TItemElement extends Element> {\n  /** zag 系组件 Root 的 `scrollToIndexFn` 通道直连（select / combobox / listbox 等同构接线） */\n  scrollToIndexFn: (details: ScrollToIndexDetails) => void\n  virtualizer: ReactVirtualizer<TScrollElement, TItemElement>\n}"
+    },
+    "ViewTransitionHandle": {
+      "code": "export interface ViewTransitionHandle {\n  /** `updateCallback`（`mutate`）自身完成的时机 */\n  updateCallbackDone: Promise<void>\n  /** 新旧快照均已捕获、动画即将播放的时机 */\n  ready: Promise<void>\n  /** 整个过渡（含动画）结束的时机 */\n  finished: Promise<void>\n  /** 跳过剩余动画，立即跳到终态 */\n  skip: () => void\n}"
+    }
+  }
+}

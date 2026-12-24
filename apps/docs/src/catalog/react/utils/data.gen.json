@@ -1,0 +1,318 @@
+{
+  "functions": {
+    "ariaAttr": {
+      "description": "",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "guard",
+              "type": "boolean | undefined",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "'true' | undefined",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "composeRefs": {
+      "description": "将多个 ref 合并为一个回调 ref，按传入顺序依次赋值。\n\n用于需要同时挂载多个 ref 的场景（如外部传入 ref 与内部业务 ref）。\n函数式 ref 的返回值若为清理函数，会在卸载时按逆序执行；对象 ref 仅更新 `current`。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "ref 指向的元素类型"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "refs",
+              "type": "PossibleRef[]",
+              "optional": false,
+              "description": "待合并的 ref 列表，空值会被跳过"
+            }
+          ],
+          "returns": {
+            "type": "RefCallback",
+            "description": "合并后的回调 ref；有清理函数时返回清理函数（React 在卸载/ref 变更时执行），否则返回 undefined"
+          },
+          "examples": [
+            "```ts\nconst ref = useRef<HTMLDivElement>(null)\nconst setRefs = composeRefs(ref, (node) => node?.focus())\n// <div ref={setRefs} />\n```"
+          ]
+        }
+      ]
+    },
+    "createContext": {
+      "description": "创建带错误兜底的 Context 工厂，返回 [Context, useContext] 元组。\n\n与 React 原生 `useContext` 不同，本工厂的 `useContext` 在组件树中没有对应\nProvider 时会显式抛错（strict 模式）或回退到 `defaultValue`，避免静默读到未设置值。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "Context 值的类型"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "CreateContextOptions",
+              "optional": false,
+              "description": "创建选项：name 必填，strict / defaultValue 可选"
+            }
+          ],
+          "returns": {
+            "type": "readonly [Context, () => T]",
+            "description": "只读元组 `[Context, useContext]`，分别用于提供值与消费值"
+          },
+          "examples": [
+            "```ts\nconst [ThemeContext, useTheme] = createContext<Theme>({ name: 'Theme' })\n// <ThemeContext value={theme}>{children}</ThemeContext>\n// const theme = useTheme()\n```"
+          ]
+        }
+      ]
+    },
+    "createPartAttrs": {
+      "description": "为自实现组件的部件生成稳定的 `data-<scope>-<part>` 属性对象。\n\n归属三行（永久边界，与 ark/zag 升级无关）：\n- 自写组件 + ark 封装新增 part → 本工具产出，新格式（presence 空串，与 zag `dataAttr(true)→''` 同律）。\n- ark recipe 内消费 machine 产出 → 旧 `data-scope`/`data-part` 选择器永久保留。\n- machine 运行时产出 → zag/anatomy 旧双 key，不经本工具，不动。\n\nparts 从 `recipe.slots` 运行时推导（改 part 名自动同步）。注意 tailwind-variants\n会在 slots 配置对象上注入 `base: undefined`（内部实现细节），需过滤；类型层\n由 `RecipeParts`（design）排除 'base' 键，与运行时 filter 双保险。\n\n单节点 recipe（无 slots）part 固定 `'root'`。scope 约定为组件目录名（kebab-case），\n手传无类型约束，靠 review 保障一致。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "TRecipe",
+              "description": ""
+            },
+            {
+              "name": "TScope",
+              "description": ""
+            }
+          ],
+          "parameters": [
+            {
+              "name": "recipe",
+              "type": "TRecipe",
+              "optional": false,
+              "description": "来自 `@yaniverse/design/recipes` 的 recipe 函数"
+            },
+            {
+              "name": "scope",
+              "type": "TScope",
+              "optional": false,
+              "description": "组件 scope 名（kebab-case，如 `'date-input'`）"
+            }
+          ],
+          "returns": {
+            "type": "{ [K in 'root']: Readonly<Record<data-${KebabCase}-${KebabCase}, ''>> }",
+            "description": "`{ root: attrs, ... }` 静态对象（引用稳定，可安全展开）"
+          },
+          "examples": [
+            "```ts\n// primitives.ts 中实例化导出\nexport const partAttrs = createPartAttrs(inputRecipe, 'input')\n\n// 行为组件中展开（位于 props 之前，可被调用方覆盖）\n<Root {...partAttrs.root} />\n<Input {...partAttrs.input} />\n```"
+          ]
+        }
+      ]
+    },
+    "dataAttr": {
+      "description": "状态 attr 双工具（zag `@zag-js/dom-query` 同语义移植）：\n\n- `dataAttr`：`true` → `''`（data-* 属性存在，值空串），`false`/`undefined` 不落——\n  CSS 端 `[data-x]` 裸存在匹配不会误命中；`explicit` 档输出 `'true'/'false'` 双显串，\n  仅配 `data-[x=true]:` 值匹配形态使用（禁与 `[data-x]` 裸匹配共存，'false' 会误命中）。\n- `ariaAttr`：`true` → `'true'`，否则不落——aria 侧从无落 `'false'` 的合法形态。\n\n两档对 `guard === undefined`（未声明）恒不落：未声明 ≠ 显式 false。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "guard",
+              "type": "boolean | undefined",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "explicit",
+              "type": "boolean",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "getLimitState": {
+      "description": "长度状态推导（count 装置类共享）：长度 vs 上限的比较单点。\n\n纯计算，无 React 依赖——不叫 `use*`（放 hooks 文件会给读者「有订阅/有状态」的错觉）。\n消费者自证 length 语义（字符/码元/条目/日期等），本函数只管「限与超」；\n`exceeded` 经 `dataAttr` 语义化落位（`data-exceeded` attr，CSS 值匹配消费）。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "length",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "maxLength",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": {
+            "type": "{ length; exceeded }",
+            "description": ""
+          },
+          "examples": []
+        }
+      ]
+    },
+    "getTargetElement": {
+      "description": "将多种形态的目标输入归一为一个具体元素。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "目标元素类型，约束为 `DOMTarget`，默认 `Element`"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "target",
+              "type": "TargetElement",
+              "optional": false,
+              "description": "目标元素输入（元素 / 函数 / RefObject，或 null/undefined）"
+            },
+            {
+              "name": "defaultElement",
+              "type": "T | null",
+              "optional": true,
+              "description": "当 `target` 为空（`null` / `undefined`）时返回的默认元素；**SSR 环境下会被忽略**"
+            }
+          ],
+          "returns": {
+            "type": "T | null | undefined",
+            "description": "归一后的目标元素；SSR（`window` 不存在）环境下始终返回 `undefined`，忽略 `defaultElement`"
+          },
+          "examples": [
+            "```ts\ngetTargetElement(ref, document.documentElement) // ref.current 存在则返回它，否则返回 <html>\ngetTargetElement(() => document.querySelector('#app')) // 惰性函数形态\ngetTargetElement(someElement) // 直接传入元素\n```"
+          ]
+        }
+      ]
+    },
+    "splitProps": {
+      "description": "拆分 props 对象，按任意数量的键集合将属性分组，同时保留未匹配的属性。\n\n- 实现方式为单次遍历，避免了多次处理和属性删除操作。\n- 若同一个 key 出现在多个分组中，以最先出现的分组为准。",
+      "signatures": [
+        {
+          "typeParameters": [
+            {
+              "name": "T",
+              "description": "输入的 props 对象类型"
+            },
+            {
+              "name": "TGroups",
+              "description": "键集合的只读数组类型"
+            }
+          ],
+          "parameters": [
+            {
+              "name": "props",
+              "type": "T",
+              "optional": false,
+              "description": "需要拆分的 props 对象"
+            },
+            {
+              "name": "keys",
+              "type": "TGroups",
+              "optional": false,
+              "description": "包含多组键名的数组"
+            }
+          ],
+          "returns": {
+            "type": "[...SplitPropsGroups[], SplitPropsRest]",
+            "description": "包含所有分组和剩余属性的元组"
+          },
+          "examples": [
+            "```ts\nconst [styles, events, variants, others] = splitProps(\n  { className: 'btn', onClick: () => {}, variant: 'primary', id: 'my-btn' },\n  ['className'],\n  ['onClick'],\n  ['variant']\n);\n```"
+          ]
+        }
+      ]
+    },
+    "walkChildren": {
+      "description": "遍历 React 子树的元素节点（前序），供各组件在 **dev** 阶段做结构校验。\n\n只做遍历，不含任何规则、文案与组件知识——判据与警告留在调用方；\n因而本函数是**纯函数**：不读 React 状态、不 import 组件、不输出警告，\n也可以安全地用在渲染期（如 `kbd` 的 `containsSeparator`）。\n\n约定：\n- 非元素子节点（字符串 / 数字 / `null` / `boolean`）不调用 `visit`，也不下钻——它们是内容，不是结构；\n- `visit` 返回 `descend`（或 `undefined`）才下钻，`skip` 只跳过该节点的子树，`stop` 立即终止；\n- `maxDepth` / `maxNodes` 超限**静默终止**，由调用方决定是否需要提示。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "description": "待遍历的 React 子树"
+            },
+            {
+              "name": "options",
+              "type": "WalkChildrenOptions",
+              "optional": false,
+              "description": "遍历回调与预算"
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "description": ""
+          },
+          "examples": [
+            "```ts\nlet found = false\nwalkChildren(children, {\n  visit: (child) => {\n    if (child.type === ItemText) { found = true; return 'stop' }\n    return 'descend'\n  },\n})\n```",
+            "```ts\nwalkChildren(children, {\n  visit: (child) =>\n    child.type === KbdSeparator ? 'stop' : child.type === Fragment ? 'descend' : 'skip',\n})\n```"
+          ]
+        }
+      ]
+    },
+    "warning": {
+      "description": "在开发环境输出符合规范的 warning；生产环境由 vite / rollup 的 `define`\n替换 `process.env.NODE_ENV` 为 `\"production\"` 字面量，minifier 识别为死代码并整段移除。\n\n仅供 `packages/react` 内部 dev-only 诊断使用；调用方都在 react 包内，\n不外提到 `@yaniverse/toolkit`，避免给纯函数工具包背上 `@types/node` 依赖。",
+      "signatures": [
+        {
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "string",
+              "optional": false,
+              "description": "警告来源标识（如 hook / module 名）"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false,
+              "description": "警告正文"
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "description": ""
+          },
+          "examples": [
+            "```ts\nwarning('useLocalStorage', `写入 storage 失败 (${k}): ${e.message}`)\n// [useLocalStorage] 写入 storage 失败 (tok): QuotaExceededError\n```"
+          ]
+        }
+      ]
+    }
+  },
+  "types": {
+    "DOMTarget": {
+      "code": "export type DOMTarget = HTMLElement | Element | Document | Window"
+    },
+    "TargetElement": {
+      "code": "export type TargetElement<T extends DOMTarget = Element> =\n  | (() => T | null | undefined)\n  | T\n  | null\n  | undefined\n  | RefObject<T | null | undefined>"
+    },
+    "WalkChildrenOptions": {
+      "code": "export interface WalkChildrenOptions {\n  /**\n   * 访问每个元素子节点。`depth` 为结构层级：0 = 直接子层，\n   * 透明元素（见 `transparent`）不下压层级。\n   *\n   * 返回 `undefined` 等效 `descend`。\n   */\n  visit: (element: ReactElement<{ children?: ReactNode }>, depth: number) => WalkDirective | undefined\n  /**\n   * 结构透明的元素：照常调用 `visit`，但其子节点保持相同 `depth`\n   * （缺省只认 `Fragment` —— `<>…</>` 不构成包装层）。\n   */\n  transparent?: (element: ReactElement<{ children?: ReactNode }>) => boolean\n  /** 结构层级上限，超过即不再下钻；缺省 32。 */\n  maxDepth?: number\n  /** 访问预算（仅计元素节点），耗尽即终止；缺省 1000。 */\n  maxNodes?: number\n}"
+    },
+    "WalkDirective": {
+      "code": "export type WalkDirective = 'descend' | 'skip' | 'stop'"
+    }
+  }
+}

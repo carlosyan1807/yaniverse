@@ -3,10 +3,12 @@
  *
  * 单独成文件，是因为它是**唯一一处「输入 AST、输出给人看的字符串」**的纯函数族：
  * 不碰文件系统、不读 comment、不依赖任何组件知识，喂 typedoc type AST 就给 `string`。
- * 导航逻辑（找接口、排顺序）留在 `typedoc.ts`，两者互不引用。
+ * 导航逻辑（找接口、排顺序）留在 `typedoc/reader.ts`，两者互不引用。
  */
 
 import type { JSONOutput } from 'typedoc'
+
+import { sortUnionMembers } from '#/lib/order.ts'
 
 /** reference target → 简名（对象形态取 qualifiedName 尾段；-1 等 builtin fallback） */
 function refName(target: JSONOutput.ReferenceType['target'] | undefined): string {
@@ -17,7 +19,7 @@ function refName(target: JSONOutput.ReferenceType['target'] | undefined): string
 /**
  * typedoc type AST → 展示串。
  *
- * **不截断**：产出的 `react.json` 是数据源，截断会丢信息且无法复原（比如
+ * **不截断**：产出的 `react.gen.json` 是数据源，截断会丢信息且无法复原（比如
  * `Partial<Record<'root' | … , ClassNameValue>>` 被切在半个类型名上）。长类型由渲染层
  * 处理——`props-table` 的 type 列是 shiki 高亮 + `break-all`，会按列宽折行。
  *
@@ -36,7 +38,7 @@ export function typeToString(type: JSONOutput.SomeType | undefined): string {
       break
     }
     case 'union':
-      str = (type.types ?? []).map((t) => typeToString(t)).join(' | ')
+      str = sortUnionMembers((type.types ?? []).map((t) => typeToString(t))).join(' | ')
       break
     case 'intersection':
       str = (type.types ?? []).map((t) => typeToString(t)).join(' & ')
@@ -47,6 +49,28 @@ export function typeToString(type: JSONOutput.SomeType | undefined): string {
     case 'tuple':
       str = `[${(type.elements ?? []).map((t) => typeToString(t)).join(', ')}]`
       break
+    case 'namedTupleMember':
+      str = `${type.name}${type.isOptional ? '?' : ''}: ${typeToString(type.element)}`
+      break
+    case 'rest':
+      str = `...${typeToString(type.elementType)}`
+      break
+    case 'templateLiteral':
+      str = type.head + (type.tail ?? []).map(([member, text]) => `\${${typeToString(member)}}${text}`).join('')
+      break
+    case 'indexedAccess':
+      str = `${typeToString(type.objectType)}[${typeToString(type.indexType)}]`
+      break
+    case 'query':
+      str = `typeof ${typeToString(type.queryType)}`
+      break
+    case 'mapped': {
+      const readonly = type.readonlyModifier === '+' ? 'readonly ' : ''
+      const optional = type.optionalModifier === '+' ? '?' : ''
+      const nameType = type.nameType ? ` as ${typeToString(type.nameType)}` : ''
+      str = `{ ${readonly}[${type.parameter} in ${typeToString(type.parameterType)}${nameType}]${optional}: ${typeToString(type.templateType)} }`
+      break
+    }
     case 'reference': {
       // 优先用引用节点自带的 name：外部包（@zag-js / @ark-ui）的 target 是数字 id，
       // 只有 qualifiedName 才带得动名字，而它常是 `import("…").X` 形态

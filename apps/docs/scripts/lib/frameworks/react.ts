@@ -8,7 +8,8 @@ import path from 'node:path'
 
 import { isArray, isFunction, isObject } from '@yaniverse/toolkit'
 
-import type { ComponentPropOrigin } from '../../../src/catalog/types.ts'
+import type { ComponentPropOrigin } from '#/lib/loaders/components/types.ts'
+
 import type {
   CatalogOutputConfig,
   ComponentFramework,
@@ -19,10 +20,31 @@ import type {
 const DOCS_ROOT = path.resolve(import.meta.dirname, '../../..')
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..')
 const REACT_UI_ROOT = path.join(REPO_ROOT, 'packages/react/src/components/ui')
+const REACT_COMPONENT_SOURCE_DIR = 'packages/react/src/components/ui'
+const REACT_TYPEDOC_COMPONENTS = [
+  'avatar',
+  'button',
+  'chip',
+  'select',
+  'table',
+  'tabs',
+  'menu',
+  'switch',
+  'item-content',
+]
+const REACT_TYPEDOC_COMPONENT_ENTRIES = REACT_TYPEDOC_COMPONENTS.map((component) =>
+  path.join(REACT_UI_ROOT, component, 'index.ts'),
+)
 const REACT_TSCONFIG = path.join(REPO_ROOT, 'packages/react/tsconfig.json')
-const REACT_TYPEDOC_JSON = path.resolve(DOCS_ROOT, '.cache/typedoc.gen.json')
+const REACT_TYPEDOC_JSON = path.resolve(DOCS_ROOT, '.cache/typedoc/react.gen.json')
 const REACT_CATALOG_DIR = path.resolve(DOCS_ROOT, 'src/catalog/react/components')
-const REACT_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/components.json')
+const REACT_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/components.gen.json')
+const REACT_FRAMEWORK_OVERRIDES_DIR = path.resolve(DOCS_ROOT, 'src/catalog/react')
+const REACT_FRAMEWORK_SCHEMA_PATH = path.resolve(DOCS_ROOT, 'src/catalog/schema/framework.gen.json')
+const REACT_HOOKS_ENTRY = path.join(REPO_ROOT, 'packages/react/src/hooks/index.ts')
+const REACT_UTILS_ENTRY = path.join(REPO_ROOT, 'packages/react/src/utils/index.ts')
+const REACT_HOOKS_SOURCE = 'packages/react/src/hooks/index.ts'
+const REACT_UTILS_SOURCE = 'packages/react/src/utils/index.ts'
 
 let reactPromise: Promise<void> | undefined
 
@@ -89,6 +111,8 @@ const classifyReactSource: ComponentPropOriginClassifier = (fileName): Component
 
 export const reactFramework: ComponentFramework = {
   componentDir: REACT_UI_ROOT,
+  componentSourceDir: REACT_COMPONENT_SOURCE_DIR,
+  componentEntryPoints: REACT_TYPEDOC_COMPONENT_ENTRIES,
   tsconfigPath: REACT_TSCONFIG,
   typedocJson: REACT_TYPEDOC_JSON,
   loadRuntimeModule: loadReactComponentModule,
@@ -101,9 +125,27 @@ export const reactFramework: ComponentFramework = {
 export const reactCatalog: CatalogOutputConfig = {
   framework: 'react',
   catalogDir: REACT_CATALOG_DIR,
-  catalogFile: 'react.json',
+  catalogFile: 'react.gen.json',
   schemaPath: REACT_SCHEMA_PATH,
-  schemaDirective: '# yaml-language-server: $schema=../../../schema/components.json',
+  schemaDirective: '# yaml-language-server: $schema=../../../schema/components.gen.json',
   reportRoot: 'apps/docs/src/catalog/react/components',
+  frameworkOverridesDir: REACT_FRAMEWORK_OVERRIDES_DIR,
+  frameworkSchemaPath: REACT_FRAMEWORK_SCHEMA_PATH,
+  frameworkSchemaDirective: '# yaml-language-server: $schema=../schema/framework.gen.json',
+  frameworkReportRoot: 'apps/docs/src/catalog/react',
   exampleRoots: [{ directory: REACT_CATALOG_DIR, framework: 'react' }],
+  domainApis: [
+    {
+      name: 'hooks',
+      sourceFile: REACT_HOOKS_SOURCE,
+      tsEntry: REACT_HOOKS_ENTRY,
+      outputPath: path.resolve(DOCS_ROOT, 'src/catalog/react/hooks/data.gen.json'),
+    },
+    {
+      name: 'utils',
+      sourceFile: REACT_UTILS_SOURCE,
+      tsEntry: REACT_UTILS_ENTRY,
+      outputPath: path.resolve(DOCS_ROOT, 'src/catalog/react/utils/data.gen.json'),
+    },
+  ],
 }

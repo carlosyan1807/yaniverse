@@ -1,0 +1,34 @@
+---
+/**
+ * 代码片段（构建期 shiki 高亮，零客户端 JS）。
+ *
+ * 主题对跟随 Starlight 的 `expressiveCode` 配置（`virtual:starlight/user-config`），
+ * token 色与页面内 Expressive Code 代码块一致；未配置（或 `false`）时回退 night-owl 对。
+ * 亮暗归属由 shiki 返回的主题 `type` 判定，与 `themes` 数组顺序无关。
+ *
+ * 输出是纯 span（`structure: 'inline'`，不带 <pre>），配色只写 CSS 变量
+ * `--shiki-light` / `--shiki-dark`；亮暗切换规则在 global.css 的 `[data-inline-code]` 段。
+ */
+import { codeToHtml } from 'shiki'
+
+import { resolveThemes } from '#/lib/shiki.ts'
+
+interface Props {
+  code: string
+  /** shiki 语言 id；缺省 tsx，与 starlight-codeblocks 默认语言一致 */
+  lang?: string | undefined
+  class?: string
+}
+
+const themes = await resolveThemes()
+const { code, lang = 'tsx', class: className } = Astro.props
+
+const html = await codeToHtml(code, {
+  lang,
+  themes,
+  structure: 'inline',
+  defaultColor: false,
+})
+---
+
+<code data-inline-code class={className} set:html={html} />

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../schema/framework.gen.json
+componentProps:
+  asChild:
+    description: Use the provided child element as the default rendered element, combining their `props` and behavior.
+  classNames:
+    description: An object keyed by child part names, overriding each child’s `className`.
+  styles:
+    description: An object keyed by child part names, overriding each child’s inline `style`.

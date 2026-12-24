@@ -1,0 +1,1008 @@
+{
+  "component": "menu",
+  "variants": [
+    {
+      "axis": "intent",
+      "type": "'danger' | 'neutral'",
+      "values": ["neutral", "danger"],
+      "defaultValue": "'neutral'",
+      "description": "颜色意图，控制菜单表面、边框与文字颜色。"
+    },
+    {
+      "axis": "border",
+      "type": "boolean",
+      "values": ["true", "false"],
+      "defaultValue": "true",
+      "description": "是否显示菜单内容边框。"
+    },
+    {
+      "axis": "itemInset",
+      "type": "'flush' | 'inset'",
+      "values": ["inset", "flush"],
+      "defaultValue": "'inset'",
+      "description": "菜单项与内容边缘的贴合方式，控制横向留白。"
+    },
+    {
+      "axis": "size",
+      "type": "'lg' | 'md' | 'sm'",
+      "values": ["sm", "md", "lg"],
+      "defaultValue": "'md'",
+      "description": "菜单尺寸，控制字号与行内边距。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Menu",
+      "element": "none",
+      "description": "提供菜单状态与变体上下文\n\n嵌套子菜单的 variants 会在这里合并后向下透传。",
+      "props": [
+        {
+          "name": "anchorPoint",
+          "origin": "zag",
+          "type": "Point | null",
+          "optional": true,
+          "description": "The positioning point for the menu. Can be set by the context menu trigger or the button trigger."
+        },
+        {
+          "name": "aria-label",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The accessibility label for the menu"
+        },
+        {
+          "name": "children",
+          "origin": "ark",
+          "type": "ReactNode",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "closeOnSelect",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to close the menu when an option is selected"
+        },
+        {
+          "name": "composite",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu is a composed with other composite widgets like a combobox or tabs"
+        },
+        {
+          "name": "defaultHighlightedValue",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
+        },
+        {
+          "name": "defaultOpen",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "The initial open state of the menu when rendered.\nUse when you don't need to control the open state of the menu."
+        },
+        {
+          "name": "defaultTriggerValue",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "description": "The initial trigger value when rendered.\nUse when you don't need to control the trigger value."
+        },
+        {
+          "name": "finalFocusEl",
+          "origin": "zag",
+          "type": "() => MaybeElement",
+          "optional": true,
+          "description": "The element to focus when the menu closes.\nReturn `null` to use the default (the trigger, or the element focused before a context menu opened)."
+        },
+        {
+          "name": "hideMode",
+          "origin": "ark",
+          "type": "HideMode",
+          "optional": true,
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "highlightedValue",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "description": "The controlled highlighted value of the menu item."
+        },
+        {
+          "name": "id",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "origin": "zag",
+          "type": "ElementIds",
+          "optional": true,
+          "description": "The ids of the elements in the menu. Useful for composition."
+        },
+        {
+          "name": "immediate",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "initialFocusEl",
+          "origin": "zag",
+          "type": "() => MaybeElement | false",
+          "optional": true,
+          "description": "The element to focus when the menu opens.\nReturn `false` to skip moving focus, or `null` to use the default."
+        },
+        {
+          "name": "lazyMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "loopFocus",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to loop the keyboard navigation."
+        },
+        {
+          "name": "navigate",
+          "origin": "zag",
+          "type": "(details: NavigateDetails) => void | null",
+          "optional": true,
+          "description": "Function to navigate to the selected item if it's an anchor element"
+        },
+        {
+          "name": "onEnterComplete",
+          "origin": "zag",
+          "type": "VoidFunction",
+          "optional": true,
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onEscapeKeyDown",
+          "origin": "zag",
+          "type": "(event: KeyboardEvent) => void",
+          "optional": true,
+          "description": "Function called when the escape key is pressed"
+        },
+        {
+          "name": "onExitComplete",
+          "origin": "zag",
+          "type": "VoidFunction",
+          "optional": true,
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "onFocusOutside",
+          "origin": "zag",
+          "type": "(event: FocusOutsideEvent) => void",
+          "optional": true,
+          "description": "Function called when the focus is moved outside the component"
+        },
+        {
+          "name": "onHighlightChange",
+          "origin": "zag",
+          "type": "(details: HighlightChangeDetails) => void",
+          "optional": true,
+          "description": "Function called when the highlighted menu item changes."
+        },
+        {
+          "name": "onInteractOutside",
+          "origin": "zag",
+          "type": "(event: InteractOutsideEvent) => void",
+          "optional": true,
+          "description": "Function called when an interaction happens outside the component"
+        },
+        {
+          "name": "onOpenChange",
+          "origin": "zag",
+          "type": "(details: OpenChangeDetails) => void",
+          "optional": true,
+          "description": "Function called when the menu opens or closes"
+        },
+        {
+          "name": "onPointerDownOutside",
+          "origin": "zag",
+          "type": "(event: PointerDownOutsideEvent) => void",
+          "optional": true,
+          "description": "Function called when the pointer is pressed down outside the component"
+        },
+        {
+          "name": "onRequestDismiss",
+          "origin": "zag",
+          "type": "(event: LayerDismissEvent) => void",
+          "optional": true,
+          "description": "Function called when this layer is closed due to a parent layer being closed"
+        },
+        {
+          "name": "onSelect",
+          "origin": "zag",
+          "type": "(details: SelectionDetails) => void",
+          "optional": true,
+          "description": "Function called when a menu item is selected."
+        },
+        {
+          "name": "onTriggerValueChange",
+          "origin": "zag",
+          "type": "(details: TriggerValueChangeDetails) => void",
+          "optional": true,
+          "description": "Function called when the trigger value changes."
+        },
+        {
+          "name": "open",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "The controlled open state of the menu"
+        },
+        {
+          "name": "positioning",
+          "origin": "zag",
+          "type": "PositioningOptions",
+          "optional": true,
+          "description": "The options used to dynamically position the menu"
+        },
+        {
+          "name": "present",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "triggerValue",
+          "origin": "zag",
+          "type": "string | null",
+          "optional": true,
+          "description": "The controlled trigger value"
+        },
+        {
+          "name": "typeahead",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the pressing printable characters should trigger typeahead navigation"
+        },
+        {
+          "name": "unmountOnExit",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to unmount on exit."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "children",
+          "origin": "ark",
+          "type": "ReactNode",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "hideMode",
+          "origin": "ark",
+          "type": "HideMode",
+          "optional": true,
+          "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+."
+        },
+        {
+          "name": "immediate",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+        },
+        {
+          "name": "lazyMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to enable lazy mounting"
+        },
+        {
+          "name": "onEnterComplete",
+          "origin": "zag",
+          "type": "VoidFunction",
+          "optional": true,
+          "description": "Function called when the animation ends in the open state"
+        },
+        {
+          "name": "onExitComplete",
+          "origin": "zag",
+          "type": "VoidFunction",
+          "optional": true,
+          "description": "Function called when the animation ends in the closed state"
+        },
+        {
+          "name": "present",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the node is present (controlled by the user)"
+        },
+        {
+          "name": "skipAnimationOnMount",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to allow the initial presence animation."
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'arrow' | 'arrowTip' | 'checkboxItem' | 'content' | 'contextTrigger' | 'indicator' | 'item' | 'itemGroup' | 'itemGroupLabel' | 'itemIndicator' | 'itemText' | 'positioner' | 'radioItem' | 'radioItemGroup' | 'root' | 'separator' | 'trigger' | 'triggerItem' | 'triggerItemIndicator', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "unmountOnExit",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether to unmount on exit."
+        },
+        {
+          "name": "value",
+          "origin": "ark",
+          "type": "UseMenuReturn",
+          "optional": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Arrow",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ArrowTip",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "CheckboxItem",
+      "element": "div",
+      "description": "内置选中指示；`indicatorSide` 控制指示位于头部还是尾部。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": ""
+        },
+        {
+          "name": "checked",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": false,
+          "description": "Whether the option is checked"
+        },
+        {
+          "name": "children",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "closeOnSelect",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "indicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "<IconCheck />",
+          "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
+        },
+        {
+          "name": "indicatorSide",
+          "origin": "own",
+          "type": "'end' | 'start'",
+          "optional": true,
+          "defaultValue": "'start'",
+          "description": "选中指示所在边道。"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "onCheckedChange",
+          "origin": "zag",
+          "type": "(checked: boolean) => void",
+          "optional": true,
+          "description": "Function called when the option state is changed"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": false,
+          "description": "The value of the option"
+        },
+        {
+          "name": "valueText",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "默认通过 Portal 渲染，可在面板内附加箭头；`asChild` 时不注入箭头。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "portal",
+          "origin": "own",
+          "type": "PortalProps",
+          "optional": true,
+          "description": "透传给 Portal 的配置。"
+        },
+        {
+          "name": "showArrow",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "description": "是否显示箭头；缺省读取 `menu.showArrow`。"
+        }
+      ]
+    },
+    {
+      "name": "ContextTrigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The value that identifies this specific trigger"
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "element": "div",
+      "description": "缺省显示下开箭头；仅用于根触发器，子菜单指示由 `Menu.TriggerItem` 管理。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "element": "div",
+      "description": "默认用 `ItemContent` 承载标题、前后槽与描述；`asChild` 时整件替换。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": ""
+        },
+        {
+          "name": "children",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "closeOnSelect",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "onSelect",
+          "origin": "ark",
+          "type": "VoidFunction",
+          "optional": true,
+          "description": "The function to call when the item is selected"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": false,
+          "description": "The unique value of the menu item option."
+        },
+        {
+          "name": "valueText",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "ItemGroup",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ItemGroupLabel",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ItemIndicator",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ItemText",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "RadioItem",
+      "element": "div",
+      "description": "须置于 `Menu.RadioItemGroup` 内。\n\n内置选中指示；`indicatorSide` 控制指示位于头部还是尾部。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": ""
+        },
+        {
+          "name": "children",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "closeOnSelect",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu should be closed when the option is selected."
+        },
+        {
+          "name": "description",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "disabled",
+          "origin": "zag",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether the menu item is disabled"
+        },
+        {
+          "name": "indicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "<IconCheck />",
+          "description": "选中指示内容，渲染在 `Menu.ItemIndicator` 内。\n\n只替换指示内容，不改变选中状态；`asChild` 下不生效。"
+        },
+        {
+          "name": "indicatorSide",
+          "origin": "own",
+          "type": "'end' | 'start'",
+          "optional": true,
+          "defaultValue": "'start'",
+          "description": "选中指示所在边道。"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": false,
+          "description": "The value of the option"
+        },
+        {
+          "name": "valueText",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+        }
+      ]
+    },
+    {
+      "name": "RadioItemGroup",
+      "element": "div",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "onValueChange",
+          "origin": "ark",
+          "type": "(e: ValueChangeDetails) => void",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "ark",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Separator",
+      "element": "hr",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "element": "button",
+      "description": "",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "origin": "zag",
+          "type": "string",
+          "optional": true,
+          "description": "The value that identifies this specific trigger"
+        }
+      ]
+    },
+    {
+      "name": "TriggerItem",
+      "element": "div",
+      "description": "默认用 `ItemContent` 承载标题、前后槽与描述，并在尾部放子菜单指示。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": ""
+        },
+        {
+          "name": "children",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "标题内容，渲染在 `ItemContent.Title` 槽。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "indicator",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "<IconChevronRight />",
+          "description": "子菜单指示元素，替换整个尾部指示内容。"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        }
+      ]
+    }
+  ],
+  "types": {
+    "MenuFocusOutsideEvent": {
+      "code": "export type FocusOutsideEvent = CustomEvent<EventDetails<FocusEvent>>;"
+    },
+    "MenuHighlightChangeDetails": {
+      "code": "export interface HighlightChangeDetails {\n  /**\n   * The value of the highlighted menu item\n   */\n  highlightedValue: string | null;\n}"
+    },
+    "MenuInteractOutsideEvent": {
+      "code": "export type InteractOutsideEvent = PointerDownOutsideEvent | FocusOutsideEvent;"
+    },
+    "MenuOpenChangeDetails": {
+      "code": "export interface OpenChangeDetails {\n  /**\n   * Whether the menu is open\n   */\n  open: boolean;\n}"
+    },
+    "MenuPointerDownOutsideEvent": {
+      "code": "export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>;"
+    },
+    "MenuSelectionDetails": {
+      "code": "export interface SelectionDetails {\n  /**\n   * The value of the selected menu item\n   */\n  value: string;\n  /**\n   * The modifier keys held when the item was activated\n   */\n  modifiers: ModifierKeys;\n}"
+    },
+    "MenuTriggerValueChangeDetails": {
+      "code": "export interface TriggerValueChangeDetails {\n  /**\n   * The value of the trigger\n   */\n  value: string | null;\n  /**\n   * The trigger element\n   */\n  triggerElement: HTMLElement | null;\n}"
+    },
+    "MenuValueChangeDetails": {
+      "code": "export interface ValueChangeDetails {\n    value: string;\n}"
+    }
+  }
+}

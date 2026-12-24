@@ -1,0 +1,42 @@
+---
+/**
+ * 文档 API 表格壳：以 CSS Grid 输出带 ARIA table 语义的行列结构。
+ *
+ * 只服务文档 API 表格，不是通用表格组件；单元格内容与业务语义归 `part-api.astro`。
+ * 单元格边框/内边距与 MDX Markdown 表格的 Starlight 默认值对齐；行布局、固定
+ * 列宽和 API 专属排版在这里/组件类名上表达。
+ */
+interface TableColumn {
+  /** 表头文案 */
+  label: string
+  /** 列宽（CSS 长度，如 `12rem` / `30%`）；缺省按内容分配 */
+  width?: string
+  /** 该列所有单元格不换行（如默认值列） */
+  nowrap?: boolean
+}
+
+interface Props {
+  columns: TableColumn[]
+}
+
+const { columns } = Astro.props
+const columnTemplate = columns.map((column) => column.width ?? 'minmax(0, 1fr)').join(' ')
+---
+
+<div role="table" class="m-0 w-full" style={`--api-table-columns: ${columnTemplate}; --api-table-label-width: 5rem`}>
+  <div role="rowgroup" class="m-0">
+    <div role="row" class="m-0 grid grid-cols-(--api-table-columns) items-stretch max-sm:sr-only">
+      {columns.map((column) => (
+        <div
+          role="columnheader"
+          class:list={[
+            'm-0 min-w-0 border-b border-seam px-4 py-2 font-semibold text-ink-dim text-start wrap-anywhere first:ps-0 last:pe-0',
+            column.nowrap && 'text-nowrap',
+          ]}>
+          {column.label}
+        </div>
+      ))}
+    </div>
+  </div>
+  <slot />
+</div>

@@ -3,6 +3,7 @@ import react from '@astrojs/react'
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
+import codeblocks from 'starlight-codeblocks'
 
 import { createDesignPlugin } from '@yaniverse/design/plugins/vite'
 
@@ -10,9 +11,11 @@ import { DEFAULT_LOCALE, LOCALES } from './src/lib/locales.ts'
 import { apiSectionId } from './src/plugins/api-section-id.ts'
 import { exampleLoader } from './src/plugins/example-loader.ts'
 import { exampleManifest } from './src/plugins/example-manifest.ts'
+import { linkSafety } from './src/plugins/link-safety.ts'
 
 // https://astro.build/config
 export default defineConfig({
+  experimental: { contentIntellisense: true },
   // 生产域名（Cloudflare Workers 免费二级）；canonical / sitemap / hreflang 都从这里派生。
   // 将来换自定义域只改这一处。
   site: 'https://docs.yaniverse.workers.dev',
@@ -26,11 +29,13 @@ export default defineConfig({
       // API 段的段落标题（`## API 参考`）紧挨在 `<ComponentApi />` 前面，给它打固定的
       // `api-reference` 锚：两种语言共用，ToC 中间件靠它认出「这页有 API 段」。
       // part 标题与表格不走 markdown，由 components/api/component-api.astro 渲染。
-      hastPlugins: [apiSectionId()],
+      // 链接安全全局生效：MDX 与 content loader 共用站点处理器，危险协议降级为文字。
+      hastPlugins: [apiSectionId(), linkSafety()],
     }),
   },
   integrations: [
     starlight({
+      plugins: [codeblocks({ inlineHighlighting: { defaultLanguage: 'tsx' }, lineStates: { prefix: false } })],
       title: 'Yaniverse',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/carlosyan1807/yaniverse' }],
       customCss: ['./src/styles/global.css'],
@@ -55,9 +60,9 @@ export default defineConfig({
         ThemeSelect: './src/components/starlight/theme-select.astro',
         Pagination: './src/components/starlight/pagination.astro',
       },
-      // route 数据设置后运行：先补 API 段 ToC/headings，再校验锚点唯一性（顺序不能反）。
+      // route 数据设置后运行：先构建 API 页面模型并补 ToC/headings，再校验锚点唯一性（顺序不能反）。
       routeMiddleware: [
-        './src/middlewares/component-api-toc.ts',
+        './src/middlewares/component-api.ts',
         './src/middlewares/heading-ids.ts',
         './src/middlewares/last-updated.ts',
       ],

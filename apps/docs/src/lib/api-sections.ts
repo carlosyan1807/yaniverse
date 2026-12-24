@@ -2,8 +2,8 @@
  * API 段的 part 清单：标题文本与锚 id 的唯一来源（构建期）。
  *
  * 两个消费方必须用同一份规则，否则内容与 ToC 会静默漂移：
- * - `components/api/component-api.astro`：渲染每个 part 的 `###` 标题与表格；
- * - `middlewares/component-api-toc.ts`：把这批标题补进 ToC 与 route headings。
+ * - `lib/component-api-page.ts`：生成页面模型中的 sections；
+ * - `middlewares/component-api.ts`：把这批标题补进 ToC 与 route headings。
  *
  * 标题规则：主组件（part 名 = 组件 PascalCase 名）→ 组件名（`Select` / `Avatar`）；
  * 独立组件（button 的 `IconButton`，不在 `Object.assign` 装配体内）→ part 名；
@@ -15,7 +15,7 @@
  */
 import { kebabCase, pascalCase } from '@yaniverse/toolkit'
 
-import type { ComponentDoc, ComponentDocPart } from '#/catalog/types.ts'
+import type { ComponentDoc, ComponentDocPart } from '#/lib/loaders/components/types.ts'
 
 import { componentFromPageId } from './page-route.ts'
 

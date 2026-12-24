@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+import { compareText } from '../order.ts'
 import {
   CATALOG_COMPONENTS_DIR,
   EXAMPLE_EXTENSION,
@@ -64,5 +65,5 @@ export function scanExamples(roots: readonly ExampleRoot[] = EXAMPLE_ROOTS): Exa
     }
   }
 
-  return [...entries.values()].sort((left, right) => left.name.localeCompare(right.name, 'en'))
+  return [...entries.values()].sort((left, right) => compareText(left.name, right.name))
 }

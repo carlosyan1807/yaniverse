@@ -1,0 +1,225 @@
+{
+  "component": "item-content",
+  "variants": [
+    {
+      "axis": "size",
+      "type": "'inherit' | 'lg' | 'md' | 'sm'",
+      "values": ["sm", "md", "lg", "inherit"],
+      "defaultValue": "'inherit'",
+      "description": "字号层级，控制标题与描述的相对字号。"
+    },
+    {
+      "axis": "only",
+      "type": "'after' | 'before' | 'leading' | 'none' | 'trailing'",
+      "values": ["none", "before", "leading", "trailing", "after"],
+      "defaultValue": "'none'",
+      "description": "紧凑态，控制只保留哪一条边道。"
+    }
+  ],
+  "parts": [
+    {
+      "name": "ItemContent",
+      "element": "div",
+      "description": "组合前置边道、前置饰件、内容、尾部饰件与后置边道，供 `Menu`、`Select`、`Combobox`\n等行宿主内部复用，也可由应用层自拼装列表行。`children` 作为标题，`description`\n作为补充说明。自拼装时使用 `ItemContent.Root`、`ItemContent.Content`、\n`ItemContent.Title` 等命名空间部件。\n\n`size` 轴控制根字号，`only` 轴控制只保留一条边道；完整的轴说明由 recipe 文档提供。",
+      "props": [
+        {
+          "name": "after",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "后置边道内容，承载尾部指示器；行宿主内部使用时由宿主占用。"
+        },
+        {
+          "name": "before",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置边道内容，承载前置指示器；行宿主内部使用时由宿主占用。"
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "描述文本，渲染在标题下方。"
+        },
+        {
+          "name": "leading",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "前置饰件内容，常用于图标、`Kbd` 或徽标。"
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "尾部饰件内容，常用于状态、快捷键或次级操作。"
+        }
+      ]
+    },
+    {
+      "name": "Root",
+      "element": "div",
+      "description": "提供样式上下文与五区布局。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', ClassNameValue>>",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "styles",
+          "origin": "own",
+          "type": "Partial<Record<'after' | 'before' | 'content' | 'description' | 'leading' | 'root' | 'title' | 'trailing', CSSProperties>>",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Provider",
+      "element": "none",
+      "description": "",
+      "props": [
+        {
+          "name": "children",
+          "origin": "own",
+          "type": "ReactNode",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Before",
+      "element": "div",
+      "description": "承载前置指示器。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "element": "div",
+      "description": "承载标题与描述。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "element": "div",
+      "description": "使用 `children` 作为标题文本。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Description",
+      "element": "p",
+      "description": "用于补充说明文本。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "After",
+      "element": "div",
+      "description": "承载尾部指示器。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Leading",
+      "element": "div",
+      "description": "承载图标、`Kbd` 或徽标等内容。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "Trailing",
+      "element": "div",
+      "description": "承载状态、快捷键或次级操作。",
+      "props": [
+        {
+          "name": "asChild",
+          "origin": "ark",
+          "type": "boolean",
+          "optional": true,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "types": {
+    "ItemContentPartsProps": {
+      "code": "export interface ItemContentPartsProps extends WithPartChannels<ItemContentParts> {\n  /** 标题内容，渲染在 `ItemContent.Title` 槽。 */\n  children?: ReactNode\n  /** 前置边道内容，承载前置指示器；行宿主内部使用时由宿主占用。 */\n  before?: ReactNode\n  /** 前置饰件内容，常用于图标、`Kbd` 或徽标。 */\n  leading?: ReactNode\n  /** 尾部饰件内容，常用于状态、快捷键或次级操作。 */\n  trailing?: ReactNode\n  /** 描述文本，渲染在标题下方。 */\n  description?: ReactNode\n  /** 后置边道内容，承载尾部指示器；行宿主内部使用时由宿主占用。 */\n  after?: ReactNode\n}"
+    },
+    "WithItemContent": {
+      "code": "export type WithItemContent<T extends { asChild?: unknown }> = Assign<\n  T,\n  ItemContentPublicPartsProps & ItemContentCompositionProps\n>"
+    }
+  }
+}

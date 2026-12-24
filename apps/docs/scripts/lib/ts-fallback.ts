@@ -5,7 +5,9 @@
 
 import ts from 'typescript'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp } from '#/lib/loaders/components/types.ts'
+import { compareText, sortUnionMembers } from '#/lib/order.ts'
+
 import { normalizeDefaultValue } from './comment.ts'
 import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
 import { getModuleContext, readJsDoc, resolveAlias, resolvePropsForExport, tagValue } from './ts-project.ts'
@@ -29,8 +31,30 @@ function describeTypeCandidates(ctx: TypeScriptModuleContext): string {
     const location = declaration ? symbolLocation(symbol) : '(未找到声明)'
     entries.push(`${names.join('/')} @ ${location}`)
   }
-  entries.sort((left, right) => left.localeCompare(right, 'en'))
+  entries.sort(compareText)
   return entries.length > 0 ? entries.join(', ') : '无'
+}
+
+function renderTsType(ctx: TypeScriptModuleContext, type: ts.Type, declaration: ts.Declaration): string {
+  const flags = ts.TypeFormatFlags.NoTruncation
+  if (!type.isUnion()) return ctx.checker.typeToString(type, declaration, flags)
+
+  const booleanLiterals = type.types.filter((part) => (part.flags & ts.TypeFlags.BooleanLiteral) !== 0)
+  const otherParts = type.types.filter((part) => (part.flags & ts.TypeFlags.BooleanLiteral) === 0)
+  const members: string[] = []
+
+  if (booleanLiterals.length > 0) {
+    const names = booleanLiterals.map((part) => ctx.checker.typeToString(part, declaration, flags))
+    if (names.includes('true') && names.includes('false')) members.push('boolean')
+    else members.push(...names)
+  }
+  for (const part of otherParts) {
+    const text = ctx.checker.typeToString(part, declaration, flags)
+    const callable = part.getCallSignatures().length > 0 || part.getConstructSignatures().length > 0
+    members.push(callable && text.includes('=>') && !text.startsWith('(') ? `(${text})` : text)
+  }
+
+  return sortUnionMembers(members).join(' | ')
 }
 
 /** 没有命名 props 类型时的兜底：从组件值的调用/构造签名取 props 参数类型。 */
@@ -162,7 +186,7 @@ export function extractTypeScriptProps(
     const built = createComponentProp({
       name,
       origin,
-      type: ctx.checker.typeToString(propType, chosen.declaration, ts.TypeFormatFlags.NoTruncation),
+      type: renderTsType(ctx, propType, chosen.declaration),
       optional: candidates.some((candidate) => (candidate.symbol.flags & ts.SymbolFlags.Optional) !== 0),
       ...(defaultValue !== undefined ? { defaultValue } : {}),
       description: doc.text,

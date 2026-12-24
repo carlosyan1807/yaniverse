@@ -8,12 +8,13 @@
 
 import type { JSONOutput } from 'typedoc'
 
-import type { ComponentProp } from '../../src/catalog/types.ts'
+import type { ComponentProp } from '#/lib/loaders/components/types.ts'
+
 import { readComment } from './comment.ts'
 import { createComponentProp, finalizeComponentProps } from './prop-model.ts'
 import { extractTypeScriptProps } from './ts-fallback.ts'
 import { typeToString } from './type-to-string.ts'
-import { getReflectionTarget, isDeclarationReflection, UnresolvedReflectionError } from './typedoc.ts'
+import { getReflectionTarget, isDeclarationReflection, UnresolvedReflectionError } from './typedoc/reader.ts'
 import type { ComponentFramework, TypedocReader } from './types.ts'
 
 /** typedoc 反射里有未序列化的引用（未导出的本地接口/外部泛型）：交给 TS checker 兜底。 */
@@ -170,6 +171,8 @@ interface ExtractPropsOptions {
   reader: TypedocReader
   framework: ComponentFramework
   component: string
+  /** typedoc 根模块名；entryPoints 合并后可能不再是组件目录名（如 `components/ui/avatar`） */
+  typedocModule?: string
   propsNames: readonly string[]
   exportName: string
 }
@@ -180,9 +183,9 @@ interface ExtractPropsResult {
 }
 
 export function extractProps(options: ExtractPropsOptions): ExtractPropsResult {
-  const { reader, framework, component, propsNames, exportName } = options
+  const { reader, framework, component, typedocModule = component, propsNames, exportName } = options
   try {
-    const groups = collectPropGroups(reader, component, propsNames, exportName)
+    const groups = collectPropGroups(reader, typedocModule, propsNames, exportName)
     const props: ComponentProp[] = []
     for (const [name, rawCandidates] of groups) {
       const candidates = rawCandidates.filter(

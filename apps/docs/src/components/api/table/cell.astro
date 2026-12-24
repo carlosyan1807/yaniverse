@@ -1,0 +1,29 @@
+---
+/**
+ * API 表格单元格：ARIA cell 容器，小屏时显示列标签。
+ *
+ * 标签只做视觉定位；读屏依赖表头 columnheader 的表格语义，所以标记 aria-hidden。
+ */
+import Label from './label.astro'
+
+interface Props {
+  /** 列标签，与 table.astro 的列定义保持一致；缺省时不参与小屏标签列布局 */
+  label?: string
+  class?: string
+}
+
+const { label, class: className } = Astro.props
+---
+
+<div
+  role="cell"
+  class:list={[
+    'm-0 min-w-0 border-b border-seam px-4 py-2 wrap-anywhere first:ps-0 last:pe-0 max-sm:border-b-0 max-sm:px-0',
+    label &&
+      'max-sm:grid max-sm:grid-cols-[var(--api-table-label-width)_minmax(0,1fr)] max-sm:items-baseline max-sm:gap-x-3',
+    className,
+  ]}
+>
+  {label && <Label text={label} />}
+  <div class="min-w-0"><slot /></div>
+</div>

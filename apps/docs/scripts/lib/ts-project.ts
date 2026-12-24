@@ -8,7 +8,9 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import type { ComponentTypeDecl } from '../../src/catalog/types.ts'
+import type { ComponentTypeDecl } from '#/lib/loaders/components/types.ts'
+import { compareText } from '#/lib/order.ts'
+
 import type { ComponentFramework, ComponentPropsTypeRef, TypeScriptModuleContext } from './types.ts'
 
 interface TsContext {
@@ -85,9 +87,8 @@ function unwrapExpression(node: ts.Expression): ts.Expression {
   return current
 }
 
-function buildModuleContext(framework: ComponentFramework, component: string): TypeScriptModuleContext {
+function buildModuleContext(framework: ComponentFramework, file: string): TypeScriptModuleContext {
   const { program, checker } = getTsContext(framework)
-  const file = path.join(framework.componentDir, component, 'index.ts')
   const sourceFile = program.getSourceFile(file)
   if (!sourceFile) throw new Error(`gen:docs TS program 未包含 ${file}`)
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
@@ -124,17 +125,22 @@ function buildModuleContext(framework: ComponentFramework, component: string): T
   return { checker, exports, byName, typeNamesBySym, heritageProps }
 }
 
-export function getModuleContext(framework: ComponentFramework, component: string): TypeScriptModuleContext {
+export function getFileModuleContext(framework: ComponentFramework, file: string): TypeScriptModuleContext {
+  const resolved = path.resolve(file)
   let cache = moduleContextCaches.get(framework)
   if (!cache) {
     cache = new Map<string, TypeScriptModuleContext>()
     moduleContextCaches.set(framework, cache)
   }
-  const cached = cache.get(component)
+  const cached = cache.get(resolved)
   if (cached) return cached
-  const context = buildModuleContext(framework, component)
-  cache.set(component, context)
+  const context = buildModuleContext(framework, resolved)
+  cache.set(resolved, context)
   return context
+}
+
+export function getModuleContext(framework: ComponentFramework, component: string): TypeScriptModuleContext {
+  return getFileModuleContext(framework, path.join(framework.componentDir, component, 'index.ts'))
 }
 
 function isObjectType(type: ts.Type): type is ts.ObjectType {
@@ -345,13 +351,13 @@ export function readPartComment(ctx: TypeScriptModuleContext, symbol: ts.Symbol)
 }
 
 /**
- * 公开类型源码收集契约（`react.json` 的 `types` 段）：
- * - 范围：index.ts 的公开导出（含 re-export 别名）中的 interface/type alias，
+ * 公开类型源码收集契约（`react.gen.json` 的 `types` 段）：
+ * - 范围：index.ts 的公开导出（含 re-export 别名）中的 interface/type alias/enum，
  *   不以来源分类过滤；index.ts 是文档面的边界。
  * - 排除：调用方通过 `isDeferredTypeName` 排除 Context/use 家族，`partProps` 排除
  *   各 part 的直接 props 类型符号（别名指向同一符号时一并排除）。
  * - 键：公开导出名；`code`：声明原文，不做语法重组或重命名。
- * - 合并声明：同一符号有多个 interface/type alias 声明时，按声明顺序用空行拼接，
+ * - 合并声明：同一符号有多个 interface/type alias/enum 声明时，按声明顺序用空行拼接，
  *   不静默只取第一个。
  * - 空声明跳过；结果按导出名 en 排序。
  */
@@ -365,10 +371,12 @@ export function extractTypeDeclarations(
     if (isDeferredTypeName(exp.name)) continue
     const target = resolveAlias(ctx.checker, exp)
     if (partProps.has(target)) continue
-    if ((target.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias)) === 0) continue
+    if ((target.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Enum)) === 0) {
+      continue
+    }
     const declarations = (target.declarations ?? []).filter(
-      (decl): decl is ts.InterfaceDeclaration | ts.TypeAliasDeclaration =>
-        ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl),
+      (decl): decl is ts.InterfaceDeclaration | ts.TypeAliasDeclaration | ts.EnumDeclaration =>
+        ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl) || ts.isEnumDeclaration(decl),
     )
     if (declarations.length === 0) continue
     const code = declarations
@@ -377,5 +385,5 @@ export function extractTypeDeclarations(
       .join('\n\n')
     if (code !== '') types.set(exp.name, { code })
   }
-  return Object.fromEntries([...types.entries()].sort(([left], [right]) => left.localeCompare(right, 'en')))
+  return Object.fromEntries([...types.entries()].sort(([left], [right]) => compareText(left, right)))
 }

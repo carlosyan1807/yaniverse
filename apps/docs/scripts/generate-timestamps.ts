@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 
 import { LOCALES } from '#/lib/locales.ts'
+import { compareText } from '#/lib/order.ts'
 import { componentFromPageId } from '#/lib/page-route.ts'
 
 import { reactCatalog } from './lib/frameworks/react.ts'
@@ -14,7 +15,7 @@ import type { CatalogOutputConfig } from './lib/types.ts'
  * 为什么不在构建期查 git：CI/CF 的 clone 通常是浅历史，`git log -- <file>` 只能拿到
  * HEAD 的提交时间，所有页面会趋同。这里在本地全量历史下算好，构建只读清单。
  *
- * 时间取页面 mdx、组件数据（react.json）与对应语言 overrides 的最后修改时间；
+ * 时间取页面 mdx、组件数据（react.gen.json）与对应语言 overrides 的最后修改时间；
  * 工作区有未提交改动的文件按“现在”算，因此可以在提交前和源码一起进同一个 commit。
  */
 interface TimestampManifest {
@@ -25,7 +26,7 @@ interface TimestampManifest {
 const ROOT = resolve(import.meta.dirname, '../../..')
 const DOCS_DIR = resolve(import.meta.dirname, '../src/content/docs')
 const CATALOG_DIR = resolve(import.meta.dirname, '../src/catalog')
-const MANIFEST_PATH = resolve(CATALOG_DIR, 'timestamps.json')
+const MANIFEST_PATH = resolve(CATALOG_DIR, 'timestamps.gen.json')
 
 function git(args: string[]): string {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim()
@@ -60,7 +61,7 @@ function localeLangOf(pageId: string): string {
   return locale
 }
 
-/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的 overrides + 示例源码。 */
+/** 页面时间来源：mdx + 组件 catalog 数据 + 对应语言的组件级/框架级 overrides + 示例源码。 */
 function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig): string[] {
   const component = componentFromPageId(pageId)
   if (!component) return [file]
@@ -69,6 +70,8 @@ function sourcesFor(pageId: string, file: string, catalog: CatalogOutputConfig):
   const sources = [file, resolve(componentDirectory, catalog.catalogFile)]
   const overrides = resolve(componentDirectory, `overrides.${localeLangOf(pageId)}.yaml`)
   if (existsSync(overrides)) sources.push(overrides)
+  const frameworkOverrides = resolve(catalog.frameworkOverridesDir, `overrides.${localeLangOf(pageId)}.yaml`)
+  if (existsSync(frameworkOverrides)) sources.push(frameworkOverrides)
   const examplesDir = resolve(componentDirectory, 'examples')
   if (existsSync(examplesDir)) {
     for (const entry of readdirSync(examplesDir, { withFileTypes: true })) {
@@ -147,9 +150,7 @@ function generateTimestamps(catalog: CatalogOutputConfig): void {
     pages[pageId] = new Date(time).toISOString()
   }
 
-  const sortedPages = Object.fromEntries(
-    Object.entries(pages).sort(([left], [right]) => left.localeCompare(right, 'en')),
-  )
+  const sortedPages = Object.fromEntries(Object.entries(pages).sort(([left], [right]) => compareText(left, right)))
   const manifest: TimestampManifest = { version: 1, pages: sortedPages }
   const content = `${JSON.stringify(manifest, null, 2)}\n`
   const previousContent = existsSync(MANIFEST_PATH) ? readFileSync(MANIFEST_PATH, 'utf-8') : undefined

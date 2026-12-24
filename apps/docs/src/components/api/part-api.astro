@@ -1,33 +1,175 @@
 ---
 /**
- * 一个 part 的 API 块：注释 + props 表 + data 属性表（构建期渲染，零客户端 JS）。
+ * 一个 part 的 API 块：注释 + props 表 + data 属性表（构建期渲染，只有一个折叠交互脚本）。
  *
- * 数据由 `component-api.astro` 传入（合并后的 `ComponentDocPart`）：本组件不解析路由、
- * 不加载 catalog，只做编排；两张表同样只接收数据，视图与数据源彻底解耦。
+ * 数据由 `component-api.astro` 传入已组装好的 `ComponentApiSection`（标题/描述/行数据）：
+ * 本组件不解析路由、不加载 catalog、不读 markdown HTML，也不做排序/过滤，只负责渲染与 t()。
+ *
+ * 列固定为 props 三列（名字 / 默认值 / 类型+描述）与 dataAttrs 两列（属性 / 说明）。
+ * props 里的变体轴按外观旋钮混排，通用 prop 收进表尾折叠区。
  *
  * 标题与 ToC 不在这里：`component-api.astro` 用 `<AnchorHeading>` 输出 `###`，
- * `middlewares/component-api-toc.ts` 把同一批标题补进 ToC。本组件只负责标题下面的内容。
+ * `middlewares/component-api.ts` 用同一份页面模型补 ToC 与 headings。
  */
-import type { ComponentDocPart, ComponentVariantAxis } from '#/catalog/types.ts'
+import type { ComponentApiRow, ComponentApiSection } from '#/lib/component-api-page.ts'
+import { uid } from '#/lib/uid.ts'
 
-import Prose from '../ui/prose.astro'
-import DataAttrsTable from './data-attrs-table.astro'
-import PropsTable from './props-table.astro'
+import TableCell from './table/cell.astro'
+import DefaultCell from './table/default-cell.astro'
+import NameCell from './table/name-cell.astro'
+import Table from './table/table.astro'
+import TypeDescCell from './table/type-desc-cell.astro'
 
 interface Props {
-  /** 合并后的 part 数据（`ComponentDoc.parts` 的一项） */
-  target: ComponentDocPart
-  /** 页面级变体轴：已由 component-api 按承载 part 过滤，props 表合成轴行 */
-  variants: ComponentVariantAxis[]
+  /** 已准备好的 part API 数据（含描述 HTML、行数据与 data 属性） */
+  section: ComponentApiSection
 }
 
-const { target, variants } = Astro.props
+const { section } = Astro.props
+const t = Astro.locals.t
+const nameLabel = t('component.table.name')
+const defaultLabel = t('component.table.default')
+const typeDescLabel = `${t('component.table.type')} / ${t('component.table.description')}`
+const attributeLabel = t('component.table.attribute')
+const descriptionLabel = t('component.table.description')
+
+const propsColumns = [
+  { label: nameLabel, width: '10rem' },
+  { label: defaultLabel, width: '8rem', nowrap: true },
+  { label: typeDescLabel },
+]
+
+const dataAttrColumns = [{ label: attributeLabel, width: '14rem' }, { label: descriptionLabel }]
+
+const { primaryRows, utilityRows, dataAttrs } = section
+const hasPropsTable = primaryRows.length > 0 || utilityRows.length > 0
+const utilityGroupId = uid('table-group')
+const tableRowClass =
+  'm-0 grid grid-cols-[var(--api-table-columns)] items-stretch max-sm:block max-sm:border-b max-sm:border-seam'
 ---
 
-{target.description !== '' && (
-  <div class="mb-4">
-    <Prose class="text-ink-dim" text={target.description} />
-  </div>
+{section.description && (
+  <div class="mt-2 mb-4 text-ink-dim [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" set:html={section.description} />
 )}
-<PropsTable target={target} variants={variants} />
-<DataAttrsTable target={target} />
+
+{hasPropsTable && (
+  <Table columns={propsColumns}>
+    {primaryRows.length > 0 && (
+      <div role="rowgroup" class="m-0">
+        {primaryRows.map((row: ComponentApiRow) => (
+          <div role="row" class={tableRowClass}>
+            <TableCell label={nameLabel}>
+              <NameCell
+                name={row.name}
+                optional={row.optional}
+                isRecipeAxis={row.isRecipeAxis}
+                since={row.since}
+                deprecated={row.deprecated}
+              />
+            </TableCell>
+            <TableCell label={defaultLabel}>
+              <DefaultCell value={row.defaultValue} />
+            </TableCell>
+            <TableCell>
+              <TypeDescCell type={row.type} description={row.description} />
+            </TableCell>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {utilityRows.length > 0 && (
+      <>
+        <div role="rowgroup" class="m-0">
+          <div role="row" class={tableRowClass}>
+            <div
+              role="cell"
+              class="m-0 min-w-0 border-b border-seam py-0 wrap-anywhere max-sm:border-b-0 max-sm:px-0"
+              aria-colspan={propsColumns.length}
+              style="grid-column: 1 / -1">
+              <button
+                type="button"
+                class:list={[
+                  'cursor-pointer ',
+                  'flex items-center gap-1',
+                  'w-full h-9 text-left',
+                  'text-(--sl-color-gray-2) hover:text-(--color-ink-dim)',
+                ]}
+                data-row-toggle-btn
+                aria-controls={utilityGroupId}
+                aria-expanded="false">
+                <svg
+                  class="size-3.5 shrink-0 transition-transform in-aria-expanded:rotate-90"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+                <span>{t('component.props.utilities')}</span>
+                <span>({utilityRows.length})</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          id={utilityGroupId}
+          data-expanded="false"
+          class="m-0 grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] data-[expanded=true]:grid-rows-[1fr] data-[expanded=true]:opacity-100"
+          inert>
+          <div role="rowgroup" class="m-0 overflow-hidden">
+            {utilityRows.map((row: ComponentApiRow) => (
+              <div role="row" class={tableRowClass}>
+                <TableCell label={nameLabel}>
+                  <NameCell name={row.name} optional={row.optional} since={row.since} deprecated={row.deprecated} />
+                </TableCell>
+                <TableCell label={defaultLabel}>
+                  <DefaultCell value={row.defaultValue} />
+                </TableCell>
+                <TableCell>
+                  <TypeDescCell type={row.type} description={row.description} />
+                </TableCell>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    )}
+  </Table>
+)}
+
+{dataAttrs.length > 0 && (
+  <Table columns={dataAttrColumns}>
+    <div role="rowgroup" class="m-0">
+      {dataAttrs.map((attr) => (
+        <div role="row" class={tableRowClass}>
+          <TableCell label={attributeLabel}>
+            <NameCell name={attr.displayName} lang="css" />
+          </TableCell>
+          <TableCell label={descriptionLabel} class="text-ink-dim">
+            <Fragment set:html={attr.description} />
+          </TableCell>
+        </div>
+      ))}
+    </div>
+  </Table>
+)}
+
+<script>
+document.querySelectorAll<HTMLElement>('[data-row-toggle-btn]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const next = button.getAttribute('aria-expanded') !== 'true'
+    button.setAttribute('aria-expanded', String(next))
+
+    const target = button.getAttribute('aria-controls')
+    const group = target ? document.getElementById(target) : null
+    if (!group) return
+
+    group.toggleAttribute('inert', !next)
+    group.dataset.expanded = String(next)
+  })
+})
+</script>

@@ -16,11 +16,11 @@
 
 import { cn } from '@yaniverse/design/styling'
 
-import { loadComponentDoc } from '#/catalog/loaders.ts'
 import Stage from '#/components/playground/stage.astro'
 import { VariantBridge } from '#/components/playground/variant-bridge.tsx'
 import SegmentGroup from '#/components/ui/segment-group.astro'
 import { variantAxisHost } from '#/lib/api-sections.ts'
+import { loadComponentDoc } from '#/lib/loaders/components/loader.ts'
 
 /**
  * 纯字面量联合 → 候选值：`'horizontal' | 'vertical'` → `['horizontal', 'vertical']`。
@@ -37,7 +37,7 @@ function literalUnion(type: string): string[] {
 /**
  * 轴默认值源码字面量 → SegmentGroup 的 option key。
  *
- * `react.json` 里轴默认值统一是源码文本（`'md'` / `true` / `300`）；字符串去引号并还原
+ * `react.gen.json` 里轴默认值统一是源码文本（`'md'` / `true` / `300`）；字符串去引号并还原
  * 转义，布尔和数字原样作为 option key，与 `options[].value`（字符串）对齐。模板插值无法
  * 静态还原成固定 option key，直接报错而不是静默不选中。
  */
